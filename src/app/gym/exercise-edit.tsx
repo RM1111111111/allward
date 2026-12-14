@@ -13,14 +13,15 @@ export default function ExerciseEdit() {
   const [name, setName] = useState(existing?.name ?? '');
   const [muscle, setMuscle] = useState<MuscleGroup>(existing?.muscle ?? 'chest');
   const [kind, setKind] = useState<ExerciseKind>(existing?.kind ?? 'weight');
+  const [notes, setNotes] = useState(existing?.notes ?? '');
   return (
     <FormScreen title={existing ? 'Edit exercise' : 'New exercise'} saveLabel={existing ? 'Save changes' : 'Add exercise'} fallback="/gym/exercises"
       onSave={() => {
         const n = name.trim();
         if (!n) return 'Give the exercise a name.';
         if (allExercises(custom).some((e) => e.id !== existing?.id && e.name.toLowerCase() === n.toLowerCase())) return 'An exercise with that name already exists.';
-        if (existing) updateExercise(existing.id, { name: n, muscle, kind });
-        else addExercise({ name: n, muscle, kind });
+        if (existing) updateExercise(existing.id, { name: n, muscle, kind, notes: notes.trim() || undefined });
+        else addExercise({ name: n, muscle, kind, notes: notes.trim() || undefined });
       }}
       onDelete={existing ? () => deleteExercise(existing.id) : undefined} deleteTitle="Delete this exercise?"
       deleteMessage="It’s removed from your routines. Past workouts keep their sets.">
@@ -29,6 +30,7 @@ export default function ExerciseEdit() {
       <ChipRow>{MUSCLE_GROUPS.map((g) => <Chip key={g.value} label={g.label} selected={muscle === g.value} onPress={() => setMuscle(g.value)} />)}</ChipRow>
       <SectionHeader title="Logged as" />
       <SegmentedControl<ExerciseKind> options={[{ value: 'weight', label: 'Weight × reps' }, { value: 'bodyweight', label: 'Bodyweight' }, { value: 'time', label: 'Time' }]} value={kind} onChange={setKind} />
+      <TextField label="How you do it (optional)" value={notes} onChangeText={setNotes} multiline maxLength={1000} placeholder="Setup, cues, machine settings…" />
     </FormScreen>
   );
 }

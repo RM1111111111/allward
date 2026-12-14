@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**149 screens and detailed views** · **92 implemented** · **57 planned**
+**152 screens and detailed views** · **95 implemented** · **57 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -130,10 +130,13 @@ A feature counts as complete only when all of its screens are Implemented and te
 |---|---|---|---|---|---|---|---|
 | GYM-01 | Gym overview (week, streak, routines, history) | /gym | StatsCard, Heatmap, ListGroup | workouts, routines | — | Implemented | E2E + Unit |
 | GYM-02 | Exercise library + search (47 built-in + custom) | /gym/exercises | TextField, Chip, ExerciseList | exercises | — | Implemented | E2E |
-| GYM-03 | Exercise detail (records, estimated 1RM, history) | /gym/exercise?id= | StatsCard, BarChart | workouts | — | Implemented | E2E + Unit |
+| GYM-03 | Exercise detail: How to (steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history) | /gym/exercise?id=&tab= | SegmentedControl, MuscleMap, StatsCard, BarChart | exercise guides, workouts | — | Implemented | E2E + Unit |
 | GYM-04 | Custom exercise editor | /gym/exercise-edit?id= | TextField, Chip | exercise | — | Implemented | Manual |
 | GYM-05 | Routine builder | /gym/routine-edit?id= | ExercisePickerSheet, Stepper | routine | — | Implemented | Manual |
 | GYM-06 | Active workout logger + rest timer + summary | /gym/workout | Set table, rest timer, PR badges | active workout | — | Implemented | E2E + Unit |
+| GYM-08 | Progress photos (private grid, pose filter, add sheet) | /gym/photos | PhotoTile, Chip, Sheet, DateField | progress photos (private, on device) | — | Implemented | E2E + Unit |
+| GYM-09 | Progress photo detail (edit, delete) | /gym/photo?id= | PhotoImage, TextField | progress photo | — | Implemented | E2E |
+| GYM-10 | Before & after compare | /gym/compare?a=&b= | PhotoImage, thumbnail strips | progress photos | — | Implemented | E2E + Unit |
 | GYM-07 | Body measurements | /gym/measurements | Chart, form | measurements (private) | — | Planned (later) | — |
 
 ## Nutrition

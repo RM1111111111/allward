@@ -268,6 +268,46 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await shot('business');
   });
 
+  await run('gymExtras', async () => {
+    await go('/gym/exercise?id=ex-squat');
+    check('guides: how-to for an exercise', await has('How to do it') && await has('Common mistakes') && await has('Quads'));
+    check('guides: muscle map drawn', (await page.getByRole('img', { name: /Muscles worked/ }).count()) > 0);
+    await shot('exercise-guide');
+    await go('/gym');
+    await btn('Start empty workout').click(); await page.waitForTimeout(600);
+    await btn('Add exercise').click(); await page.waitForTimeout(400);
+    await v(page.getByLabel('Search exercises')).fill('back squat');
+    await btn('Back squat').click(); await page.waitForTimeout(400);
+    await btn('How to do Back squat').click(); await page.waitForTimeout(500);
+    check('guides: opens from the workout', await has('Drive up through your whole foot'));
+    await page.getByRole('button', { name: 'Close' }).last().click(); await page.waitForTimeout(400);
+    await btn('Discard workout').click(); await page.waitForTimeout(300);
+    await v(page.getByRole('button', { name: 'Discard', exact: true })).click(); await page.waitForTimeout(500);
+
+    await go('/gym/photos');
+    check('photos: private notice + empty state', await has('Private by default') && await has('No progress photos yet'));
+    const addPhoto = async (kg) => {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), btn('Add a photo').click()]);
+      await chooser.setFiles(require('path').join(__dirname, 'fixtures-progress.png'));
+      await page.waitForTimeout(800);
+      await field('Body weight (optional, kg)').fill(String(kg));
+      await btn('Save photo').click(); await page.waitForTimeout(1500);
+    };
+    await addPhoto(80);
+    check('photos: saved to gallery', (await page.getByRole('button', { name: /^Front photo/ }).count()) === 1);
+    await addPhoto(78);
+    await shot('photos');
+    await go('/gym/compare');
+    check('photos: compare shows days and weight change', await has('0 days apart') && await has('−2 kg'));
+    await shot('photos-compare');
+    await go('/gym/photos');
+    await v(page.getByRole('button', { name: /^Front photo/ })).click(); await page.waitForTimeout(500);
+    await btn('Delete photo').click(); await page.waitForTimeout(300);
+    await v(page.getByRole('button', { name: 'Delete', exact: true })).click(); await page.waitForTimeout(600);
+    await go('/gym/photos');
+    check('photos: delete works and persists after reload', (await page.getByRole('button', { name: /^Front photo/ }).count()) === 1);
+  });
+
   await run('customTrackers', async () => {
     await go('/trackers');
     check('trackers: empty state', await has('Track anything'));

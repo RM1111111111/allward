@@ -29,10 +29,10 @@ The selectable features live in `src/features/registry/features.ts`. That regist
 ⬜ Document and note upload · ⬜ Quizzes · ⬜ Practice tests · ⬜ Full practice exams · ⬜ AI-generated flashcards *(manual flashcards + spaced repetition ✅ in Study)* · ⬜ Revision summaries · ⬜ Model answers · ⬜ Marking feedback (never presented as official) · ⬜ Weak-topic identification
 
 ## Gym — ✅ built (local) / later
-✅ Exercise library (47 built-in, written by ALLWARD) · ✅ Custom exercises · ✅ Routines · ✅ Sets/reps/weights, bodyweight and timed sets · ✅ Rest timer · ✅ History · ✅ Personal records + estimated 1RM · ✅ Previous-performance hints · ✅ kg/lb · ✅ Weekly streak · ⬜ Progressive overload suggestions · ⬜ Body measurements (private) · ⬜ Exercise videos · ⬜ Health app sync 🔒
+✅ Exercise library (47 built-in, written by ALLWARD) · ✅ Custom exercises · ✅ Routines · ✅ Sets/reps/weights, bodyweight and timed sets · ✅ Rest timer · ✅ History · ✅ Personal records + estimated 1RM · ✅ Previous-performance hints · ✅ kg/lb · ✅ Weekly streak · ✅ How-to guides for every built-in exercise (steps, tips, common mistakes, muscle map; written by ALLWARD) · ✅ Your own how-to notes on custom exercises · ✅ Progress photos (private, poses, weight, before/after compare) · ⬜ Progressive overload suggestions · ⬜ Body measurements (private) · ⬜ Exercise demo videos (licensed library) · ⬜ Health app sync 🔒 (see INTEGRATIONS_PLAN.md)
 
 ## Nutrition — ✅ manual logging built / later
-✅ Manual food logging by meal · ✅ Calories & macros against your own targets · ✅ Hydration · ✅ Saved foods · ✅ Copy a previous day · ✅ Logging streak and averages · ⬜ Food database 🔒 · ⬜ Barcode scanning 🔒 · ⬜ Photo recognition — editable estimates only (P5) 🔒
+✅ Manual food logging by meal · ✅ Calories & macros against your own targets · ✅ Hydration · ✅ Saved foods · ✅ Copy a previous day · ✅ Logging streak and averages · ⬜ Food database 🔒 · ⬜ Barcode scanning 🔒 · ⬜ Photo recognition — editable estimates only (P5) 🔒 (see INTEGRATIONS_PLAN.md)
 
 ## Sports — ✅ built (local) / later
 ✅ Multiple sports · ✅ Training and match sessions with RPE · ✅ Training load (min × RPE) and acute:chronic ratio · ✅ Fixtures (optionally added to the Planner) · ✅ Results and win/loss record · ⬜ Athlete profiles · ⬜ Season planning · ⬜ Teams · ⬜ Sport-specific statistics · ⬜ Wearables 🔒

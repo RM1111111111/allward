@@ -11,7 +11,7 @@ import {
   Settings, Shield, SlidersHorizontal, Sparkles, Sun, Target, Timer, Trash2, TriangleAlert, Trophy, User,
   Users, Wallet, X, Droplet, Utensils, Bed, Zap, Activity, GraduationCap, Play, Pause, Square, SkipForward,
   PiggyBank, Receipt, TrendingUp, TrendingDown, Award, ListChecks, Copy, Star, ArrowRight, Hash, Bandage,
-  Brain, Gauge, Medal, Banknote, CreditCard, History, Coffee, BookCopy, Sunrise, NotebookPen,
+  Brain, Gauge, Medal, Banknote, CreditCard, History, Coffee, BookCopy, Sunrise, NotebookPen, Camera, Image as ImageIcon, Columns2,
 } from 'lucide-react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -31,7 +31,7 @@ const ICONS = {
   trendUp: TrendingUp, trendDown: TrendingDown, award: Award, checklist: ListChecks, copy: Copy, star: Star,
   arrowRight: ArrowRight, hash: Hash, bandage: Bandage, brain: Brain, gauge: Gauge, medal: Medal,
   banknote: Banknote, card: CreditCard, history: History, coffee: Coffee, cards: BookCopy, sunrise: Sunrise,
-  notebook: NotebookPen,
+  notebook: NotebookPen, camera: Camera, image: ImageIcon, compare: Columns2,
 } as const;
 
 export type IconName = keyof typeof ICONS;

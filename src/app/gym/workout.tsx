@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppText, Badge, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, Screen, ScreenHeader, StatsCard, TextField, goBack } from '@/components';
+import { AppText, Badge, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, Screen, ScreenHeader, Sheet, StatsCard, TextField, goBack } from '@/components';
+import { GuideView } from '@/features/gym/GuideView';
 import { useGym } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTicker } from '@/hooks/useTicker';
@@ -35,6 +36,8 @@ function ActiveWorkout({ w }: { w: Workout }) {
   const g = useGym.getState();
   const now = useTicker(true, 1000);
   const [picker, setPicker] = useState(false);
+  const [guideId, setGuideId] = useState<string | null>(null);
+  const guideEx = guideId ? findExercise(customExercises, guideId) : undefined;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -102,6 +105,7 @@ function ActiveWorkout({ w }: { w: Workout }) {
                 <AppText variant="bodyStrong">{ex?.name ?? 'Deleted exercise'}</AppText>
                 <AppText variant="caption" tone="secondary">{ex ? muscleLabel(ex.muscle) : ''}</AppText>
               </View>
+              {ex ? <IconButton icon="info" label={`How to do ${ex.name}`} size={34} onPress={() => setGuideId(ex.id)} /> : null}
               <IconButton icon="arrowUp" label={`Move ${ex?.name ?? 'exercise'} up`} size={34} disabled={exIndex === 0} onPress={() => g.moveWorkoutExercise(w.id, exIndex, -1)} />
               <IconButton icon="arrowDown" label={`Move ${ex?.name ?? 'exercise'} down`} size={34} disabled={exIndex === w.exercises.length - 1} onPress={() => g.moveWorkoutExercise(w.id, exIndex, 1)} />
               <IconButton icon="close" label={`Remove ${ex?.name ?? 'exercise'}`} size={34} onPress={() => g.removeWorkoutExercise(w.id, exIndex)} />
@@ -151,6 +155,9 @@ function ActiveWorkout({ w }: { w: Workout }) {
       <TextField label="Notes (optional)" value={w.notes ?? ''} onChangeText={(t) => g.updateWorkout(w.id, { notes: t })} multiline placeholder="How did it feel?" />
       <AppText variant="caption" tone="tertiary">Tip: empty boxes use last time’s numbers when you tick a set. Long-press a set number to remove it. Unticked sets aren’t saved.</AppText>
 
+      <Sheet visible={!!guideEx} onClose={() => setGuideId(null)} title={guideEx?.name}>
+        {guideEx ? <GuideView exercise={guideEx} compact /> : null}
+      </Sheet>
       <ExercisePickerSheet visible={picker} onClose={() => setPicker(false)} custom={customExercises}
         onPick={(e) => g.addWorkoutExercise(w.id, e.id, lastPerformance(workouts, e.id, w.id))}
         onCreate={() => { setPicker(false); router.push('/gym/exercise-edit'); }} />

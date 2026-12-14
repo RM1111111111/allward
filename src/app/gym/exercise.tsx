@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppText, BarChart, Card, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, StatsCard } from '@/components';
+import { AppText, BarChart, Card, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SegmentedControl, StatsCard } from '@/components';
+import { GuideView } from '@/features/gym/GuideView';
 import { useGym } from '@/state';
 import { useTheme } from '@/theme/ThemeProvider';
 import { exerciseRecord, findExercise, toDisplayWeight } from '@/features/gym/logic';
@@ -10,10 +11,11 @@ import { formatNumber } from '@/utilities/format';
 import { FEATURE_MAP } from '@/features/registry/features';
 
 export default function ExerciseDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const { spacing } = useTheme();
   const { customExercises, workouts, unit } = useGym();
   const ex = findExercise(customExercises, id);
+  const [tab, setTab] = useState<'how' | 'progress'>(() => (tabParam === 'how' || tabParam === 'progress' ? tabParam : exerciseRecord(workouts, id).totalSets ? 'progress' : 'how'));
   if (!ex) return <Screen header={<ScreenHeader title="Exercise" />}><EmptyState icon="dumbbell" title="Exercise not found" /></Screen>;
   const r = exerciseRecord(workouts, ex.id);
   const recent = r.history.slice(-10);
@@ -21,7 +23,8 @@ export default function ExerciseDetail() {
   const w = (kg: number | null) => (kg === null ? '–' : formatNumber(toDisplayWeight(kg, unit), 1));
   return (
     <Screen header={<ScreenHeader title={ex.name} subtitle={muscleLabel(ex.muscle)} right={ex.custom ? <IconButton icon="edit" label="Edit exercise" onPress={() => router.push(`/gym/exercise-edit?id=${ex.id}`)} /> : undefined} />}>
-      {r.totalSets ? (
+      <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'how', label: 'How to' }, { value: 'progress', label: 'Progress' }]} />
+      {tab === 'how' ? <GuideView exercise={ex} /> : r.totalSets ? (
         <>
           <StatsCard items={ex.kind === 'weight' ? [
             { value: w(r.bestWeight), label: `Heaviest (${unit})` },

@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Button, Card, ComingLater, EmptyState, Icon, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, SegmentedControl, StatsCard, Stepper } from '@/components';
-import { useGym } from '@/state';
+import { usePhotos, useGym } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTicker } from '@/hooks/useTicker';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,6 +15,7 @@ import type { WeightUnit } from '@/features/gym/types';
 
 export default function GymOverview() {
   const { colors, spacing } = useTheme();
+  const photoCount = usePhotos((s) => s.photos.length);
   const { today } = useNow();
   const { workouts, routines, customExercises, unit, restSeconds } = useGym();
   const { startWorkout, setUnit, setRestSeconds } = useGym.getState();
@@ -86,10 +87,15 @@ export default function GymOverview() {
         <EmptyState icon="dumbbell" title="No workouts yet" message="Start a workout, add exercises and tick off each set. Personal records are worked out for you." />
       )}
 
+      <ListGroup>
+        <ListRow icon="book" title="Exercise guides" subtitle="How to do each exercise, muscles worked" onPress={() => router.push('/gym/exercises')} />
+        <ListRow icon="camera" title="Progress photos" subtitle="Private · stays on this device" value={photoCount ? String(photoCount) : undefined} onPress={() => router.push('/gym/photos')} />
+      </ListGroup>
+
       <SectionHeader title="Settings" />
       <SegmentedControl<WeightUnit> options={[{ value: 'kg', label: 'Kilograms' }, { value: 'lb', label: 'Pounds' }]} value={unit} onChange={setUnit} />
       <Stepper label="Rest timer" value={restSeconds} onChange={setRestSeconds} min={15} max={600} step={15} format={(s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`} />
-      <ComingLater items={['Exercise demo videos', 'Plate calculator', 'Apple Health / Health Connect sync', 'AI program suggestions']} />
+      <ComingLater items={['Exercise demo videos (licensed video library)', 'Plate calculator', 'Apple Health / Health Connect sync', 'AI program suggestions']} />
     </Screen>
   );
 }

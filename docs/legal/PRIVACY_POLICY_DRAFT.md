@@ -15,7 +15,9 @@
 
 What you choose to enter, such as: your first name, the features you selected, appearance and schedule preferences, habits and their completions, goals and progress entries, calendar events and tasks.
 
-Some features planned for later (for example journal, nutrition, sleep, finances, body measurements, educational documents) are treated as **sensitive** and will be private by default. This policy will be updated before any of them are released.
+**Progress photos (Gym):** if you choose to add them, they are stored only in the app's private storage on your device, together with the date, pose, optional body weight and optional note. The camera and photo library are used only when you tap to take or choose a progress photo. Photos are never uploaded, shared or sent to AI in this version. Export my data includes photo details but not the images themselves.
+
+Sensitive categories, such as journal entries, nutrition, sleep, recovery and injuries, finances, progress photos, and later body measurements and educational documents, are **private by default**. In this version they are stored only on your device. This policy will be updated before any of them can be synced, shared or sent to AI.
 
 ## 3. Where it is stored
 

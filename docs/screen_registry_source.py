@@ -100,10 +100,13 @@ add("Focus & journal", [
 add("Gym", [
  ("GYM-01","Gym overview (week, streak, routines, history)","/gym","StatsCard, Heatmap, ListGroup","workouts, routines","—",I,"E2E + Unit"),
  ("GYM-02","Exercise library + search (47 built-in + custom)","/gym/exercises","TextField, Chip, ExerciseList","exercises","—",I,"E2E"),
- ("GYM-03","Exercise detail (records, estimated 1RM, history)","/gym/exercise?id=","StatsCard, BarChart","workouts","—",I,"E2E + Unit"),
+ ("GYM-03","Exercise detail: How to (steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history)","/gym/exercise?id=&tab=","SegmentedControl, MuscleMap, StatsCard, BarChart","exercise guides, workouts","—",I,"E2E + Unit"),
  ("GYM-04","Custom exercise editor","/gym/exercise-edit?id=","TextField, Chip","exercise","—",I,"Manual"),
  ("GYM-05","Routine builder","/gym/routine-edit?id=","ExercisePickerSheet, Stepper","routine","—",I,"Manual"),
  ("GYM-06","Active workout logger + rest timer + summary","/gym/workout","Set table, rest timer, PR badges","active workout","—",I,"E2E + Unit"),
+ ("GYM-08","Progress photos (private grid, pose filter, add sheet)","/gym/photos","PhotoTile, Chip, Sheet, DateField","progress photos (private, on device)","—",I,"E2E + Unit"),
+ ("GYM-09","Progress photo detail (edit, delete)","/gym/photo?id=","PhotoImage, TextField","progress photo","—",I,"E2E"),
+ ("GYM-10","Before & after compare","/gym/compare?a=&b=","PhotoImage, thumbnail strips","progress photos","—",I,"E2E + Unit"),
  ("GYM-07","Body measurements","/gym/measurements","Chart, form","measurements (private)","—",P+" (later)","—"),
 ])
 add("Nutrition", [

@@ -17,6 +17,8 @@ export interface Exercise {
   muscle: MuscleGroup;
   kind: ExerciseKind;
   custom: boolean;
+  /** Your own how-to notes (custom exercises). */
+  notes?: string;
 }
 
 export interface GymSet {
