@@ -60,6 +60,8 @@ export interface FeatureDefinition {
   related: FeatureId[];
   /** What the full section will contain — used on the "in development" screen and FEATURE_BANK.md. */
   scope: string[];
+  /** Parts of the scope that are not built yet (shown honestly as "Coming later"). */
+  later?: string[];
 }
 
 export const FEATURES: FeatureDefinition[] = [
@@ -87,9 +89,10 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'study', name: 'Study', tagline: 'Timers, subjects and exams',
     description: 'Track study time by subject, manage assignments and grades, and count down to exams.',
-    icon: 'book', color: '#A78BFA', category: 'Learning', status: 'planned', phase: 2, tier: 'free',
-    route: '/feature/study', aiReadable: true, sensitive: false, related: ['education', 'focus', 'calendar'],
+    icon: 'book', color: '#A78BFA', category: 'Learning', status: 'available', phase: 2, tier: 'free',
+    route: '/study', aiReadable: true, sensitive: false, related: ['education', 'focus', 'calendar'],
     scope: ['Subjects', 'Active study timer', 'Pomodoro', 'Daily & weekly statistics', 'Assignments', 'Grades', 'Assessments', 'Exam countdowns', 'Revision planning'],
+    later: ['Revision planning'],
   },
   {
     id: 'education', name: 'AI Study Tools', tagline: 'Quizzes, flashcards and practice exams',
@@ -101,16 +104,18 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'focus', name: 'Focus', tagline: 'Deep work and Pomodoro',
     description: 'Run focus sessions with breaks and see when you do your best work.',
-    icon: 'timer', color: '#22D3EE', category: 'Productivity', status: 'planned', phase: 2, tier: 'free',
-    route: '/feature/focus', aiReadable: true, sensitive: false, related: ['study', 'business'],
+    icon: 'timer', color: '#22D3EE', category: 'Productivity', status: 'available', phase: 2, tier: 'free',
+    route: '/focus', aiReadable: true, sensitive: false, related: ['study', 'business'],
     scope: ['Pomodoro timers', 'Focus sessions', 'Break reminders', 'Session history', 'Statistics', 'Screen-time / app blocking (platform permitting)'],
+    later: ['Break reminders (installed app)', 'Screen-time / app blocking (platform permitting)'],
   },
   {
     id: 'journal', name: 'Journal', tagline: 'Reflection, gratitude and mood',
     description: 'Private journaling with prompts, gratitude and optional mood tracking.',
-    icon: 'pen', color: '#F472B6', category: 'Personal', status: 'planned', phase: 2, tier: 'free',
-    route: '/feature/journal', aiReadable: false, sensitive: true, related: ['sleep', 'habits'],
+    icon: 'pen', color: '#F472B6', category: 'Personal', status: 'available', phase: 2, tier: 'free',
+    route: '/journal', aiReadable: false, sensitive: true, related: ['sleep', 'habits'],
     scope: ['Private journaling', 'Reflections', 'Gratitude', 'Optional mood tracking', 'Custom prompts', 'Notes', 'Journal history'],
+    later: ['Passcode / Face ID lock'],
   },
   {
     id: 'gym', name: 'Gym', tagline: 'Workouts, sets and personal records',

@@ -3,8 +3,28 @@ import { usePreferences } from './preferences';
 import { useHabits } from './habits';
 import { useGoals } from './goals';
 import { usePlanner } from './planner';
+import { useStudy } from './study';
+import { useFocus } from './focus';
+import { useJournal } from './journal';
 
-const STORES = [usePreferences, useHabits, useGoals, usePlanner] as const;
+/**
+ * Feature stores added after Phase 1. Each persists under its own key and has
+ * resetAll(); export and erase cover them automatically.
+ */
+const FEATURE_STORES = {
+  study: useStudy,
+  focus: useFocus,
+  journal: useJournal,
+};
+
+type AnyStore = { persist: { hasHydrated: () => boolean; onFinishHydration: (fn: () => void) => () => void; clearStorage: () => void | Promise<void> }; getState: () => object };
+
+const STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
+
+/** A store's data without its action functions. */
+function dataOf(state: object): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(state).filter(([, v]) => typeof v !== 'function'));
+}
 
 /** True once every persisted store has loaded from device storage. */
 export function useHydrated(): boolean {
@@ -43,6 +63,7 @@ export function exportAllData() {
     goals: goals.goals,
     calendarEvents: planner.events,
     tasks: planner.tasks,
+    features: Object.fromEntries(Object.entries(FEATURE_STORES).map(([k, store]) => [k, dataOf(store.getState())])),
   };
 }
 
@@ -52,7 +73,8 @@ export async function eraseAllData() {
   useGoals.getState().resetAll();
   usePlanner.getState().resetAll();
   usePreferences.getState().resetAll();
+  Object.values(FEATURE_STORES).forEach((store) => store.getState().resetAll());
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { usePreferences, useHabits, useGoals, usePlanner };
+export { usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal };

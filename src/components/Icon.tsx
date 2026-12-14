@@ -9,7 +9,9 @@ import {
   EyeOff, Flag, Flame, HeartPulse, Hourglass, House, Info, LayoutGrid, Layers, ListTodo, Lock, LogOut,
   Maximize2, Minimize2, Minus, Monitor, Moon, Palette, PenLine, Pencil, Plus, Repeat, RotateCcw, Search,
   Settings, Shield, SlidersHorizontal, Sparkles, Sun, Target, Timer, Trash2, TriangleAlert, Trophy, User,
-  Users, Wallet, X,
+  Users, Wallet, X, Droplet, Utensils, Bed, Zap, Activity, GraduationCap, Play, Pause, Square, SkipForward,
+  PiggyBank, Receipt, TrendingUp, TrendingDown, Award, ListChecks, Copy, Star, ArrowRight, Hash, Bandage,
+  Brain, Gauge, Medal, Banknote, CreditCard, History, Coffee, BookCopy, Sunrise, NotebookPen,
 } from 'lucide-react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -24,6 +26,12 @@ const ICONS = {
   reset: RotateCcw, search: Search, settings: Settings, shield: Shield, sliders: SlidersHorizontal,
   sparkles: Sparkles, sun: Sun, target: Target, timer: Timer, trash: Trash2, warning: TriangleAlert,
   trophy: Trophy, user: User, users: Users, wallet: Wallet, close: X,
+  droplet: Droplet, utensils: Utensils, bed: Bed, zap: Zap, activity: Activity, graduation: GraduationCap,
+  play: Play, pause: Pause, stop: Square, skip: SkipForward, piggy: PiggyBank, receipt: Receipt,
+  trendUp: TrendingUp, trendDown: TrendingDown, award: Award, checklist: ListChecks, copy: Copy, star: Star,
+  arrowRight: ArrowRight, hash: Hash, bandage: Bandage, brain: Brain, gauge: Gauge, medal: Medal,
+  banknote: Banknote, card: CreditCard, history: History, coffee: Coffee, cards: BookCopy, sunrise: Sunrise,
+  notebook: NotebookPen,
 } as const;
 
 export type IconName = keyof typeof ICONS;
