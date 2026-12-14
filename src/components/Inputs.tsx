@@ -132,12 +132,16 @@ export function ProgressRow({ label, detail, ratio, color, overColor }: { label:
 /** A card with 2–4 statistics side by side. */
 export function StatsCard({ items }: { items: { value: string; label: string; unit?: string }[] }) {
   const { typography, spacing } = useTheme();
+  // Shrink every value in the card together when the longest one would not fit (web can't auto-fit text).
+  const longest = Math.max(...items.map((i) => i.value.length + (i.unit ? i.unit.length : 0)));
+  const per = items.length >= 3 ? 6 : 10;
+  const size = longest <= per ? 26 : Math.max(16, Math.floor(26 * (per / longest) + 2));
   return (
     <Card style={{ flexDirection: 'row', gap: spacing.md }}>
       {items.map((it) => (
         <View key={it.label} style={{ flex: 1 }} accessible accessibilityLabel={`${it.label}: ${it.value}${it.unit ? ' ' + it.unit : ''}`}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
-            <AppText style={{ ...typography.stat, fontSize: 26, lineHeight: 30, letterSpacing: -0.6 }} numberOfLines={1} adjustsFontSizeToFit>{it.value}</AppText>
+            <AppText style={{ ...typography.stat, fontSize: size, lineHeight: size + 4, letterSpacing: -0.6 }} numberOfLines={1} adjustsFontSizeToFit>{it.value}</AppText>
             {it.unit ? <AppText variant="caption" tone="secondary" style={{ marginBottom: 3 }}>{it.unit}</AppText> : null}
           </View>
           <AppText variant="caption" tone="secondary" numberOfLines={1}>{it.label}</AppText>

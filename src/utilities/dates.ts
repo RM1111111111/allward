@@ -129,3 +129,28 @@ export function greeting(now: Date = new Date()): string {
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
 }
+
+/** First day of the month containing key. */
+export function startOfMonth(key: DateKey): DateKey {
+  return key.slice(0, 8) + '01';
+}
+
+/** Last day of the month containing key. */
+export function endOfMonth(key: DateKey): DateKey {
+  const d = fromDateKey(startOfMonth(key));
+  return toDateKey(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+}
+
+/** Same day n months later, clamped to the month's length (31 Jan + 1 → 28/29 Feb). */
+export function addMonths(key: DateKey, n: number): DateKey {
+  const d = fromDateKey(key);
+  const target = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(d.getDate(), last));
+  return toDateKey(target);
+}
+
+/** "Dec" */
+export function formatMonthShort(key: DateKey): string {
+  return MONTHS[fromDateKey(key).getMonth()];
+}

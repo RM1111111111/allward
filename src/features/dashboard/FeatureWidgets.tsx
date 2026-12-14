@@ -8,7 +8,9 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Card, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
-import { useFocus, useGym, useJournal, useNutrition, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { useBusiness, useFinances, useFocus, useGym, useJournal, useNutrition, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { budgetStatus, totals } from '@/features/finances/logic';
+import { profitSeries, projectTotals } from '@/features/business/logic';
 import { useNow } from '@/hooks/useToday';
 import { FEATURE_MAP, type FeatureId } from '@/features/registry/features';
 import { minutesOn, upcomingAssessments, weekSeries, countdownLabel } from '@/features/study/logic';
@@ -19,13 +21,13 @@ import { logFor, nightsSeries, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessLabel, readinessScore, readinessSeries } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures, weekLoadSeries } from '@/features/sports/logic';
 import { caloriesSeries, dayTotals } from '@/features/nutrition/logic';
-import { addDays, formatDayShort, formatDuration, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
-import { formatNumber } from '@/utilities/format';
+import { addDays, endOfMonth, formatDayShort, formatDuration, formatMonthShort, startOfMonth, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
+import { formatMoney, formatNumber } from '@/utilities/format';
 import type { WidgetSize } from './widgets';
 
-export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition';
+export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business';
 
-interface Data { value: string; caption: string; series?: { date: DateKey; v: number }[] }
+interface Data { value: string; caption: string; series?: { date: DateKey; v: number; label?: string }[] }
 
 function Shell({ feature, size, data }: { feature: FeatureId; size: WidgetSize; data: Data }) {
   const { colors, spacing, typography } = useTheme();
@@ -46,7 +48,7 @@ function Shell({ feature, size, data }: { feature: FeatureId; size: WidgetSize; 
         </View>
         {size === 'large' && data.series ? (
           <View style={{ flex: 1.2 }}>
-            <BarChart height={56} color={f.color} data={data.series.map((d) => ({ label: WEEKDAY_LETTER[weekday(d.date)], value: d.v / max, highlight: d.date === today }))} />
+            <BarChart height={56} color={f.color} data={data.series.map((d) => ({ label: d.label ?? WEEKDAY_LETTER[weekday(d.date)], value: Math.max(0, d.v) / max, highlight: d.label ? d.date === startOfMonth(today) : d.date === today }))} />
           </View>
         ) : null}
       </View>
@@ -123,6 +125,26 @@ function NutritionW({ size }: { size: WidgetSize }) {
   return <Shell feature="nutrition" size={size} data={{ value: `${formatNumber(t.calories, 0)} kcal`, caption: target ? `of ${target} · protein ${formatNumber(t.protein, 0)} g` : `today · protein ${formatNumber(t.protein, 0)} g`, series: caloriesSeries(logs, today, 7).map((d) => ({ date: d.date, v: d.calories })) }} />;
 }
 
+function FinancesW({ size }: { size: WidgetSize }) {
+  const { today } = useNow();
+  const txs = useFinances((s) => s.transactions);
+  const budgets = useFinances((s) => s.budgets);
+  const currency = useFinances((s) => s.currency);
+  const t = totals(txs, startOfMonth(today), endOfMonth(today));
+  const overall = budgetStatus(budgets.filter((b) => b.categoryId === null), txs, today)[0];
+  const caption = overall ? (overall.leftCents >= 0 ? `spent · ${formatMoney(overall.leftCents / 100, currency, true)} left in budget` : `spent · ${formatMoney(-overall.leftCents / 100, currency, true)} over budget`) : 'spent this month';
+  return <Shell feature="finances" size={size} data={{ value: formatMoney(t.expense / 100, currency, true), caption }} />;
+}
+
+function BusinessW({ size }: { size: WidgetSize }) {
+  const { today } = useNow();
+  const entries = useBusiness((s) => s.entries);
+  const active = useBusiness((s) => s.active);
+  const currency = useFinances((s) => s.currency);
+  const t = projectTotals(entries, undefined, startOfMonth(today), endOfMonth(today));
+  return <Shell feature="business" size={size} data={{ value: formatMoney(t.profit / 100, currency, true), caption: active ? 'profit this month · timer running' : 'profit this month', series: profitSeries(entries, today, undefined, 6).map((m) => ({ date: m.month, v: m.profit, label: formatMonthShort(m.month) })) }} />;
+}
+
 export function FeatureWidget({ id, size }: { id: FeatureWidgetId; size: WidgetSize }) {
   switch (id) {
     case 'study': return <StudyW size={size} />;
@@ -133,5 +155,7 @@ export function FeatureWidget({ id, size }: { id: FeatureWidgetId; size: WidgetS
     case 'recovery': return <RecoveryW size={size} />;
     case 'sports': return <SportsW size={size} />;
     case 'nutrition': return <NutritionW size={size} />;
+    case 'finances': return <FinancesW size={size} />;
+    case 'business': return <BusinessW size={size} />;
   }
 }

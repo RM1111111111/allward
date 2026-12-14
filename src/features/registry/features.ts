@@ -160,16 +160,18 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'finances', name: 'Finances', tagline: 'Spending, budgets and savings',
     description: 'Record income and expenses, set budgets and grow your savings goals.',
-    icon: 'wallet', color: '#FACC15', category: 'Money', status: 'planned', phase: 4, tier: 'premium',
-    route: '/feature/finances', aiReadable: true, sensitive: true, related: ['business', 'goals'],
+    icon: 'wallet', color: '#FACC15', category: 'Money', status: 'available', phase: 4, tier: 'premium',
+    route: '/finances', aiReadable: true, sensitive: true, related: ['business', 'goals'],
     scope: ['Income & expenses', 'Transaction history', 'Spending categories', 'Recurring payments', 'Subscriptions', 'Budgets', 'Savings goals', 'Cash-flow summaries', 'Financial analytics'],
+    later: ['Bank connections (Open Banking / CDR)', 'Receipt scanning', 'Spreadsheet export', 'AI spending insights'],
   },
   {
     id: 'business', name: 'Business', tagline: 'Projects, revenue and profit',
     description: 'Run side hustles and businesses: revenue, expenses, profit, milestones and work sessions.',
-    icon: 'briefcase', color: '#2DD4BF', category: 'Money', status: 'planned', phase: 4, tier: 'premium',
-    route: '/feature/business', aiReadable: true, sensitive: true, related: ['finances', 'focus', 'goals'],
+    icon: 'briefcase', color: '#2DD4BF', category: 'Money', status: 'available', phase: 4, tier: 'premium',
+    route: '/business', aiReadable: true, sensitive: true, related: ['finances', 'focus', 'goals'],
     scope: ['Multiple projects', 'Revenue, expenses & profit', 'Financial goals', 'Milestones', 'Business tasks', 'Work sessions', 'Historical performance'],
+    later: ['Business task lists (use Planner tasks for now)', 'Invoices', 'Payment platform connections', 'Accountant export', 'Shared projects'],
   },
   {
     id: 'challenges', name: 'Challenges', tagline: '75-day, study, gym and savings challenges',

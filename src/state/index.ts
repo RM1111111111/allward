@@ -11,6 +11,8 @@ import { useSleep } from './sleep';
 import { useRecovery } from './recovery';
 import { useSports } from './sports';
 import { useNutrition } from './nutrition';
+import { useFinances } from './finances';
+import { useBusiness } from './business';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -25,6 +27,8 @@ const FEATURE_STORES = {
   recovery: useRecovery,
   sports: useSports,
   nutrition: useNutrition,
+  finances: useFinances,
+  business: useBusiness,
 };
 
 type AnyStore = { persist: { hasHydrated: () => boolean; onFinishHydration: (fn: () => void) => () => void; clearStorage: () => void | Promise<void> }; getState: () => object };
@@ -87,4 +91,4 @@ export async function eraseAllData() {
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition };
+export { usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness };

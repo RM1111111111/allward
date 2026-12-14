@@ -1,9 +1,11 @@
-import { useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { useBusiness, useFinances, useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy } from '@/state';
 import { workoutsBetween } from '@/features/gym/logic';
 import { logFor, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessScore } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures } from '@/features/sports/logic';
 import { dayTotals } from '@/features/nutrition/logic';
+import { totals } from '@/features/finances/logic';
+import { projectTotals } from '@/features/business/logic';
 import { useNow } from '@/hooks/useToday';
 import { daySummary } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/planner/logic';
@@ -11,8 +13,8 @@ import { minutesOn, upcomingAssessments } from '@/features/study/logic';
 import { focusMinutesOn } from '@/features/focus/logic';
 import { journalStreak } from '@/features/journal/logic';
 import type { FeatureId } from '@/features/registry/features';
-import { addDays, formatDuration, startOfWeek } from '@/utilities/dates';
-import { formatNumber } from '@/utilities/format';
+import { addDays, endOfMonth, formatDuration, startOfMonth, startOfWeek } from '@/utilities/dates';
+import { formatMoney, formatNumber } from '@/utilities/format';
 
 /** One-line live summary for a feature tile in the Track library (real data only). */
 export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
@@ -34,6 +36,11 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const sportSessions = useSports((s) => s.sessions);
   const fixtures = useSports((s) => s.fixtures);
   const foodLogs = useNutrition((s) => s.logs);
+  const txs = useFinances((s) => s.transactions);
+  const currency = useFinances((s) => s.currency);
+  const bizEntries = useBusiness((s) => s.entries);
+  const projectCount = useBusiness((s) => s.projects.length);
+  const bizActive = useBusiness((s) => s.active);
 
   const h = daySummary(habits, completions, today);
   const activeGoals = goals.filter((g) => !g.archived && !g.completedAt).length;
@@ -50,6 +57,8 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const sportLoad = loadBetween(sportSessions, ws, addDays(ws, 6));
   const nextFixture = upcomingFixtures(fixtures, today)[0];
   const food = dayTotals(foodLogs, today);
+  const money = totals(txs, startOfMonth(today), endOfMonth(today));
+  const biz = projectTotals(bizEntries, undefined, startOfMonth(today), endOfMonth(today));
 
   return {
     habits: habits.length ? `${h.done}/${h.due} today` : 'No habits yet',
@@ -62,6 +71,8 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
     recovery: check ? `Readiness ${readinessScore(check)}${activeInjuries ? ` · ${activeInjuries} injur${activeInjuries === 1 ? 'y' : 'ies'}` : ''}` : activeInjuries ? `${activeInjuries} active injur${activeInjuries === 1 ? 'y' : 'ies'}` : 'Not checked in today',
     sports: nextFixture && nextFixture.date === today ? `Game today vs ${nextFixture.opponent}` : sportLoad ? `${sportLoad} AU this week` : sportSessions.length ? 'No sessions this week' : 'No sessions yet',
     nutrition: food.items ? `${formatNumber(food.calories, 0)} kcal today` : foodLogs.length ? 'Nothing logged today' : 'No meals logged',
+    finances: money.count ? `${formatMoney(money.expense / 100, currency, true)} spent this month` : txs.length ? 'Nothing this month' : 'No transactions yet',
+    business: bizActive ? 'Timer running' : projectCount ? `${formatMoney(biz.profit / 100, currency, true)} profit this month` : 'No projects yet',
     journal: journal.some((e) => e.date === today) ? `Written today${jStreak > 1 ? ` · ${jStreak}-day streak` : ''}` : journal.length ? 'Not written today' : 'No entries yet',
   };
 }

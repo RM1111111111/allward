@@ -7,7 +7,7 @@
 import type { FeatureId } from '@/features/registry/features';
 
 export type WidgetId = 'today' | 'week' | 'upcoming' | 'freeTime' | 'habits' | 'goals' | 'tasks'
-  | 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition';
+  | 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business';
 export type WidgetSize = 'small' | 'large';
 
 export interface WidgetDefinition {
@@ -35,6 +35,8 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: 'sleep', name: 'Sleep', description: 'Last night’s sleep', requires: 'sleep', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'recovery', name: 'Recovery', description: 'Today’s readiness', requires: 'recovery', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'sports', name: 'Sports', description: 'Training load and next fixture', requires: 'sports', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'finances', name: 'Money', description: 'Spending this month and budget left', requires: 'finances', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'business', name: 'Business', description: 'Profit this month', requires: 'business', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'nutrition', name: 'Nutrition', description: 'Calories and protein today', requires: 'nutrition', defaultSize: 'small', sizes: ['small', 'large'] },
 ];
 

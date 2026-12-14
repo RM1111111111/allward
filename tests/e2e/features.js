@@ -200,6 +200,74 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await shot('nutrition');
   });
 
+  await run('finances', async () => {
+    await go('/finances');
+    check('finances: empty state', await has('Track your money'));
+    await btn('Add your first transaction').click(); await page.waitForTimeout(400);
+    await field('Amount').fill('49.99');
+    await field('What was it? (optional)').fill('Woolworths');
+    await v(page.getByRole('checkbox', { name: 'Groceries' })).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    await go('/finances/transaction?kind=income');
+    await field('Amount').fill('500');
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('finances: totals in/out/left', await has('$500') && await has('$49.99') && await has('$450.01'));
+    await go('/finances/budget');
+    await v(page.getByRole('checkbox', { name: 'Groceries' })).click();
+    await field('Amount per month').fill('40');
+    await btn('Save budget').click(); await page.waitForTimeout(500);
+    check('finances: over-budget shown', await has('$9.99 over $40'));
+    await go('/finances/goal-edit');
+    await field('Saving for').fill('First car');
+    await field('Target amount').fill('5000');
+    await btn('Save').click(); await page.waitForTimeout(500);
+    await btn('Open First car').click(); await page.waitForTimeout(400);
+    await field('Amount').fill('250');
+    await btn('Add to savings').click(); await page.waitForTimeout(300);
+    check('finances: savings progress 5%', await has('5%') && await has('$250'));
+    await go('/finances/recurring-edit');
+    await field('Name').fill('Spotify');
+    await field('Amount each time').fill('13.99');
+    await v(page.getByLabel('Subscription')).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    await go('/finances');
+    check('finances: recurring due prompt', await has('Spotify is due'));
+    await btn('Log it').click(); await page.waitForTimeout(400);
+    check('finances: recurring logged as transaction', !(await has('Spotify is due')) && await has('$63.98'));
+    await go('/finances/transactions');
+    await v(page.getByLabel('Search transactions')).fill('wool');
+    check('finances: search', await has('Woolworths') && !(await has('Spotify')));
+    await go('/finances');
+    await shot('finances');
+  });
+
+  await run('business', async () => {
+    await go('/business');
+    await btn('Add a project').click(); await page.waitForTimeout(300);
+    await field('Project name').fill('Sneaker reselling');
+    await btn('Save').click(); await page.waitForTimeout(500);
+    await btn('Sneaker reselling').click(); await page.waitForTimeout(500);
+    await btn('Revenue').click(); await page.waitForTimeout(300);
+    await field('Amount').fill('300');
+    await btn('Save').click(); await page.waitForTimeout(400);
+    await btn('Expense').click(); await page.waitForTimeout(300);
+    await field('Amount').fill('120');
+    await btn('Save').click(); await page.waitForTimeout(400);
+    check('business: profit and margin', await has('$180') && await has('60% margin'));
+    await btn('Log time').click(); await page.waitForTimeout(300);
+    await btn('Save').click(); await page.waitForTimeout(400);
+    check('business: profit per hour', await has('$180 profit per hour'));
+    await field('New milestone').fill('First 10 sales');
+    await btn('Add milestone').click(); await page.waitForTimeout(300);
+    await v(page.getByRole('checkbox', { name: 'First 10 sales' })).click(); await page.waitForTimeout(300);
+    check('business: milestone completes', await has('1/1'));
+    await btn('Start timer').click(); await page.waitForTimeout(1200);
+    check('business: timer runs', await has('Working'));
+    await go('/business');
+    check('business: overview shows running timer & month profit', await has('Working now') && await has('$180'));
+    await shot('business');
+  });
+
   await run('dashboard', async () => {
     await go('/home');
     check('dashboard: feature widgets', await has('2 workouts') && await has('8h 15m'));
