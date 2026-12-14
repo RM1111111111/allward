@@ -7,7 +7,7 @@
 import type { FeatureId } from '@/features/registry/features';
 
 export type WidgetId = 'today' | 'week' | 'upcoming' | 'freeTime' | 'habits' | 'goals' | 'tasks'
-  | 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business';
+  | 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business' | 'challenges' | 'trackers';
 export type WidgetSize = 'small' | 'large';
 
 export interface WidgetDefinition {
@@ -38,6 +38,8 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: 'finances', name: 'Money', description: 'Spending this month and budget left', requires: 'finances', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'business', name: 'Business', description: 'Profit this month', requires: 'business', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'nutrition', name: 'Nutrition', description: 'Calories and protein today', requires: 'nutrition', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'challenges', name: 'Challenges', description: 'Today’s challenge checklist', requires: 'challenges', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'trackers', name: 'Trackers', description: 'Trackers logged today', requires: 'customTrackers', defaultSize: 'small', sizes: ['small', 'large'] },
 ];
 
 export const WIDGET_MAP = Object.fromEntries(WIDGETS.map((w) => [w.id, w])) as Record<WidgetId, WidgetDefinition>;

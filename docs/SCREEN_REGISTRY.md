@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**154 screens and detailed views** · **32 implemented** · **122 planned**
+**149 screens and detailed views** · **92 implemented** · **57 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -36,7 +36,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| TAB-01 | Home dashboard | /home | WidgetView ×7, quick actions | all enabled features | — | Implemented | E2E |
+| TAB-01 | Home dashboard | /home | WidgetView ×19, quick actions | all enabled features | — | Implemented | E2E |
 | TAB-02 | Track library | /track | FeatureTile, TextField search | registry, summaries | — | Implemented | E2E |
 | TAB-03 | Planner (day / month) | /planner | WeekStrip, MonthGrid, DayAgenda, Stat | events, tasks, schedule | — | Implemented | E2E |
 | TAB-04 | Groups | /groups | ListGroup, Notice | — | Supabase (P6) | Implemented (status only — feature P6) | E2E |
@@ -52,7 +52,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | HAB-02 | Create / edit habit | /habits/edit?id= | TextField, SegmentedControl, WeekdayPicker, ColorSwatches, TimeField, DateField | habit | — | Implemented | E2E |
 | HAB-03 | Habit detail & statistics | /habits/[id] | Stat, Heatmap, BarChart, history grid | habit, completions, linked goals | — | Implemented | E2E + Unit |
 | HAB-04 | Routines (morning/evening builder) | /habits/routines | List, drag order | routines | — | Planned (P2) | — |
-| HAB-05 | Habit templates | /templates?type=habit | Card | templates | — | Planned (P7) | — |
+| HAB-05 | Habit templates | /templates?kind=habits | Card, Sheet | templates | Templates | Implemented | E2E |
 | HAB-06 | Link habit to tracker | /habits/edit (section) | Chip | linked tracker | Event bus | Planned (P3) | — |
 
 ## Goals
@@ -84,15 +84,18 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| STU-01 | Study dashboard | /study | Stat, BarChart, subject list | sessions, subjects | — | Planned (P2) | — |
-| STU-02 | Subjects list & editor | /study/subjects | ListGroup, ColorSwatches | subjects | — | Planned (P2) | — |
-| STU-03 | Active study timer | /study/timer | Large timer, Pomodoro toggle | active session | Background timer | Planned (P2) | — |
-| STU-04 | Session history | /study/sessions | List, filters | sessions | — | Planned (P2) | — |
-| STU-05 | Assignments | /study/assignments | List, DateField | assignments | Calendar | Planned (P2) | — |
-| STU-06 | Assessments & exams + countdown | /study/exams | Countdown card | assessments | Calendar | Planned (P2) | — |
-| STU-07 | Grades | /study/grades | Table, charts | grades | — | Planned (P2) | — |
-| STU-08 | Revision planner | /study/revision | Plan list | exams, availability | Availability engine, AI | Planned (P2/P5) | — |
-| STU-09 | Study statistics | /study/stats | BarChart, Stat | sessions | — | Planned (P2) | — |
+| STU-01 | Study overview (today, week chart, streak, deadlines) | /study | StatsCard, BarChart, ListGroup | sessions, subjects, assessments | — | Implemented | E2E + Unit |
+| STU-02 | Subject editor | /study/subject-edit?id= | TextField, ColorSwatches | subject | — | Implemented | E2E |
+| STU-03 | Subject detail (time, grades, assessments) | /study/subject?id= | StatsCard, ListGroup | subject, sessions, assessments | — | Implemented | Manual |
+| STU-04 | Active study timer (survives leaving the screen) | /study/timer | Large timer, pause/resume | active timer (timestamps) | — | Implemented | E2E |
+| STU-05 | Log / edit study session | /study/session?id= | Stepper, Chip, DateField | session | — | Implemented | E2E |
+| STU-06 | Assessments list (assignments, exams, countdowns) | /study/assessments | ListGroup, Badge | assessments | — | Implemented | E2E |
+| STU-07 | Assessment editor (due date, mark, weight) | /study/assessment?id= | TextField, NumberField, Chip | assessment | — | Implemented | E2E + Unit |
+| STU-08 | Flashcard deck editor | /study/deck-edit?id= | TextField, Chip | deck | — | Implemented | E2E |
+| STU-09 | Flashcard deck (cards, due count) | /study/deck?id= | ListGroup, TextField | deck, cards | — | Implemented | E2E |
+| STU-10 | Flashcard editor | /study/card?id= | TextField | card | — | Implemented | Manual |
+| STU-11 | Flashcard review (spaced repetition) | /study/review?deck= | Flip card, rating buttons | cards | — | Implemented | E2E + Unit |
+| STU-12 | Revision planner | /study/revision | Plan list | exams, availability | Availability engine, AI | Planned (P5) | — |
 
 ## AI study tools
 
@@ -114,83 +117,74 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| FOC-01 | Focus timer | /focus | Large ring timer | session | Background timer | Planned (P2) | — |
-| FOC-02 | Focus history & stats | /focus/history | BarChart, list | sessions | — | Planned (P2) | — |
+| FOC-01 | Focus timer (presets, pause, breaks) | /focus | Ring timer, Chip, StatsCard | active session, sessions | — | Implemented | E2E + Unit |
+| FOC-02 | Focus session editor / history item | /focus/session?id= | Stepper, TextField | session | — | Implemented | Manual |
 | FOC-03 | App blocking / screen time | /focus/blocking | ListRow | — | iOS Screen Time API, Android | Planned (P7, platform permitting) | — |
-| JRN-01 | Journal home | /journal | Entry list, prompt card | entries | — | Planned (P2) | — |
-| JRN-02 | Write / edit entry | /journal/entry?id= | Multiline editor, mood | entry | — | Planned (P2) | — |
-| JRN-03 | Prompts manager | /journal/prompts | ListGroup | prompts | — | Planned (P2) | — |
+| JRN-01 | Journal home (prompt of the day, search, streak) | /journal | Card, ListGroup, TextField | entries | — | Implemented | E2E + Unit |
+| JRN-02 | Write / edit entry (mood, gratitude, prompt) | /journal/entry?id= | Multiline editor, RatingPicker | entry | — | Implemented | E2E |
+| JRN-03 | Journal lock (passcode / Face ID) | /journal (gate) | — | — | expo-local-authentication | Planned (later) | — |
 
 ## Gym
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| GYM-01 | Gym dashboard | /gym | Stat, recent workouts | sessions | — | Planned (P3) | — |
-| GYM-02 | Exercise library + search | /gym/exercises | Search, filter chips | exercises | Licensed exercise dataset | Planned (P3) | — |
-| GYM-03 | Exercise detail & progression | /gym/exercises/[id] | Line chart, PR list | sets | — | Planned (P3) | — |
-| GYM-04 | Custom exercise editor | /gym/exercises/edit | TextField, Chip | exercise | — | Planned (P3) | — |
-| GYM-05 | Routines list | /gym/routines | Card list | routines | — | Planned (P3) | — |
-| GYM-06 | Routine builder | /gym/routines/edit | Reorderable list | routine | — | Planned (P3) | — |
-| GYM-07 | Active workout logger | /gym/workout | Set table, rest timer, previous values | active session | Event bus | Planned (P3) | — |
-| GYM-08 | Workout summary | /gym/workout/summary | Stat, PR badges | session | — | Planned (P3) | — |
-| GYM-09 | Workout history | /gym/history | Calendar list | sessions | — | Planned (P3) | — |
-| GYM-10 | Workout detail & edit | /gym/history/[id] | Set table | session | — | Planned (P3) | — |
-| GYM-11 | Personal records | /gym/records | List | PRs | — | Planned (P3) | — |
-| GYM-12 | Body measurements | /gym/measurements | Chart, form | measurements (private) | — | Planned (P3) | — |
+| GYM-01 | Gym overview (week, streak, routines, history) | /gym | StatsCard, Heatmap, ListGroup | workouts, routines | — | Implemented | E2E + Unit |
+| GYM-02 | Exercise library + search (47 built-in + custom) | /gym/exercises | TextField, Chip, ExerciseList | exercises | — | Implemented | E2E |
+| GYM-03 | Exercise detail (records, estimated 1RM, history) | /gym/exercise?id= | StatsCard, BarChart | workouts | — | Implemented | E2E + Unit |
+| GYM-04 | Custom exercise editor | /gym/exercise-edit?id= | TextField, Chip | exercise | — | Implemented | Manual |
+| GYM-05 | Routine builder | /gym/routine-edit?id= | ExercisePickerSheet, Stepper | routine | — | Implemented | Manual |
+| GYM-06 | Active workout logger + rest timer + summary | /gym/workout | Set table, rest timer, PR badges | active workout | — | Implemented | E2E + Unit |
+| GYM-07 | Body measurements | /gym/measurements | Chart, form | measurements (private) | — | Planned (later) | — |
 
 ## Nutrition
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| NUT-01 | Nutrition dashboard (calories, macros, water) | /nutrition | ProgressRing ×4 | entries, goals | — | Planned (P3) | — |
-| NUT-02 | Meal diary (day) | /nutrition/diary | Meal sections | entries | — | Planned (P3) | — |
-| NUT-03 | Food search | /nutrition/search | Search list | foods | Food database API | Planned (P3) | — |
-| NUT-04 | Barcode scanner | /nutrition/scan | Camera view | — | expo-camera, barcode DB | Planned (P3) | — |
-| NUT-05 | Photo food recognition (estimate) | /nutrition/photo | Camera, editable estimate | photo | AI vision | Planned (P5) | — |
-| NUT-06 | Food entry editor | /nutrition/entry | Portion stepper | entry | — | Planned (P3) | — |
-| NUT-07 | Saved meals & recipes | /nutrition/saved | List | recipes | — | Planned (P3) | — |
-| NUT-08 | Hydration log | /nutrition/water | Quick-add buttons | hydration | — | Planned (P3) | — |
-| NUT-09 | Nutrition goals | /nutrition/goals | TextField | targets | — | Planned (P3) | — |
-| NUT-10 | Nutrition statistics | /nutrition/stats | BarChart | entries | — | Planned (P3) | — |
+| NUT-01 | Nutrition day (calories, macros, water, meals) | /nutrition | ProgressRing, ProgressBar, DayNav | food logs, water, targets | — | Implemented | E2E + Unit |
+| NUT-02 | Add / edit food (per serving × servings) | /nutrition/food?id= | NumberField, Chip | food log | — | Implemented | E2E |
+| NUT-03 | Saved foods | /nutrition/foods | ListGroup | saved foods | — | Implemented | E2E |
+| NUT-04 | Nutrition targets | /nutrition/targets | NumberField | targets | — | Implemented | Manual |
+| NUT-05 | Food database search | /nutrition/search | Search list | foods | Food database API | Planned (later) 🔒 | — |
+| NUT-06 | Barcode scanner | /nutrition/scan | Camera view | — | expo-camera, barcode DB | Planned (later) 🔒 | — |
+| NUT-07 | Photo food recognition (estimate) | /nutrition/photo | Camera, editable estimate | photo | AI vision | Planned (P5) | — |
 
 ## Sports, recovery & sleep
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| SPT-01 | Sports dashboard | /sports | Upcoming fixtures, workload | sports data | — | Planned (P3) | — |
-| SPT-02 | Athlete profile | /sports/profile | Form | athlete profile | — | Planned (P3) | — |
-| SPT-03 | Sports & teams manager | /sports/teams | ListGroup | sports, teams | — | Planned (P3) | — |
-| SPT-04 | Training log & editor | /sports/training | Form, RPE slider | training sessions | Calendar | Planned (P3) | — |
-| SPT-05 | Fixtures & matches | /sports/fixtures | List | matches | Calendar | Planned (P3) | — |
-| SPT-06 | Match detail & performance | /sports/matches/[id] | Stats form | performance | — | Planned (P3) | — |
-| SPT-07 | Season planner | /sports/season | Timeline | season | — | Planned (P3) | — |
-| SPT-08 | Training workload | /sports/workload | Chart (acute:chronic) | sessions | — | Planned (P3) | — |
-| SPT-09 | Athlete schedule (AI) | /sports/schedule | Proposal review | availability | Availability engine, AI | Planned (P5) | — |
-| REC-01 | Recovery check-in | /recovery | Sliders (soreness, fatigue, energy) | recovery entries | — | Planned (P3) | — |
-| REC-02 | Recovery history | /recovery/history | Chart | entries | — | Planned (P3) | — |
-| REC-03 | Injury journal | /recovery/injuries | List, editor | injuries (private) | — | Planned (P3) | — |
-| REC-04 | Rehab exercises log | /recovery/rehab | Checklist | rehab logs | — | Planned (P3) | — |
-| SLP-01 | Sleep log | /sleep | TimeField, quality | sleep entries | — | Planned (P3) | — |
-| SLP-02 | Sleep history & consistency | /sleep/history | BarChart | sleep entries | HealthKit/Health Connect (P7) | Planned (P3) | — |
+| SPT-01 | Sports overview (load, ACWR, record, fixtures) | /sports | StatsCard, BarChart, ListGroup | sports, sessions, fixtures | — | Implemented | E2E + Unit |
+| SPT-02 | Sport editor | /sports/sport-edit?id= | TextField, ColorSwatches | sport | — | Implemented | E2E |
+| SPT-03 | Training / match session (RPE) | /sports/session?id= | Stepper, RatingPicker | session | — | Implemented | E2E + Unit |
+| SPT-04 | Fixture editor (adds to Planner) | /sports/fixture?id= | DateField, TimeField, Toggle | fixture | Planner | Implemented | E2E |
+| SPT-05 | Season planner / teams | /sports/season | Timeline | season | — | Planned (later) | — |
+| REC-01 | Recovery overview (readiness, trend, injuries) | /recovery | StatsCard, BarChart | check-ins, injuries, sleep | Sleep | Implemented | E2E + Unit |
+| REC-02 | Daily check-in | /recovery/check-in | RatingPicker ×3 | check-in | — | Implemented | E2E |
+| REC-03 | Injury editor | /recovery/injury-edit?id= | Chip, DateField | injury (private) | — | Implemented | E2E |
+| REC-04 | Injury detail (pain trend, rehab, notes) | /recovery/injury?id= | BarChart, ListGroup | injury | — | Implemented | Manual |
+| SLP-01 | Sleep overview (consistency, debt, history) | /sleep | Card, StatsCard, BarChart | sleep logs | Planner sleep window | Implemented | E2E + Unit |
+| SLP-02 | Log / edit night | /sleep/log?id= | TimeField, RatingPicker | sleep log | — | Implemented | E2E |
+| SLP-03 | Health app sleep import | /settings/integrations | ListRow | — | HealthKit / Health Connect | Planned (P7) 🔒 | — |
 
 ## Finances & business
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| FIN-01 | Finance dashboard (cash flow) | /finances | Stat, BarChart | transactions | — | Planned (P4) | — |
-| FIN-02 | Transactions list | /finances/transactions | Grouped list, filters | transactions | — | Planned (P4) | — |
-| FIN-03 | Add / edit transaction | /finances/transaction | Amount keypad, category chips | transaction | — | Planned (P4) | — |
-| FIN-04 | Categories | /finances/categories | ListGroup | categories | — | Planned (P4) | — |
-| FIN-05 | Budgets | /finances/budgets | ProgressBar list | budgets | — | Planned (P4) | — |
-| FIN-06 | Savings goals | /finances/savings | ProgressRing | savings goals | Goals | Planned (P4) | — |
-| FIN-07 | Recurring payments & subscriptions | /finances/recurring | List | recurring | — | Planned (P4) | — |
-| FIN-08 | Financial analytics | /finances/stats | Charts | transactions | — | Planned (P4) | — |
-| BUS-01 | Business projects | /business | Project cards | projects | — | Planned (P4) | — |
-| BUS-02 | Project dashboard (revenue, expenses, profit) | /business/[id] | Stat, chart | business transactions | — | Planned (P4) | — |
-| BUS-03 | Business transaction editor | /business/[id]/transaction | Form | transaction | — | Planned (P4) | — |
-| BUS-04 | Milestones & tasks | /business/[id]/tasks | Checklist | tasks | Planner | Planned (P4) | — |
-| BUS-05 | Work sessions | /business/[id]/sessions | Timer, list | sessions | Focus | Planned (P4) | — |
-| BUS-06 | Business reports | /business/[id]/report | Charts | history | — | Planned (P4) | — |
+| FIN-01 | Money overview (month in/out/left, budgets, due recurring) | /finances | StatsCard, BarChart, ProgressRow | transactions, budgets, recurring | — | Implemented | E2E + Unit |
+| FIN-02 | Transactions list + search | /finances/transactions | TextField, TxRow | transactions | — | Implemented | E2E |
+| FIN-03 | Add / edit transaction | /finances/transaction?id= | NumberField, CategoryPicker | transaction | — | Implemented | E2E |
+| FIN-04 | Budgets | /finances/budget | CategoryPicker, NumberField | budgets | — | Implemented | E2E + Unit |
+| FIN-05 | Savings goal editor | /finances/goal-edit?id= | NumberField, DateField | savings goal | — | Implemented | E2E |
+| FIN-06 | Savings goal detail (contributions, monthly needed) | /finances/goal?id= | ProgressRing, ListGroup | goal, contributions | — | Implemented | E2E + Unit |
+| FIN-07 | Recurring payments & subscriptions | /finances/recurring | ListGroup | recurring | — | Implemented | E2E + Unit |
+| FIN-08 | Recurring editor (skip next) | /finances/recurring-edit?id= | Chip, DateField | recurring | — | Implemented | E2E |
+| FIN-09 | Money settings (currency, custom categories) | /finances/settings | Chip, TextField | currency, categories | — | Implemented | Manual |
+| FIN-10 | Bank connection | /finances/bank | — | — | Open Banking / CDR | Planned (later) 🔒 | — |
+| BUS-01 | Business overview | /business | Cards, StatsCard | projects | — | Implemented | E2E + Unit |
+| BUS-02 | Project editor | /business/project-edit?id= | TextField, ColorSwatches | project | — | Implemented | E2E |
+| BUS-03 | Project detail (profit, margin, per hour, milestones, timer) | /business/project?id= | StatsCard, BarChart, checklist | entries, milestones, sessions | — | Implemented | E2E + Unit |
+| BUS-04 | Revenue / expense entry | /business/entry?id= | NumberField | entry | — | Implemented | E2E |
+| BUS-05 | Work session (log time) | /business/session?id= | Stepper | work session | — | Implemented | E2E |
+| BUS-06 | Invoices | /business/invoices | — | — | — | Planned (later) | — |
 
 ## Groups & challenges
 
@@ -205,10 +199,10 @@ A feature counts as complete only when all of its screens are Implemented and te
 | GRP-07 | Group chat | /groups/[id]/chat | Message list | messages | Realtime, moderation | Planned (P6) | — |
 | GRP-08 | Shared resources | /groups/[id]/resources | File list | resources | Storage | Planned (P6) | — |
 | GRP-09 | Report / block | /groups/report | Form | reports | Moderation queue | Planned (P6) | — |
-| CHL-01 | Challenges list | /challenges | Cards | challenges | — | Planned (P6) | — |
-| CHL-02 | Create challenge (rules, duration, linked trackers) | /challenges/new | Multi-step form | challenge | Event bus | Planned (P6) | — |
-| CHL-03 | Challenge detail & daily checklist | /challenges/[id] | Checklist, ProgressRing | progress | — | Planned (P6) | — |
-| CHL-04 | Leaderboard (opt-in, non-sensitive) | /challenges/[id]/leaderboard | Ranked list | participants | — | Planned (P6) | — |
+| CHL-01 | Challenges overview + preset gallery | /challenges | Card, ProgressBar, Badge | challenges | — | Implemented | E2E |
+| CHL-02 | Create / edit challenge (rules, length, strict mode) | /challenges/edit?id=&preset= | TextField, Stepper, Toggle | challenge | — | Implemented | E2E + Unit |
+| CHL-03 | Challenge detail (daily checklist, day grid, restart) | /challenges/challenge?id= | RuleCheck, ProgressRing, Heatmap | challenge | Templates | Implemented | E2E + Unit |
+| CHL-04 | Group challenges & leaderboard (opt-in, non-sensitive) | /challenges/[id]/leaderboard | Ranked list | participants | Supabase | Planned (P6) | — |
 
 ## ALLWARD AI
 
@@ -224,13 +218,14 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| CUS-01 | Custom trackers list | /trackers | Cards | definitions | — | Planned (P7) | — |
-| CUS-02 | Tracker builder | /trackers/new | Field-type picker | definition | — | Planned (P7) | — |
-| CUS-03 | Tracker log & history | /trackers/[id] | Entry form, chart | entries | — | Planned (P7) | — |
-| TPL-01 | Template library | /templates | Grid | templates | — | Planned (P7) | — |
-| TPL-02 | Template detail / apply | /templates/[id] | Preview, Button | template | — | Planned (P7) | — |
-| ANL-01 | Analytics overview (day/week/month/year) | /analytics | Charts, comparisons | all records | — | Planned (P2) | — |
-| ANL-02 | Per-tracker analytics | /analytics/[feature] | Charts | feature records | — | Planned (P2) | — |
+| CUS-01 | Trackers overview (today, goals, quick tick) | /trackers | Card, ProgressBar | trackers, entries | — | Implemented | E2E + Unit |
+| CUS-02 | Tracker builder (6 types, units, goals) | /trackers/edit?id= | Chip, SegmentedControl, NumberField | tracker | — | Implemented | E2E |
+| CUS-03 | Tracker detail (streak, chart, history) | /trackers/tracker?id= | StatsCard, BarChart, ListGroup | tracker, entries | — | Implemented | E2E + Unit |
+| CUS-04 | Log / edit tracker entry | /trackers/entry?tracker=&id= | NumberField, RatingPicker, DateField | entry | — | Implemented | E2E |
+| TPL-01 | Template library + apply sheet | /templates?kind= | Chip, Card, Sheet | built-in + saved templates | Habits, Gym, Challenges, Money, Trackers | Implemented | E2E + Unit |
+| TPL-02 | Save your own template | /templates/save | Chip, Toggle, TextField | current setups | Habits, Gym, Challenges, Money, Trackers | Implemented | E2E + Unit |
+| ANL-01 | Analytics (week/month comparisons + automatic life report) | /analytics | SegmentedControl, ListGroup, Card | all enabled features' records | — | Implemented | E2E + Unit |
+| ANL-02 | Yearly review | /analytics/year | Charts | all records | — | Planned (later) | — |
 
 ## Settings & account
 

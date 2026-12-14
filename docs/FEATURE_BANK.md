@@ -9,7 +9,7 @@ The selectable features live in `src/features/registry/features.ts`. That regist
 ## Habits & routines — Phase 1 ✅ / Phase 2
 - ✅ Daily habits · ✅ Custom frequencies (daily, specific days, N× per week) · ✅ Streaks (daily and weekly) · ✅ Best streak · ✅ Completion history with back-filling · ✅ Flexible rest days (don't break streaks) · ✅ Heatmap · ✅ Weekly completion chart · ✅ Archive/restore · ✅ Routine grouping (morning/afternoon/evening/any time)
 - 🟡 Reminders — time is saved; delivery arrives with native notifications (P7)
-- ⬜ Morning & evening routine builder (P2) · ⬜ Linked tracker completion, e.g. a habit auto-completes when a workout is logged (P3)
+- ✅ Morning & evening routine templates (Templates) · ⬜ Linked tracker completion, e.g. a habit auto-completes when a workout is logged (P3)
 
 ## Goals — Phase 1 ✅ / later
 - ✅ Short- and long-term goals · ✅ Milestones · ✅ Deadlines with countdown · ✅ Numerical goals (increasing or decreasing) with a progress log · ✅ Habit-linked goals (auto progress) · ✅ Actionable tasks linked to goals · ✅ Complete/reopen/archive
@@ -22,56 +22,56 @@ The selectable features live in `src/features/registry/features.ts`. That regist
 ## Athlete scheduling (integrated, not a mode) — Phase 3 + 5
 ⬜ Schedule around school, university, sport, gym, work and travel · ⬜ Real available study, gym, free and recovery time *(engine built ✅ in P1)* · ⬜ Training, game, rest and exam days · ⬜ Re-plan when match times change or sessions are missed
 
-## Study — Phase 2
-⬜ Subjects · ⬜ Active study timer (survives leaving the screen) · ⬜ Pomodoro · ⬜ Daily/weekly stats · ⬜ Assignments · ⬜ Grades · ⬜ Assessments · ⬜ Exam countdowns · ⬜ Revision planning
+## Study — ✅ built (local) / later
+✅ Subjects · ✅ Active study timer (timestamp-based, survives leaving the screen) · ✅ Manual session logging · ✅ Daily/weekly stats and streak · ✅ Assignments, exams, quizzes and projects with due dates · ✅ Marks and weights → subject grade average · ✅ Exam countdowns · ✅ Flashcard decks with spaced-repetition review · ⬜ Revision planning (with AI, P5) · 🟡 Pomodoro — use Focus
 
 ## AI study tools — Phase 5 🔒
-⬜ Document and note upload · ⬜ Quizzes · ⬜ Practice tests · ⬜ Full practice exams · ⬜ Flashcards · ⬜ Revision summaries · ⬜ Model answers · ⬜ Marking feedback (never presented as official) · ⬜ Weak-topic identification · ⬜ Spaced repetition
+⬜ Document and note upload · ⬜ Quizzes · ⬜ Practice tests · ⬜ Full practice exams · ⬜ AI-generated flashcards *(manual flashcards + spaced repetition ✅ in Study)* · ⬜ Revision summaries · ⬜ Model answers · ⬜ Marking feedback (never presented as official) · ⬜ Weak-topic identification
 
-## Gym — Phase 3
-⬜ Exercise library 🔒 (licensed dataset) · ⬜ Custom exercises · ⬜ Routines · ⬜ Sets/reps/weights · ⬜ Rest timers · ⬜ History · ⬜ Personal records · ⬜ Strength progression · ⬜ Progressive overload suggestions · ⬜ Body measurements (private)
+## Gym — ✅ built (local) / later
+✅ Exercise library (47 built-in, written by ALLWARD) · ✅ Custom exercises · ✅ Routines · ✅ Sets/reps/weights, bodyweight and timed sets · ✅ Rest timer · ✅ History · ✅ Personal records + estimated 1RM · ✅ Previous-performance hints · ✅ kg/lb · ✅ Weekly streak · ⬜ Progressive overload suggestions · ⬜ Body measurements (private) · ⬜ Exercise videos · ⬜ Health app sync 🔒
 
-## Nutrition — Phase 3 (+ AI in 5)
-⬜ Manual food logging · ⬜ Food database 🔒 · ⬜ Barcode scanning 🔒 · ⬜ Meal diary · ⬜ Calories & macros · ⬜ Hydration · ⬜ Saved meals/recipes · ⬜ Statistics · ⬜ Photo recognition — editable estimates only (P5) 🔒
+## Nutrition — ✅ manual logging built / later
+✅ Manual food logging by meal · ✅ Calories & macros against your own targets · ✅ Hydration · ✅ Saved foods · ✅ Copy a previous day · ✅ Logging streak and averages · ⬜ Food database 🔒 · ⬜ Barcode scanning 🔒 · ⬜ Photo recognition — editable estimates only (P5) 🔒
 
-## Sports — Phase 3
-⬜ Athlete profiles · ⬜ Multiple sports · ⬜ Training schedules · ⬜ Matches & fixtures · ⬜ Season planning · ⬜ Performance statistics · ⬜ Training intensity & workload · ⬜ Sporting goals · ⬜ Teams
+## Sports — ✅ built (local) / later
+✅ Multiple sports · ✅ Training and match sessions with RPE · ✅ Training load (min × RPE) and acute:chronic ratio · ✅ Fixtures (optionally added to the Planner) · ✅ Results and win/loss record · ⬜ Athlete profiles · ⬜ Season planning · ⬜ Teams · ⬜ Sport-specific statistics · ⬜ Wearables 🔒
 
-## Recovery — Phase 3
-⬜ Soreness/fatigue/energy · ⬜ Rest days · ⬜ Training workload · ⬜ Rehab exercises · ⬜ Injury journal · ⬜ Records of professional advice (no AI diagnosis or medical clearance)
+## Recovery — ✅ built (local)
+✅ Daily soreness/fatigue/energy check-in · ✅ Readiness score (uses sleep if logged) · ✅ Rest days · ✅ Injury journal with pain trend, rehab exercises and notes of professional advice · ✅ No AI diagnosis or medical clearance (shown in app) · ⬜ Wearable HRV 🔒
 
-## Sleep — Phase 3
-⬜ Sleep logging · ⬜ Bedtime/wake · ⬜ Duration · ⬜ Consistency · ⬜ History · ⬜ Recovery insights · ⬜ HealthKit / Health Connect import (P7) 🔒 · ✅ Sleep window already protected in the planner
+## Sleep — ✅ built (local) / later
+✅ Sleep logging (bed/wake, across midnight) · ✅ Duration and quality · ✅ Bedtime consistency · ✅ Sleep debt against your target · ✅ History · ✅ Offer to update the Planner sleep window from your averages · ✅ Sleep window protected in the planner · ⬜ HealthKit / Health Connect import (P7) 🔒
 
-## Personal finances — Phase 4
-⬜ Income & expenses · ⬜ Transactions · ⬜ Categories · ⬜ Recurring payments · ⬜ Subscriptions · ⬜ Budgets · ⬜ Savings goals · ⬜ Cash flow · ⬜ Analytics
+## Personal finances — ✅ built (local) / later
+✅ Income & expenses · ✅ Transactions with search · ✅ Default + custom categories · ✅ Recurring payments & subscriptions (log when due, skip) · ✅ Category and overall budgets · ✅ Savings goals with contributions and monthly-needed · ✅ Cash-flow summary and 6-month chart · ✅ Currency choice · ⬜ Bank connections 🔒 · ⬜ Receipt scanning · ⬜ Spreadsheet export · ⬜ AI spending insights (P5)
 
-## Business & side hustles — Phase 4
-⬜ Multiple projects · ⬜ Revenue/expenses/profit · ⬜ Financial goals · ⬜ Milestones · ⬜ Business tasks · ⬜ Work sessions · ⬜ Project tracking · ⬜ Historical performance · ⬜ No double counting with personal finances (see ARCHITECTURE.md)
+## Business & side hustles — ✅ built (local) / later
+✅ Multiple projects · ✅ Revenue/expenses/profit and margin · ✅ Milestones · ✅ Work sessions with a timer and profit per hour · ✅ Historical profit chart · ✅ Kept separate from personal finances (no double counting) · ⬜ Business task lists (use Planner tasks for now) · ⬜ Invoices · ⬜ Payment platform connections 🔒
 
 ## Groups — Phase 6 🔒 (needs backend)
 ⬜ Private school, university, friendship, tutoring, study, sport, fitness, business and custom groups · ⬜ Invitations · ⬜ Members & permissions · ⬜ Activity · ⬜ Shared resources · ⬜ Communication · ⬜ Shared goals · ⬜ Accountability partners · ⬜ Optional comparisons · ⬜ Reporting, blocking, moderation
 
-## Custom challenges — Phase 6
-⬜ Individual & group · ⬜ Custom rules & durations · ⬜ Linked trackers · ⬜ Checklists · ⬜ Progress statistics · ⬜ Optional leaderboards (never on sensitive health metrics) · ⬜ e.g. 75-day, study, gym, savings, business challenges
+## Custom challenges — ✅ personal challenges built / Phase 6 for groups
+✅ Custom rules & durations · ✅ Daily checklists · ✅ Strict mode (miss a day → restart) · ✅ Restart and history of attempts · ✅ Progress statistics and day grid · ✅ Presets (75-day, study, gym, no-spend, early riser, digital detox) · ⬜ Group challenges (P6) 🔒 · ⬜ Linked trackers that auto-tick rules · ⬜ Optional leaderboards (never on sensitive health metrics)
 
-## Journal — Phase 2
-⬜ Private journaling · ⬜ Reflections · ⬜ Gratitude · ⬜ Optional mood · ⬜ Custom prompts · ⬜ Notes · ⬜ History · (never AI-readable by default)
+## Journal — ✅ built (local)
+✅ Private journaling · ✅ Daily prompt · ✅ Gratitude · ✅ Optional mood · ✅ History and search · ✅ Streak · (never AI-readable by default) · ⬜ Custom prompt lists · ⬜ Passcode / Face ID lock
 
-## Focus — Phase 2 / 7
-⬜ Pomodoro · ⬜ Focus sessions · ⬜ Break reminders · ⬜ History · ⬜ Statistics · ⬜ Screen-time / app blocking where platforms allow (P7) 🔒
+## Focus — ✅ built (local) / Phase 7
+✅ Pomodoro presets and custom lengths · ✅ Focus sessions with breaks (timestamp-based) · ✅ History · ✅ Statistics · ⬜ Break reminders (installed app) · ⬜ Screen-time / app blocking where platforms allow (P7) 🔒
 
-## Custom trackers — Phase 7
-⬜ Tracker builder: numbers, time, money, checkboxes, ratings, custom units, notes
+## Custom trackers — ✅ built (local)
+✅ Tracker builder: numbers (custom units), time, money, yes/no, ratings, notes · ✅ Daily or weekly goals (at least / at most) · ✅ Streaks · ✅ 14-day chart and history · ✅ Archive · ⬜ Link to habits and goals · ⬜ Reminders
 
-## Templates — Phase 7
-⬜ Routines · ⬜ Workouts · ⬜ Study plans · ⬜ Revision schedules · ⬜ Budgets · ⬜ Sport preparation · ⬜ Challenges
+## Templates — ✅ built (local) / later
+✅ Routine (habit) templates · ✅ Workout templates · ✅ Budget templates (shares of your own total) · ✅ Challenge templates · ✅ Tracker templates · ✅ Save your own · ✅ Re-applying skips duplicates · ⬜ Study plans & revision schedules (with AI Study Tools) · ⬜ Sport preparation · ⬜ Community sharing
 
 ## ALLWARD AI — Phase 5 🔒
 ⬜ Daily and weekly planning · ⬜ Find free time · ⬜ Athlete scheduling · ⬜ Revision planning · ⬜ Quiz, exam and flashcard generation · ⬜ Document summaries · ⬜ Goal breakdowns · ⬜ Habit insights · ⬜ Gym summaries · ⬜ Nutrition estimates · ⬜ Spending and business summaries · ⬜ Weekly reviews · ✅ Per-feature AI data permissions (UI and stored settings) · ✅ Status screen · See AI_SPEC.md
 
-## Analytics — Phase 2+
-✅ Per-habit stats (streaks, rates, heatmap, weekly chart) · ⬜ Daily/weekly/monthly/yearly overviews · ⬜ Historical comparisons · ⬜ Per-tracker analytics · ⬜ Weekly life report (P5)
+## Analytics — ✅ built (local) / later
+✅ Per-feature stats inside each feature · ✅ Weekly and monthly overview across every enabled feature · ✅ Fair comparisons (same number of days last period) · ✅ Per-tracker analytics · ✅ Automatic weekly/monthly life report from records (clearly not AI) · ⬜ Yearly review · ⬜ AI insights (P5) · ⬜ PDF export
 
 ## Notifications — Phase 7 🔒
 ✅ Preferences: master switch, categories, quiet hours (saved) · ⬜ Native delivery · ⬜ AI recommendations
@@ -86,3 +86,4 @@ The selectable features live in `src/features/registry/features.ts`. That regist
 | Date | Decision |
 |---|---|
 | 2026-12-14 | Initial feature bank created from the founder's Master Development Plan. All features retained. |
+| 2026-12-14 | Batches 1–4 built local-first: Study (with manual flashcards), Focus, Journal, Gym, Sleep, Recovery, Sports, Nutrition, Finances, Business, Custom trackers, Challenges (personal), Templates, Analytics. Nothing removed; AI, Groups, integrations and sync remain planned. |

@@ -1,4 +1,4 @@
-import { useBusiness, useFinances, useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { useBusiness, useFinances, useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy, useTrackers, useChallenges, useTemplates } from '@/state';
 import { workoutsBetween } from '@/features/gym/logic';
 import { logFor, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessScore } from '@/features/recovery/logic';
@@ -12,6 +12,8 @@ import { occurrencesOn } from '@/features/planner/logic';
 import { minutesOn, upcomingAssessments } from '@/features/study/logic';
 import { focusMinutesOn } from '@/features/focus/logic';
 import { journalStreak } from '@/features/journal/logic';
+import { dayValue } from '@/features/trackers/logic';
+import { challengeStatus, dayNumber } from '@/features/challenges/logic';
 import type { FeatureId } from '@/features/registry/features';
 import { addDays, endOfMonth, formatDuration, startOfMonth, startOfWeek } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
@@ -41,6 +43,10 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const bizEntries = useBusiness((s) => s.entries);
   const projectCount = useBusiness((s) => s.projects.length);
   const bizActive = useBusiness((s) => s.active);
+  const trackers = useTrackers((s) => s.trackers);
+  const trackerEntries = useTrackers((s) => s.entries);
+  const challenges = useChallenges((s) => s.challenges);
+  const savedTemplates = useTemplates((s) => s.saved.length);
 
   const h = daySummary(habits, completions, today);
   const activeGoals = goals.filter((g) => !g.archived && !g.completedAt).length;
@@ -60,7 +66,16 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const money = totals(txs, startOfMonth(today), endOfMonth(today));
   const biz = projectTotals(bizEntries, undefined, startOfMonth(today), endOfMonth(today));
 
+  const liveTrackers = trackers.filter((t) => !t.archived);
+  const trackersToday = liveTrackers.filter((t) => dayValue(t, trackerEntries, today) !== null).length;
+  const runningChallenges = challenges.filter((c) => challengeStatus(c, today) === 'active');
+  const firstChallenge = runningChallenges[0];
+
   return {
+    customTrackers: liveTrackers.length ? `${trackersToday}/${liveTrackers.length} logged today` : 'No trackers yet',
+    challenges: firstChallenge ? `Day ${dayNumber(firstChallenge, today)} of ${firstChallenge.durationDays}${runningChallenges.length > 1 ? ` · +${runningChallenges.length - 1}` : ''}` : challenges.length ? 'None running' : 'No challenges yet',
+    templates: savedTemplates ? `${savedTemplates} saved · ready-made too` : 'Ready-made routines and plans',
+    analytics: 'Weekly and monthly report',
     habits: habits.length ? `${h.done}/${h.due} today` : 'No habits yet',
     goals: activeGoals ? `${activeGoals} active` : 'No goals yet',
     calendar: todayEvents ? `${todayEvents} today` : 'Nothing today',

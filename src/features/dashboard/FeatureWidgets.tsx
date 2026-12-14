@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Card, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
-import { useBusiness, useFinances, useFocus, useGym, useJournal, useNutrition, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { useBusiness, useChallenges, useTrackers, useFinances, useFocus, useGym, useJournal, useNutrition, useRecovery, useSleep, useSports, useStudy } from '@/state';
 import { budgetStatus, totals } from '@/features/finances/logic';
 import { profitSeries, projectTotals } from '@/features/business/logic';
 import { useNow } from '@/hooks/useToday';
@@ -21,11 +21,13 @@ import { logFor, nightsSeries, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessLabel, readinessScore, readinessSeries } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures, weekLoadSeries } from '@/features/sports/logic';
 import { caloriesSeries, dayTotals } from '@/features/nutrition/logic';
+import { challengeStatus, dayNumber, isDayComplete } from '@/features/challenges/logic';
+import { dayValue } from '@/features/trackers/logic';
 import { addDays, endOfMonth, formatDayShort, formatDuration, formatMonthShort, startOfMonth, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
 import type { WidgetSize } from './widgets';
 
-export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business';
+export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business' | 'challenges' | 'trackers';
 
 interface Data { value: string; caption: string; series?: { date: DateKey; v: number; label?: string }[] }
 
@@ -145,6 +147,29 @@ function BusinessW({ size }: { size: WidgetSize }) {
   return <Shell feature="business" size={size} data={{ value: formatMoney(t.profit / 100, currency, true), caption: active ? 'profit this month · timer running' : 'profit this month', series: profitSeries(entries, today, undefined, 6).map((m) => ({ date: m.month, v: m.profit, label: formatMonthShort(m.month) })) }} />;
 }
 
+function ChallengesW({ size }: { size: WidgetSize }) {
+  const { today } = useNow();
+  const challenges = useChallenges((s) => s.challenges);
+  const running = challenges.filter((c) => challengeStatus(c, today) === 'active');
+  const c = running[0];
+  const rulesDone = c ? (c.checks[today] ?? []).filter((id) => c.rules.some((r) => r.id === id)).length : 0;
+  const series = c ? Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => ({ date: d, v: d >= c.startDate && isDayComplete(c, d) ? 1 : 0 })) : undefined;
+  const data = c
+    ? { value: `${rulesDone}/${c.rules.length}`, caption: `${c.name} · day ${dayNumber(c, today)} of ${c.durationDays}${running.length > 1 ? ` · +${running.length - 1} more` : ''}`, series }
+    : { value: '–', caption: challenges.length ? 'No challenge running' : 'Start a challenge' };
+  return <Shell feature="challenges" size={size} data={data} />;
+}
+
+function TrackersW({ size }: { size: WidgetSize }) {
+  const { today } = useNow();
+  const allTrackers = useTrackers((s) => s.trackers);
+  const trackers = allTrackers.filter((t) => !t.archived);
+  const entries = useTrackers((s) => s.entries);
+  const logged = trackers.filter((t) => dayValue(t, entries, today) !== null).length;
+  const series = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => ({ date: d, v: trackers.filter((t) => dayValue(t, entries, d) !== null).length }));
+  return <Shell feature="customTrackers" size={size} data={trackers.length ? { value: `${logged}/${trackers.length}`, caption: 'trackers logged today', series } : { value: '–', caption: 'Create a tracker' }} />;
+}
+
 export function FeatureWidget({ id, size }: { id: FeatureWidgetId; size: WidgetSize }) {
   switch (id) {
     case 'study': return <StudyW size={size} />;
@@ -157,5 +182,7 @@ export function FeatureWidget({ id, size }: { id: FeatureWidgetId; size: WidgetS
     case 'nutrition': return <NutritionW size={size} />;
     case 'finances': return <FinancesW size={size} />;
     case 'business': return <BusinessW size={size} />;
+    case 'challenges': return <ChallengesW size={size} />;
+    case 'trackers': return <TrackersW size={size} />;
   }
 }

@@ -268,9 +268,100 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await shot('business');
   });
 
+  await run('customTrackers', async () => {
+    await go('/trackers');
+    check('trackers: empty state', await has('Track anything'));
+    await btn('Create a tracker').click(); await page.waitForTimeout(400);
+    await field('Name').fill('Pages read');
+    await field('Unit (optional)').fill('pages');
+    await v(page.getByLabel('Set a goal', { exact: true })).click(); await page.waitForTimeout(200);
+    await field('Target').fill('20');
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('trackers: tracker with goal', await has('Pages read') && await has('At least 20 pages a day'));
+    await btn('Log Pages read').click(); await page.waitForTimeout(400);
+    await field('Amount (pages)').fill('12');
+    await btn('Save').click(); await page.waitForTimeout(400);
+    await btn('Log Pages read').click(); await page.waitForTimeout(400);
+    await field('Amount (pages)').fill('10');
+    await btn('Save').click(); await page.waitForTimeout(400);
+    check('trackers: entries add up and meet goal', await has('22 pages') && await has('✓'));
+    await go('/trackers/edit');
+    await field('Name').fill('Meditate');
+    await v(page.getByRole('checkbox', { name: 'Yes / no' })).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    await go('/trackers');
+    await v(page.getByRole('checkbox', { name: 'Meditate done today' })).click(); await page.waitForTimeout(300);
+    check('trackers: yes/no ticks today', await has('Today: Done'));
+    await btn('Open Pages read').click(); await page.waitForTimeout(500);
+    check('trackers: detail stats and history', await has('Goal streak') && await has('Days logged') && await has('Last 14 days') && await has('12 pages'));
+    await shot('trackers');
+  });
+
+  await run('challenges', async () => {
+    await go('/challenges');
+    check('challenges: empty state + presets', await has('No challenge running') && await has('75-day discipline'));
+    await btn('Start 30-day study streak').click(); await page.waitForTimeout(400);
+    check('challenges: preset prefilled', (await field('Rule 2').inputValue()) === 'Review your flashcards');
+    await btn('Start challenge').click(); await page.waitForTimeout(500);
+    check('challenges: running', await has('Day 1 of 30') && await has('today 0/2 done'));
+    await btn('Open 30-day study streak').click(); await page.waitForTimeout(500);
+    await v(page.getByRole('checkbox', { name: 'Study for at least 60 minutes' })).click(); await page.waitForTimeout(200);
+    await v(page.getByRole('checkbox', { name: 'Review your flashcards' })).click(); await page.waitForTimeout(300);
+    check('challenges: day completes', await has('Day complete') && await has('1/30'));
+    await btn('Save as a template').click(); await page.waitForTimeout(300);
+    check('challenges: saved as template', await has('Saved to your templates'));
+    await shot('challenge');
+    await go('/challenges');
+    check('challenges: overview shows today done', await has('today 2/2 done'));
+  });
+
+  await run('templates', async () => {
+    await go('/templates');
+    check('templates: gallery', await has('Push / Pull / Legs') && await has('Student budget split'));
+    await btn('Use template Morning routine').click(); await page.waitForTimeout(500);
+    check('templates: preview sheet', await has('This will add') && await has('Drink a glass of water'));
+    await btn('Use this template').click(); await page.waitForTimeout(500);
+    check('templates: habits created', await has('“Morning routine” added') && await has('4 items created'));
+    await btn('Use template Morning routine').click(); await page.waitForTimeout(500);
+    await btn('Use this template').click(); await page.waitForTimeout(500);
+    check('templates: re-apply skips duplicates', await has('4 skipped'));
+    await go('/habits');
+    check('templates: habits visible in Habits', await has('Stretch for 5 minutes'));
+    await go('/templates?kind=budgets');
+    await btn('Use template Student budget split').click(); await page.waitForTimeout(500);
+    await btn('Use this template').click(); await page.waitForTimeout(300);
+    check('templates: budget needs a total', await has('Enter your monthly budget first'));
+    await field('Your monthly budget').fill('1000');
+    await btn('Use this template').click(); await page.waitForTimeout(500);
+    check('templates: budgets created', await has('“Student budget split” added'));
+    if (!ONLY || ONLY.includes('challenges')) {
+      await go('/templates');
+      check('templates: saved challenge listed', await has('Your templates') && await has('30-day study streak'));
+    }
+    if (!ONLY || ONLY.includes('customTrackers')) {
+      await go('/templates/save');
+      await v(page.getByRole('checkbox', { name: 'Trackers' })).click(); await page.waitForTimeout(300);
+      await v(page.getByLabel('Include Pages read', { exact: true })).click();
+      await field('Template name').fill('My reading setup');
+      await btn('Save template').click(); await page.waitForTimeout(500);
+      check('templates: own template saved', await has('My reading setup'));
+    }
+    await shot('templates');
+  });
+
+  await run('analytics', async () => {
+    await go('/analytics');
+    check('analytics: report + metrics', await has('Weekly life report') && await has('not AI') && await has('Your numbers'));
+    if (!ONLY || ONLY.includes('study')) check('analytics: study metric', await has('Study time'));
+    await v(page.getByRole('radio', { name: 'Month' })).click(); await page.waitForTimeout(300);
+    check('analytics: month view', await has('Monthly life report'));
+    await shot('analytics');
+  });
+
   await run('dashboard', async () => {
     await go('/home');
     check('dashboard: feature widgets', await has('2 workouts') && await has('8h 15m'));
+    if (!ONLY || ONLY.includes('challenges')) check('dashboard: challenge widget', await has('30-day study streak · day 1 of 30'));
     await shot('dashboard');
   });
 
