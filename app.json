@@ -2,6 +2,7 @@
   "expo": {
     "name": "ALLWARD",
     "slug": "allward",
+    "owner": "rm3",
     "scheme": "allward",
     "version": "0.1.0",
     "orientation": "portrait",
