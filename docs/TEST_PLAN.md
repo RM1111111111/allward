@@ -1,0 +1,41 @@
+# ALLWARD — Test Plan
+
+## How to run
+```bash
+npm run typecheck   # TypeScript, app + tests
+npm test            # Jest unit tests (calculations)
+npm run test:e2e    # builds the web app and drives a full user journey in Chromium
+npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs RLS tests
+```
+`test:e2e` needs Playwright (`npm i -D playwright && npx playwright install chromium`). `test:db` needs PostgreSQL installed locally.
+
+## Current results (2026-12-14, run in the development container)
+| Suite | Result |
+|---|---|
+| Typecheck | ✅ 0 errors |
+| Unit (Jest) | ✅ 53 / 53 passed — dates, colour contrast and theming, habits, goals, planner and availability, registry, dashboard layout, entitlements, event bus |
+| E2E journey (web build, 390×844) | ✅ 22 / 22 checks, 0 console errors |
+| Database RLS (PostgreSQL 16 + auth stub) | ✅ all assertions passed |
+| Native iOS/Android device run | ⚠️ **Not yet run.** The founder should run it in Expo Go or a dev build (README). |
+
+## Acceptance criteria from the Master Plan
+| Criterion | Status |
+|---|---|
+| Customisation: accent green → blue updates buttons, navigation, rings and charts, and persists after restart | ✅ E2E (tab colour = rgb(77,163,255) after reload) + unit |
+| Athlete scheduling (partial): school + training + travel buffers + sleep → free time never overlaps commitments | ✅ Unit (engine). AI proposal part ⬜ P5 |
+| Finances: $500 income − $125 expenses = $375; editing/deleting updates totals | ⬜ P4 |
+| Gym: create workout, log sets, finish, reopen; PRs from stored data | ⬜ P3 |
+| Study: timer survives leaving the screen; elapsed time correct in stats | ⬜ P2 |
+| Groups: shared study hours visible; nothing else leaks | ⬜ P6 (RLS foundations ✅) |
+| AI education: grounded quiz from uploaded notes, saved results with explanations | ⬜ P5 |
+
+## Phase 1 coverage
+**E2E journey checks:** welcome for new users · empty-name validation · all 18 features offered · onboarding → personalised Home · habit validation · completion updates summary · habit-linked goal progress · un-completing recalculates goal (no double count) · live conflict warning · end-before-start blocked · planner shows real free gaps · task linked to goal · Home widgets show real data · accent persists after reload · light mode · reset restores default · hidden widget disappears · disabling a feature hides its widgets · re-enabling restores data · search by scope · planned features labelled honestly · unknown route doesn't crash.
+
+**Edge cases covered by unit tests:** DST boundaries, leap years, month/year rollover, Monday-start weeks, rest days, weekday-only habits, weekly quotas, start-date bounds, decreasing numeric goals, bedtime after midnight, time already passed today, back-to-back events not counted as conflicts, corrupt dashboard layouts, single-feature and zero-feature dashboards, expired trials, duplicate event ids, failing event subscribers, mid-tone accents that can't reach contrast.
+
+## Still to add
+Component render tests (React Native Testing Library) · navigation tests on native · time-zone change tests once sync exists · recurring-event exception tests (P2) · interrupted-timer tests (P2) · accessibility audit (VoiceOver/TalkBack) · network-interruption and sync-conflict tests (P1b) · subscription sandbox tests (P8) · performance budget with 2+ years of data.
+
+## Rules
+Never mark a test as passed unless it ran. Never hide errors behind success messages. A feature is "complete" only when its screens are implemented **and** its acceptance criteria pass.
