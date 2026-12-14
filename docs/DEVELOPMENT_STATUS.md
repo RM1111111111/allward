@@ -44,7 +44,8 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 ## App store preparation (Dec 2026)
 - ✅ App icon set (first version, `scripts/make-icons.js`), `eas.json` build profiles, iOS export-compliance flag, iPhone-only first release.
 - ✅ Drafts: `docs/APP_STORE_RELEASE.md` (step-by-step), `docs/legal/PRIVACY_POLICY_DRAFT.md` (needs legal review), `docs/STORE_LISTING.md`.
-- Not yet run: any EAS cloud build (needs the founder's Expo account; Expo servers are blocked from Claude's workspace).
+- ✅ Expo project `@rm3/allward` linked to GitHub. First Android preview build (APK, v0.1.0 build 1) FINISHED on 2026-12-14 — not yet confirmed on a real phone.
+- Not yet run: iOS build (needs Apple Developer account).
 
 ## Founder actions required
 - [ ] **Connect GitHub** to this workspace (claude.ai → Settings → Connectors → GitHub) and create an empty private repo (e.g. `allward-app`), so the code can be pushed and isn't lost when this session ends. Until then, use the downloadable archive.
