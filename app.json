@@ -9,8 +9,11 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#090B0A",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "app.allward.mobile"
+      "supportsTablet": false,
+      "bundleIdentifier": "app.allward.mobile",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.allward.mobile",

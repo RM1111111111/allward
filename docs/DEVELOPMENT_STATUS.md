@@ -41,6 +41,11 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 1. **Phase 1b: cloud accounts and sync** (Supabase auth, Apple/Google sign-in, sync, cloud account deletion). It unlocks Groups, AI and multi-device use.
 2. **Phase 2, starting with Study** (timer that survives backgrounding, subjects, assignments, exams → calendar, revision planning) — the core of the primary audience.
 
+## App store preparation (Dec 2026)
+- ✅ App icon set (first version, `scripts/make-icons.js`), `eas.json` build profiles, iOS export-compliance flag, iPhone-only first release.
+- ✅ Drafts: `docs/APP_STORE_RELEASE.md` (step-by-step), `docs/legal/PRIVACY_POLICY_DRAFT.md` (needs legal review), `docs/STORE_LISTING.md`.
+- Not yet run: any EAS cloud build (needs the founder's Expo account; Expo servers are blocked from Claude's workspace).
+
 ## Founder actions required
 - [ ] **Connect GitHub** to this workspace (claude.ai → Settings → Connectors → GitHub) and create an empty private repo (e.g. `allward-app`), so the code can be pushed and isn't lost when this session ends. Until then, use the downloadable archive.
 - [ ] **Try the app on your phone** with Expo Go (README → "Run it on your phone") and tell me what feels wrong.

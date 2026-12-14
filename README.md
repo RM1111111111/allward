@@ -45,6 +45,8 @@ Changes you save on the computer appear on the phone straight away.
 - `docs/` — **everything about the product and its build** ⬇
 
 ## Documentation
+
+- **Getting onto the App Store / Google Play:** `docs/APP_STORE_RELEASE.md`
 | Doc | What's in it |
 |---|---|
 | [PRODUCT_SPEC](docs/PRODUCT_SPEC.md) | Approved product decisions and rules |
