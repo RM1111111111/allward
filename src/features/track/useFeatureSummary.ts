@@ -1,4 +1,9 @@
-import { useFocus, useGoals, useHabits, useJournal, usePlanner, useStudy } from '@/state';
+import { useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy } from '@/state';
+import { workoutsBetween } from '@/features/gym/logic';
+import { logFor, sleepDuration } from '@/features/sleep/logic';
+import { checkInFor, readinessScore } from '@/features/recovery/logic';
+import { loadBetween, upcomingFixtures } from '@/features/sports/logic';
+import { dayTotals } from '@/features/nutrition/logic';
 import { useNow } from '@/hooks/useToday';
 import { daySummary } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/planner/logic';
@@ -6,7 +11,8 @@ import { minutesOn, upcomingAssessments } from '@/features/study/logic';
 import { focusMinutesOn } from '@/features/focus/logic';
 import { journalStreak } from '@/features/journal/logic';
 import type { FeatureId } from '@/features/registry/features';
-import { formatDuration } from '@/utilities/dates';
+import { addDays, formatDuration, startOfWeek } from '@/utilities/dates';
+import { formatNumber } from '@/utilities/format';
 
 /** One-line live summary for a feature tile in the Track library (real data only). */
 export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
@@ -21,6 +27,13 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const focus = useFocus((s) => s.sessions);
   const focusActive = useFocus((s) => s.active);
   const journal = useJournal((s) => s.entries);
+  const workouts = useGym((s) => s.workouts);
+  const sleepLogs = useSleep((s) => s.logs);
+  const checkIns = useRecovery((s) => s.checkIns);
+  const activeInjuries = useRecovery((s) => s.injuries.filter((i) => i.status !== 'resolved').length);
+  const sportSessions = useSports((s) => s.sessions);
+  const fixtures = useSports((s) => s.fixtures);
+  const foodLogs = useNutrition((s) => s.logs);
 
   const h = daySummary(habits, completions, today);
   const activeGoals = goals.filter((g) => !g.archived && !g.completedAt).length;
@@ -29,6 +42,14 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const due = upcomingAssessments(assessments, today).length;
   const focusToday = focusMinutesOn(focus, today);
   const jStreak = journalStreak(journal, today);
+  const ws = startOfWeek(today);
+  const gymWeek = workoutsBetween(workouts, ws, addDays(ws, 6)).length;
+  const gymActive = workouts.some((w) => w.endedAt === null);
+  const lastNight = logFor(sleepLogs, today);
+  const check = checkInFor(checkIns, today);
+  const sportLoad = loadBetween(sportSessions, ws, addDays(ws, 6));
+  const nextFixture = upcomingFixtures(fixtures, today)[0];
+  const food = dayTotals(foodLogs, today);
 
   return {
     habits: habits.length ? `${h.done}/${h.due} today` : 'No habits yet',
@@ -36,6 +57,11 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
     calendar: todayEvents ? `${todayEvents} today` : 'Nothing today',
     study: studyActive ? 'Timer running' : studyToday ? `${formatDuration(studyToday)} today` : due ? `${due} upcoming` : 'Nothing logged today',
     focus: focusActive ? (focusActive.phase === 'break' ? 'On a break' : 'Session running') : focusToday ? `${formatDuration(focusToday)} today` : 'Ready to focus',
+    gym: gymActive ? 'Workout in progress' : gymWeek ? `${gymWeek} this week` : workouts.length ? 'None this week' : 'No workouts yet',
+    sleep: lastNight ? `${formatDuration(sleepDuration(lastNight.bedMin, lastNight.wakeMin))} last night` : sleepLogs.length ? 'Last night not logged' : 'No sleep logged',
+    recovery: check ? `Readiness ${readinessScore(check)}${activeInjuries ? ` · ${activeInjuries} injur${activeInjuries === 1 ? 'y' : 'ies'}` : ''}` : activeInjuries ? `${activeInjuries} active injur${activeInjuries === 1 ? 'y' : 'ies'}` : 'Not checked in today',
+    sports: nextFixture && nextFixture.date === today ? `Game today vs ${nextFixture.opponent}` : sportLoad ? `${sportLoad} AU this week` : sportSessions.length ? 'No sessions this week' : 'No sessions yet',
+    nutrition: food.items ? `${formatNumber(food.calories, 0)} kcal today` : foodLogs.length ? 'Nothing logged today' : 'No meals logged',
     journal: journal.some((e) => e.date === today) ? `Written today${jStreak > 1 ? ` · ${jStreak}-day streak` : ''}` : journal.length ? 'Not written today' : 'No entries yet',
   };
 }

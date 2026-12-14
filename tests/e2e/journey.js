@@ -175,8 +175,10 @@ const check = (name, cond, detail = '') => { results.push(`${cond ? 'PASS' : 'FA
   await v(page.getByLabel('Search features')).fill('flashcards');
   await page.waitForTimeout(200);
   check('search finds AI Study Tools by scope', (await text()).includes('AI Study Tools'));
+  await go('/feature/education');
+  check('planned feature screen is honest about status', (await text()).includes('In development · Phase 5'));
   await go('/feature/gym');
-  check('planned feature screen is honest about status', (await text()).includes('In development · Phase 3'));
+  check('built feature link opens the real section', page.url().endsWith('/gym') && (await text()).includes('Start empty workout'));
   await shot('14-feature-gym');
   await go('/ai');
   await shot('15-ai');

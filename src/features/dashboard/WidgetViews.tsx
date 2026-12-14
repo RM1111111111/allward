@@ -15,6 +15,7 @@ import { computeAvailability, occurrencesOn } from '@/features/planner/logic';
 import { CATEGORY_META } from '@/features/planner/types';
 import { addDays, formatDayShort, formatDuration, formatTime, WEEKDAY_LETTER, weekDays, weekday, dayOfMonth } from '@/utilities/dates';
 import type { WidgetId, WidgetSize } from './widgets';
+import { FeatureWidget } from './FeatureWidgets';
 
 function WidgetCard({ title, icon, onPress, children }: { title: string; icon: Parameters<typeof Icon>[0]['name']; onPress?: () => void; children: React.ReactNode }) {
   const { colors, spacing } = useTheme();
@@ -275,5 +276,6 @@ export function WidgetView({ id, size }: { id: WidgetId; size: WidgetSize }) {
     case 'tasks': return <TasksWidget size={size} />;
     case 'habits': return <HabitsWidget size={size} />;
     case 'goals': return <GoalsWidget size={size} />;
+    default: return <FeatureWidget id={id} size={size} />;
   }
 }

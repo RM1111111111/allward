@@ -6,7 +6,8 @@
  */
 import type { FeatureId } from '@/features/registry/features';
 
-export type WidgetId = 'today' | 'week' | 'upcoming' | 'freeTime' | 'habits' | 'goals' | 'tasks';
+export type WidgetId = 'today' | 'week' | 'upcoming' | 'freeTime' | 'habits' | 'goals' | 'tasks'
+  | 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition';
 export type WidgetSize = 'small' | 'large';
 
 export interface WidgetDefinition {
@@ -27,6 +28,14 @@ export const WIDGETS: WidgetDefinition[] = [
   { id: 'tasks', name: 'Tasks', description: "Today's tasks", requires: 'calendar', defaultSize: 'large', sizes: ['small', 'large'] },
   { id: 'habits', name: 'Habits', description: 'Streaks and consistency', requires: 'habits', defaultSize: 'small', sizes: ['small', 'large'] },
   { id: 'goals', name: 'Goals', description: 'Progress toward goals', requires: 'goals', defaultSize: 'large', sizes: ['small', 'large'] },
+  { id: 'study', name: 'Study', description: 'Study time and next deadline', requires: 'study', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'focus', name: 'Focus', description: 'Focus time today', requires: 'focus', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'journal', name: 'Journal', description: 'Journaling streak', requires: 'journal', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'gym', name: 'Gym', description: 'Workouts this week', requires: 'gym', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'sleep', name: 'Sleep', description: 'Last night’s sleep', requires: 'sleep', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'recovery', name: 'Recovery', description: 'Today’s readiness', requires: 'recovery', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'sports', name: 'Sports', description: 'Training load and next fixture', requires: 'sports', defaultSize: 'small', sizes: ['small', 'large'] },
+  { id: 'nutrition', name: 'Nutrition', description: 'Calories and protein today', requires: 'nutrition', defaultSize: 'small', sizes: ['small', 'large'] },
 ];
 
 export const WIDGET_MAP = Object.fromEntries(WIDGETS.map((w) => [w.id, w])) as Record<WidgetId, WidgetDefinition>;

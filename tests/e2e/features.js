@@ -104,9 +104,111 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await shot('journal');
   });
 
+
+  await run('gym', async () => {
+    await go('/gym');
+    check('gym: empty state', await has('No workouts yet'));
+    await btn('Start empty workout').click(); await page.waitForTimeout(600);
+    await btn('Add exercise').click(); await page.waitForTimeout(400);
+    await v(page.getByLabel('Search exercises')).fill('bench press');
+    await btn('Bench press').click(); await page.waitForTimeout(400);
+    await field('Set 1 weight in kg').fill('60');
+    await field('Set 1 reps').fill('8');
+    await v(page.getByRole('checkbox', { name: 'Complete set 1 of Bench press' })).click();
+    check('gym: rest timer starts', await has('Rest 01:'));
+    await btn('Add set').click();
+    await v(page.getByRole('checkbox', { name: 'Complete set 2 of Bench press' })).click();
+    await btn('Finish workout').click(); await page.waitForTimeout(700);
+    check('gym: summary volume 960 kg', await has('960') && await has('Repeat this workout'));
+    await btn('Repeat this workout').click(); await page.waitForTimeout(700);
+    await field('Set 1 weight in kg').fill('70');
+    await v(page.getByRole('checkbox', { name: 'Complete set 1 of Bench press' })).click();
+    await v(page.getByRole('checkbox', { name: 'Complete set 2 of Bench press' })).click();
+    await btn('Finish workout').click(); await page.waitForTimeout(700);
+    check('gym: new PR detected', await has('New personal record'));
+    await go('/gym/exercise?id=ex-bench');
+    check('gym: exercise records', await has('Heaviest') && await has('70'));
+    await go('/gym');
+    check('gym: history lists 2 workouts', (await page.getByText(/2 sets/).count()) >= 2);
+    await shot('gym');
+  });
+
+  await run('sleep', async () => {
+    await go('/sleep');
+    await btn('Log last night').click(); await page.waitForTimeout(400);
+    await field('Went to bed').fill('23:00');
+    await field('Woke up').fill('07:15');
+    check('sleep: live duration', await has('8h 15m'));
+    await v(page.getByRole('radio', { name: 'How well did you sleep? 4 of 5' })).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('sleep: last night shown', await has('Last night') && await has('8h 15m'));
+    await shot('sleep');
+  });
+
+  await run('recovery', async () => {
+    await go('/recovery');
+    check('recovery: no-diagnosis notice', await has('doesn’t diagnose'));
+    await btn('Check in for today').click(); await page.waitForTimeout(400);
+    await v(page.getByRole('radio', { name: 'Muscle soreness 2 of 5' })).click();
+    await v(page.getByRole('radio', { name: 'Fatigue 2 of 5' })).click();
+    await v(page.getByRole('radio', { name: 'Energy 4 of 5' })).click();
+    await btn('Save check-in').click(); await page.waitForTimeout(500);
+    check('recovery: readiness shown', await has('Feeling ready'));
+    await go('/recovery/injury-edit');
+    await field('What happened?').fill('Rolled left ankle');
+    await v(page.getByRole('checkbox', { name: 'Ankles/feet' })).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('recovery: injury listed', await has('Rolled left ankle'));
+    await shot('recovery');
+  });
+
+  await run('sports', async () => {
+    await go('/sports');
+    await btn('Add a sport').click(); await page.waitForTimeout(300);
+    await field('Sport').fill('Basketball');
+    await btn('Add sport').click(); await page.waitForTimeout(500);
+    await btn('Log training or a match').click(); await page.waitForTimeout(400);
+    await v(page.getByRole('radio', { name: 'How hard was it? (RPE) 7 of 10' })).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('sports: load 420 AU', await has('420'));
+    await go('/sports/fixture');
+    await field('Opponent').fill('Eagles');
+    await field('Start time (optional)').fill('18:00');
+    await v(page.getByLabel('Add to my planner')).click();
+    await btn('Save').click(); await page.waitForTimeout(500);
+    check('sports: fixture listed', await has('vs Eagles'));
+    await go('/planner');
+    check('sports: fixture added to planner', await has('Basketball: vs Eagles'));
+    await go('/sports');
+    await shot('sports');
+  });
+
+  await run('nutrition', async () => {
+    await go('/nutrition/food?meal=breakfast');
+    await field('Food').fill('Oats');
+    await field('Calories').fill('300');
+    await field('Protein (optional)').fill('10');
+    await v(page.getByLabel('Save to my foods')).click();
+    await btn('Add food').click(); await page.waitForTimeout(500);
+    check('nutrition: meal logged', await has('Oats') && await has('300 kcal'));
+    await btn('+250 ml').click(); await btn('+250 ml').click();
+    check('nutrition: water counted', await has('0.5 L'));
+    await go('/nutrition/food?meal=snack');
+    await v(page.getByRole('checkbox', { name: 'Oats' })).click();
+    await btn('Add food').click(); await page.waitForTimeout(500);
+    check('nutrition: quick add from saved food (600 kcal)', await has('600'));
+    await shot('nutrition');
+  });
+
+  await run('dashboard', async () => {
+    await go('/home');
+    check('dashboard: feature widgets', await has('2 workouts') && await has('8h 15m'));
+    await shot('dashboard');
+  });
+
   await run('track', async () => {
     await go('/track');
-    check('track: live summaries', await has('35m today') || await has('Written today'));
+    check('track: live summaries', (await has('35m today') || await has('Written today')) && (!ONLY || ONLY.includes('gym') ? await has('2 this week') : true));
   });
 
   for (const r of results) console.log(r);
