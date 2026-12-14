@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Added `npm run build:preview` (`scripts/build-preview.mjs`): turns the web export into a preview that runs from any folder, used for the one-link browser preview. Does not change the app.
+
 ## [0.1.0] — 2026-12-14 — Phase 0 + Phase 1 foundation
 ### Added
 - New Expo SDK 58 / React Native 0.88 / TypeScript project with Expo Router.

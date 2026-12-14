@@ -5,6 +5,10 @@ ALLWARD is one app for your whole life: habits, goals, calendar, study, training
 
 > **Status:** Phase 1 (core foundation) is built and tested. It runs fully on-device with no accounts or paid services yet. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
 
+## See it without installing anything
+
+A browser preview of the current build is published as a private link (shared in the build chat). It runs the real app code; data is kept only in that browser. Rebuild it after changes with `npm run build:preview` (output: `preview/`, git-ignored), then republish that folder.
+
 ## Run it on your phone (easiest)
 You need **Node.js 20+** ([nodejs.org](https://nodejs.org)) on your computer, and the free **Expo Go** app on your iPhone or Android phone.
 

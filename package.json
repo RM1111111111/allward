@@ -41,7 +41,8 @@
     "export:web": "expo export --platform web",
     "test:e2e": "bash tests/e2e/run.sh",
     "test:db": "bash supabase/tests/run_local.sh",
-    "test:all": "npm run typecheck && npm test && npm run test:e2e"
+    "test:all": "npm run typecheck && npm test && npm run test:e2e",
+    "build:preview": "EXPO_OFFLINE=1 CI=1 expo export --platform web && node scripts/build-preview.mjs"
   },
   "private": true,
   "jest": {
