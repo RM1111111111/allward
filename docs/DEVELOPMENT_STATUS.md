@@ -43,7 +43,7 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 - **Exercise demo videos** need a licensed video library (not started).
 - **Not yet run on a physical iPhone/Android.** It was verified in the web build at phone size. It only uses modules that Expo Go includes, so it should run there (founder to confirm).
 - Time inputs are typed HH:MM (native wheel pickers come later).
-- `npx expo lint` hasn't been run: the project has no ESLint config yet, and the automatic setup needs Expo's servers, which this build environment can't reach. Typecheck, 139 unit tests and 98 browser checks (75 feature + 23 journey) are the current gates.
+- `npx expo lint` hasn't been run: the project has no ESLint config yet, and the automatic setup needs Expo's servers, which this build environment can't reach. Typecheck, 141 unit tests and 98 browser checks (75 feature + 23 journey) are the current gates.
 - Editing a recurring event changes the whole series (single-occurrence edits come in Phase 2).
 - Widget reordering uses up/down arrows; drag-and-drop comes later.
 - `expo-doctor` couldn't run in the build environment (no access to Expo's servers). Dependency versions were taken from SDK 58's bundled compatibility list.

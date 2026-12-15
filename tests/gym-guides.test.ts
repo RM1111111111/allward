@@ -1,5 +1,6 @@
 import { BUILT_IN_EXERCISES } from '@/features/gym/logic';
 import { EXERCISE_GUIDES, MUSCLE_NAMES } from '@/features/gym/guides';
+import { drawnMuscles, toPath } from '@/features/gym/bodyShapes';
 
 describe('exercise guides', () => {
   it('every built-in exercise has a complete guide', () => {
@@ -43,5 +44,18 @@ describe('progress photos', () => {
   });
   it('adds up storage used', () => {
     expect(storageUsed([ph('a', '2026-01-01', 'front'), ph('b', '2026-01-01', 'back')])).toBe(200);
+  });
+});
+
+describe('muscle map shapes', () => {
+  it('draws every muscle a guide can name (except the heart)', () => {
+    const drawn = drawnMuscles();
+    const missing = Object.keys(MUSCLE_NAMES).filter((m) => m !== 'heart' && !drawn.has(m as keyof typeof MUSCLE_NAMES));
+    expect(missing).toEqual([]);
+  });
+
+  it('mirrors x around the centre line and leaves y alone', () => {
+    expect(toPath(['M', 10, 5, 'L', 20, 30, 'Z'], 50, -1)).toBe('M 40 5 L 30 30 Z');
+    expect(toPath(['M', 10, 5, 'C', 1, 2, 3, 4, 5, 6], 50, 1)).toBe('M 60 5 C 51 2 53 4 55 6');
   });
 });

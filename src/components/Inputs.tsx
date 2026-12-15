@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { readableOn } from '@/theme/color';
+import { ensureContrast, readableOn } from '@/theme/color';
 import { formatNumber, parseNumber } from '@/utilities/format';
 import { AppText } from './AppText';
 import { Card } from './Card';
@@ -109,7 +109,7 @@ export function Badge({ label, color, tone = 'soft' }: { label: string; color?: 
   const solid = tone === 'solid';
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: solid ? c : colors.surfaceRaised, borderWidth: solid ? 0 : 1, borderColor: colors.border }}>
-      <AppText variant="caption" color={solid ? readableOn(c) : c} style={{ fontSize: 11, fontFamily: 'Inter_500Medium' }}>{label}</AppText>
+      <AppText variant="caption" color={solid ? readableOn(c) : ensureContrast(c, colors.surfaceRaised, 4.5)} style={{ fontSize: 11, fontFamily: 'Inter_500Medium' }}>{label}</AppText>
     </View>
   );
 }

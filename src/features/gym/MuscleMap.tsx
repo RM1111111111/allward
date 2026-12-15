@@ -1,69 +1,73 @@
 /** Front and back body diagram that highlights the muscles an exercise works. Drawn for ALLWARD. */
-import React from 'react';
+import React, { useId } from 'react';
 import { View } from 'react-native';
-import Svg, { Ellipse, Path, Rect, Circle } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { AppText } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
+import { mix } from '@/theme/color';
 import { MUSCLE_NAMES, type Muscle } from './guides';
+import { detailPaths, figurePaths, FIGURE_HALF_WIDTH, FIGURE_HEIGHT, type View as BodyView } from './bodyShapes';
 
-type Level = 0 | 1 | 2;
+const GAP = 16;
+const VIEW_W = FIGURE_HALF_WIDTH * 4 + GAP + 4;
+const VIEW_H = FIGURE_HEIGHT + 2;
+const CENTRES: Record<BodyView, number> = { front: FIGURE_HALF_WIDTH + 2, back: FIGURE_HALF_WIDTH * 3 + GAP + 2 };
 
-function Figure({ ox, back, level, on, mid, off, base }: { ox: number; back: boolean; level: (...m: Muscle[]) => Level; on: string; mid: string; off: string; base: string }) {
-  const c = ox + 50;
-  const fill = (l: Level) => (l === 2 ? on : l === 1 ? mid : off);
-  const pair = (render: (s: 1 | -1) => React.ReactNode) => <>{render(-1)}{render(1)}</>;
-  return (
-    <>
-      {/* Neutral parts */}
-      <Ellipse cx={c} cy={13} rx={8} ry={10} fill={base} />
-      <Rect x={c - 4} y={22} width={8} height={7} rx={2} fill={base} />
-      <Path d={`M${c - 13} 77 L${c + 13} 77 L${c + 11} 90 L${c - 11} 90 Z`} fill={base} />
-      {pair((s) => <Circle key={`h${s}`} cx={c + s * 28} cy={88} r={3.4} fill={base} />)}
-      {pair((s) => <Circle key={`k${s}`} cx={c + s * 8.5} cy={129} r={3.4} fill={base} />)}
-      {pair((s) => <Ellipse key={`f${s}`} cx={c + s * 9.5} cy={166} rx={4.6} ry={2.6} fill={base} />)}
-      {/* Arms */}
-      {pair((s) => <Ellipse key={`fa${s}`} cx={c + s * 27} cy={72} rx={3.8} ry={10} fill={fill(level('forearms'))} />)}
-      {pair((s) => <Ellipse key={`ua${s}`} cx={c + s * 24} cy={52} rx={4.6} ry={9.5} fill={fill(back ? level('triceps') : level('biceps'))} />)}
-      {pair((s) => <Ellipse key={`d${s}`} cx={c + s * 19.5} cy={35} rx={7.2} ry={7.6} fill={fill(back ? level('rearDelts', 'sideDelts') : level('frontDelts', 'sideDelts'))} />)}
-      {back ? (
-        <>
-          {pair((s) => <Ellipse key={`ub${s}`} cx={c + s * 8} cy={41} rx={5.5} ry={6.5} fill={fill(level('upperBack'))} />)}
-          <Path d={`M${c} 22 L${c - 13} 30 L${c - 5} 35 L${c} 47 L${c + 5} 35 L${c + 13} 30 Z`} fill={fill(level('traps'))} />
-          {pair((s) => <Path key={`l${s}`} d={`M${c + s * 6} 48 L${c + s * 15} 41 Q${c + s * 17.5} 56 ${c + s * 9} 69 L${c + s * 5.5} 64 Z`} fill={fill(level('lats'))} />)}
-          <Rect x={c - 5} y={58} width={10} height={18} rx={3} fill={fill(level('lowerBack'))} />
-          {pair((s) => <Ellipse key={`g${s}`} cx={c + s * 6.5} cy={86} rx={7} ry={8} fill={fill(level('glutes'))} />)}
-          {pair((s) => <Ellipse key={`hs${s}`} cx={c + s * 8.5} cy={111} rx={6.2} ry={15.5} fill={fill(level('hamstrings'))} />)}
-          {pair((s) => <Ellipse key={`c${s}`} cx={c + s * 8.5} cy={146} rx={5.2} ry={12.5} fill={fill(level('calves'))} />)}
-        </>
-      ) : (
-        <>
-          {pair((s) => <Path key={`p${s}`} d={`M${c + s * 1} 30 L${c + s * 13.5} 30 Q${c + s * 17.5} 40 ${c + s * 14} 47 Q${c + s * 7} 50.5 ${c + s * 1} 47.5 Z`} fill={fill(level('chest'))} />)}
-          <Rect x={c - 6} y={50} width={12} height={26} rx={4} fill={fill(level('abs'))} />
-          {pair((s) => <Path key={`o${s}`} d={`M${c + s * 7.5} 50 L${c + s * 13.5} 49 Q${c + s * 15.5} 62 ${c + s * 12.5} 76 L${c + s * 7.5} 76 Z`} fill={fill(level('obliques'))} />)}
-          {pair((s) => <Ellipse key={`hf${s}`} cx={c + s * 7} cy={84} rx={3} ry={4} fill={fill(level('hipFlexors'))} />)}
-          {pair((s) => <Ellipse key={`q${s}`} cx={c + s * 8.8} cy={108} rx={6.4} ry={17.5} fill={fill(level('quads'))} />)}
-          {pair((s) => <Ellipse key={`a${s}`} cx={c + s * 2.6} cy={101} rx={2.2} ry={9} fill={fill(level('adductors'))} />)}
-          {pair((s) => <Ellipse key={`sh${s}`} cx={c + s * 8.5} cy={147} rx={4.4} ry={13} fill={fill(level('calves'))} />)}
-        </>
-      )}
-    </>
-  );
+type Level = -1 | 0 | 1 | 2; // -1 neutral body part, 0 not worked, 1 also worked, 2 main
+
+/** Colour for muscles that are "also worked" (shared with the legend swatch). */
+export function alsoWorkedColor(surface: string, color: string, scheme: 'dark' | 'light'): string {
+  return mix(surface, color, scheme === 'dark' ? 0.38 : 0.5);
 }
 
-export function MuscleMap({ primary, secondary, color, width = 260 }: { primary: Muscle[]; secondary: Muscle[]; color: string; width?: number }) {
-  const { colors, spacing } = useTheme();
-  const level = (...ms: Muscle[]): Level => (ms.some((m) => primary.includes(m)) ? 2 : ms.some((m) => secondary.includes(m)) ? 1 : 0);
-  const height = Math.round((width * 172) / 200);
+export function MuscleMap({ primary, secondary, color, width = 280 }: { primary: Muscle[]; secondary: Muscle[]; color: string; width?: number }) {
+  const { colors, scheme, spacing } = useTheme();
+  const gradientId = `mm${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const level = (ms: Muscle[]): Level => (!ms.length ? -1 : ms.some((m) => primary.includes(m)) ? 2 : ms.some((m) => secondary.includes(m)) ? 1 : 0);
+
+  const gapColor = colors.surface;
+  const idle = colors.track;
+  const neutral = mix(colors.surface, colors.track, 0.55);
+  const also = alsoWorkedColor(colors.surface, color, scheme);
+  const dark = scheme === 'dark';
+  const fillFor = (l: Level) => (l === 2 ? `url(#${gradientId})` : l === 1 ? also : l === 0 ? idle : neutral);
+
+  const height = Math.round((width * VIEW_H) / VIEW_W);
   const label = `Muscles worked. Main: ${primary.map((m) => MUSCLE_NAMES[m]).join(', ')}${secondary.length ? `. Also: ${secondary.map((m) => MUSCLE_NAMES[m]).join(', ')}` : ''}.`;
+
+  const figure = (view: BodyView) => {
+    const paths = figurePaths(view, CENTRES[view]).map((p) => ({ ...p, level: level(p.muscles) }));
+    return (
+      <G key={view}>
+        {/* Soft glow behind the main muscles */}
+        {paths.filter((p) => p.level === 2).map((p, i) => (
+          <Path key={`g${i}`} d={p.d} fill={color} fillOpacity={dark ? 0.25 : 0.18} stroke={color} strokeOpacity={dark ? 0.16 : 0.12} strokeWidth={3.2} strokeLinejoin="round" />
+        ))}
+        {paths.map((p, i) => (
+          <Path key={`m${i}`} d={p.d} fill={fillFor(p.level)} stroke={gapColor} strokeWidth={1.1} strokeLinejoin="round" />
+        ))}
+        {detailPaths(view, CENTRES[view]).map((d, i) => (
+          <Path key={`d${i}`} d={d} fill="none" stroke={gapColor} strokeOpacity={0.55} strokeWidth={0.8} strokeLinecap="round" />
+        ))}
+      </G>
+    );
+  };
+
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ alignItems: 'center', gap: spacing.xs }}>
-      <Svg width={width} height={height} viewBox="0 0 200 172">
-        <Figure ox={0} back={false} level={level} on={color} mid={`${color}66`} off={colors.track} base={colors.border} />
-        <Figure ox={100} back level={level} on={color} mid={`${color}66`} off={colors.track} base={colors.border} />
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ alignItems: 'center', gap: spacing.sm }}>
+      <Svg width={width} height={height} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}>
+        <Defs>
+          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={dark ? mix(color, '#FFFFFF', 0.35) : color} />
+            <Stop offset="1" stopColor={dark ? color : mix(color, '#000000', 0.14)} />
+          </LinearGradient>
+        </Defs>
+        {figure('front')}
+        {figure('back')}
       </Svg>
       <View style={{ flexDirection: 'row', width }}>
-        <AppText variant="caption" tone="tertiary" align="center" style={{ flex: 1 }}>Front</AppText>
-        <AppText variant="caption" tone="tertiary" align="center" style={{ flex: 1 }}>Back</AppText>
+        <AppText variant="label" tone="tertiary" align="center" style={{ flex: 1 }}>Front</AppText>
+        <AppText variant="label" tone="tertiary" align="center" style={{ flex: 1 }}>Back</AppText>
       </View>
     </View>
   );
