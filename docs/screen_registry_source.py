@@ -11,10 +11,11 @@ def add(feature, rows):
 
 add("Core & auth", [
  ("AUTH-01","Welcome","/welcome","Wordmark, AccentGlow, Button","—","—",I,"E2E"),
- ("AUTH-02","Sign in / create account","/sign-in","TextField, SegmentedControl, Notice","email, password","Supabase Auth (not connected)",I+" (UI; cloud auth pending)","Manual"),
+ ("AUTH-02","Sign in / create account","/sign-in","TextField, SegmentedControl, Notice","email, password, display name","Supabase Auth (email + password)",I,"E2E"),
  ("AUTH-03","Forgot password","/sign-in/reset","TextField, Button","email","Supabase Auth",P+" (P1b)","—"),
- ("AUTH-04","Email verification","/sign-in/verify","EmptyState","—","Supabase Auth",P+" (P1b)","—"),
- ("AUTH-05","Sign in with Apple / Google","/sign-in","Button","—","Apple, Google OAuth",P+" (P1b)","—"),
+ ("AUTH-04","Email verification","/sign-in (notice)","Notice","—","Supabase Auth confirmation email",I+" (link opens in browser; branded email + custom SMTP before launch)","E2E"),
+ ("AUTH-05","Sign in with Apple / Google","/sign-in","Button","—","Apple, Google OAuth",P+" (P1b; needs Apple Developer + Google setup)","—"),
+ ("AUTH-06","Keep phone data or use backup","/account-sync","Card, Button, ConfirmDialog","all backed-up stores","Supabase (backups table)",I,"E2E"),
  ("CORE-01","Entry gate / redirect","/","Redirect","onboardingComplete","—",I,"E2E"),
  ("CORE-02","Not found","/+not-found","EmptyState","—","—",I+" (router default)","E2E"),
  ("CORE-03","Age & consent check","/onboarding/age","TextField, Notice","birth year","—",P+" (pre-launch; legal review)","—"),
@@ -189,11 +190,11 @@ add("Settings & account", [
  ("SET-04","Notifications (categories, quiet hours)","/settings/notifications","Toggle, TimeField","notifications","expo-notifications (P7)",I+" (prefs saved; delivery P7)","Manual"),
  ("SET-05","AI data permissions","/settings/ai","Toggle per feature","aiPermissions","—",I,"Manual"),
  ("SET-06","Data & privacy (export, erase)","/settings/privacy","ListGroup, ConfirmDialog","all","Share sheet",I,"Manual"),
- ("SET-07","Account & subscription","/settings/account","TextField, Card, Notice","profile, entitlement","RevenueCat (P8)",I+" (purchases P8)","Manual"),
+ ("SET-07","Account, backup & subscription","/settings/account","TextField, ListGroup, Toggle, ConfirmDialog","profile, session, backup status, entitlement","Supabase (backups); RevenueCat (P8)",I+" (purchases P8)","E2E"),
  ("SET-08","Paywall / plans","/paywall","Plan cards","offerings","RevenueCat, StoreKit, Play Billing",P+" (P8)","—"),
  ("SET-09","Restore purchases","/settings/account (action)","Button","entitlement","RevenueCat",P+" (P8)","—"),
  ("SET-10","Integrations (calendar, health, wearables)","/settings/integrations","ListGroup","connections","Google, Apple, Health",P+" (P7)","—"),
- ("SET-11","Delete cloud account","/settings/account/delete","ConfirmDialog","account","Supabase (server function)",P+" (P1b)","—"),
+ ("SET-11","Delete account","/settings/delete-account","Toggle, ConfirmDialog","account, backup, device data","Supabase Edge Function delete-account",I,"E2E"),
 ])
 
 impl = sum(1 for s in S if s[7].startswith(I))

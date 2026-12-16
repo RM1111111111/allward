@@ -3,7 +3,7 @@
 
 ALLWARD is one app for your whole life: habits, goals, calendar, study, training, money and more. You build it yourself by choosing your features, and the features talk to each other.
 
-> **Status:** Phase 1 (core foundation) is built and tested. It runs fully on-device with no accounts or paid services yet. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
+> **Status:** 17 of 18 features are built and tested on-device. Optional accounts with private cloud backup (Supabase) are live; AI, reminders delivery and integrations are next. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
 
 ## See it without installing anything
 

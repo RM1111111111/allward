@@ -1,13 +1,16 @@
--- RLS + integrity tests. Run after the migration. Any failed check raises.
-grant select, insert, update, delete on all tables in schema public to authenticated;
+-- RLS + integrity tests. Run after the migrations. Any failed check raises.
+-- Privileges come only from the migrations' own grants (nothing is granted here),
+-- so a missing or over-broad grant fails these tests.
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', '{"display_name":"Alex"}'),
-  ('00000000-0000-0000-0000-00000000000b', '{"display_name":"Blair"}');
+  ('00000000-0000-0000-0000-00000000000b', '{"display_name":"Blair"}'),
+  ('00000000-0000-0000-0000-00000000000c', jsonb_build_object('display_name', repeat('n', 60)));
 
 -- Signup trigger created profile, preferences and free entitlement
 do $$ begin
-  assert (select count(*) from public.profiles) = 2, 'profiles not created';
+  assert (select count(*) from public.profiles) = 3, 'profiles not created';
+  assert (select char_length(display_name) from public.profiles where id = '00000000-0000-0000-0000-00000000000c') = 40, 'long name not trimmed';
   assert (select plan from public.entitlements where user_id = '00000000-0000-0000-0000-00000000000a') = 'free', 'entitlement not free';
 end $$;
 
@@ -59,10 +62,70 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
--- Blair cannot grant herself premium
+-- Blair cannot grant herself premium (no UPDATE privilege at all)
 do $$ begin
-  update public.entitlements set plan = 'premium';
+  begin
+    update public.entitlements set plan = 'premium';
+    raise exception 'FAIL: client could update entitlements';
+  exception when insufficient_privilege then null; end;
   assert (select plan from public.entitlements) = 'free', 'FAIL: client changed entitlement';
+end $$;
+
+-- ───────── cloud backup ─────────
+-- Blair backs up her habits (user_id filled in from her session)
+insert into public.backups (store, data, schema_version) values ('allward.habits', '{"state":{"habits":[]},"version":1}', 1);
+-- Upsert replaces, never duplicates
+insert into public.backups (store, data, schema_version) values ('allward.habits', '{"state":{"habits":[1]},"version":1}', 1)
+  on conflict (user_id, store) do update set data = excluded.data;
+do $$ begin
+  assert (select count(*) from public.backups) = 1, 'FAIL: duplicate backup row';
+  assert (select data->'state'->'habits'->>0 from public.backups) = '1', 'FAIL: backup not replaced';
+end $$;
+
+-- Unknown stores (and progress photos) are refused
+do $$ begin
+  begin
+    insert into public.backups (store, data) values ('allward.photos', '{}');
+    raise exception 'FAIL: accepted a photos backup';
+  exception when check_violation then null; end;
+  begin
+    insert into public.backups (store, data) values ('anything.else', '{}');
+    raise exception 'FAIL: accepted an unknown store';
+  exception when check_violation then null; end;
+end $$;
+
+-- Oversized backups are refused
+do $$ begin
+  begin
+    insert into public.backups (store, data) values ('allward.journal', jsonb_build_object('big', repeat('x', 4100000)));
+    raise exception 'FAIL: accepted an oversized backup';
+  exception when check_violation then null; end;
+end $$;
+
+-- Blair cannot write a backup into Alex's account
+do $$ begin
+  begin
+    insert into public.backups (user_id, store, data) values ('00000000-0000-0000-0000-00000000000a', 'allward.goals', '{}');
+    raise exception 'FAIL: wrote a backup for another user';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+-- Alex cannot see or change Blair's backup
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  assert (select count(*) from public.backups) = 0, 'FAIL: Alex can see Blair''s backup';
+end $$;
+update public.backups set data = '{}' where store = 'allward.habits';
+delete from public.backups;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+do $$ begin
+  assert (select data->'state'->'habits'->>0 from public.backups) = '1', 'FAIL: another user changed the backup';
+end $$;
+
+-- Internal trigger functions can't be called by app users
+do $$ begin
+  assert not has_function_privilege('authenticated', 'public.handle_new_user()', 'execute'), 'FAIL: app users may run handle_new_user';
+  assert not has_function_privilege('authenticated', 'public.assert_same_owner()', 'execute'), 'FAIL: app users may run assert_same_owner';
 end $$;
 
 -- Blair cannot delete Alex's data
@@ -70,11 +133,27 @@ delete from public.habits where id = '10000000-0000-0000-0000-000000000001';
 reset role;
 do $$ begin assert (select count(*) from public.habits) = 1, 'FAIL: cross-user delete'; end $$;
 
+-- Signed-out (anon) requests can read nothing at all
+set role anon;
+do $$ begin
+  begin
+    perform 1 from public.backups;
+    raise exception 'FAIL: anon could read backups';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from public.profiles;
+    raise exception 'FAIL: anon could read profiles';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 -- Account deletion cascades all user data
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
   assert (select count(*) from public.habits) = 0, 'FAIL: habits survived account deletion';
   assert (select count(*) from public.habit_completions) = 0, 'FAIL: completions survived account deletion';
 end $$;
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000b';
+do $$ begin assert (select count(*) from public.backups) = 0, 'FAIL: backups survived account deletion'; end $$;
 
 select 'ALL RLS TESTS PASSED' as result;

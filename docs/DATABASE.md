@@ -27,6 +27,13 @@ Cloud database: **Supabase PostgreSQL**. Schema changes are made **only** throug
 
 A sign-up trigger creates the profile, preferences and a free entitlement row.
 
+## Implemented — migrations `20261216000000_accounts_backup.sql`, `20261216000100_lock_platform_helper.sql` ✅ (live, Dec 2026)
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `backups` | one private JSON document per user per app store (habits, gym, money, …) | PK (user_id, store) · store must be one of 17 known stores (progress photos are never accepted) · JSON object only · ≤ 4 MB per store · owner-only RLS |
+
+API permissions are explicit: signed-out requests (`anon`) have none; signed-in users get only what each table needs (`entitlements` read-only, `profiles` read/update, `user_preferences` no delete). Trigger functions can't be called through the API. Account deletion runs in the `delete-account` Edge Function and cascades to every table.
+
 ## Planned entities by phase
 (Logical entities. They will be normalised sensibly rather than given one table each where that isn't needed.)
 

@@ -4,25 +4,30 @@ ALLWARD holds sensitive data and will be used by school students under 18. Priva
 
 > ⚠️ ALLWARD is **not** claimed to be legally compliant with anything yet. Before launch in Australia, get professional advice on the Privacy Act 1988 (APPs), the Children's Online Privacy Code (in development), the Online Safety Act and Basic Online Safety Expectations, and any social-media minimum-age rules that may apply to the Groups features. Check app-store age-rating and data-safety requirements as well.
 
-## Current state (Phase 1)
+## Current state (Phase 1b — accounts and cloud backup live, Dec 2026)
 | Area | State |
 |---|---|
-| Data location | Only on the device (AsyncStorage / localStorage). Nothing is transmitted. |
-| Accounts | Device profile only; cloud auth not connected. The sign-in UI validates input but stores no passwords. |
+| Data location | On the device (AsyncStorage / localStorage). When signed in, a backup copy goes to the person's private rows in Supabase (Sydney, `ap-southeast-2`). Progress photos never leave the device. |
+| Accounts | Supabase Auth, email + password, email confirmation on. Passwords are handled only by Supabase Auth; the app never stores them. Sessions are kept in app storage and refreshed only while the app is open. |
+| Backup | `public.backups`: one row per user per store; owner-only RLS; fixed list of stores (photos excluded); 4 MB per-store limit. Automatic backup runs only after the sign-in flow has settled which data to keep, so a new phone can't overwrite a good backup with an empty app. |
 | Export | ✅ Full JSON export (Settings → Data & privacy) |
-| Erasure | ✅ Erase all local data, with confirmation |
+| Erasure | ✅ Erase all local data (signs out first; the cloud backup stays until the account is deleted) |
+| Account deletion | ✅ In-app (Settings → Account → Delete my account) through the `delete-account` Edge Function. The account id comes from the verified session, never the request. `on delete cascade` removes every row, including backups. |
 | AI | ✅ Per-feature permissions, default off. No AI calls exist. |
-| Secrets | None in the codebase. `EXPO_PUBLIC_*` variables are **public** by design; only the Supabase URL and anon key may ever go there. |
+| Secrets | None in the codebase. The app ships the Supabase URL and **publishable** key (`src/config/cloud.ts`), which are public by design; RLS decides what any request may do. Secret keys exist only inside Supabase (Edge Functions read them from the platform). |
 
-## Backend controls (migration written & tested locally)
+## Backend controls (live on the Supabase project and tested locally on PostgreSQL 16)
 - RLS on every table; owner-only by default; cross-user writes and reads tested and blocked.
+- **Explicit API grants** (migration 0002): signed-out (`anon`) requests have no table privileges at all; signed-in users get exactly the privileges each table needs (e.g. read-only `entitlements`, no deletes on `profiles`). Tested.
+- Internal trigger functions can't be called through the API; helper functions have a fixed `search_path`; the platform's `rls_auto_enable()` helper is locked down. Supabase's security advisor reports no issues (checked 2026-12-16).
 - Parent-ownership trigger prevents attaching records to other users' data.
 - Clients can only read entitlements; they can't grant themselves Premium (tested).
-- `on delete cascade` from `auth.users` → **account deletion removes all data** (tested).
-- Database constraints validate lengths, ranges and enums server-side.
+- `on delete cascade` from `auth.users` → **account deletion removes all data**, backups included (tested).
+- Database constraints validate lengths, ranges and enums server-side; the sign-up trigger trims names so sign-up can't fail on a long name.
 
 ## Requirements by phase
-- **P1b:** email verification; Apple and Google sign-in; secure session storage (`expo-secure-store`); server-side account deletion (Edge Function using the service role); password reset; rate-limited auth.
+- **P1b (remaining):** Apple and Google sign-in; password reset; custom SMTP with branded emails (Supabase's built-in sender only reaches the team's own addresses and is heavily rate-limited); consider encrypting the stored session with `expo-secure-store`; review Supabase Auth rate limits and enable leaked-password protection.
+- **P1b (done):** email verification; server-side account deletion; owner-only cloud backup.
 - **P5:** AI keys only on the server; uploads checked for type, size and malware; private storage buckets; prompt-injection defences (see AI_SPEC.md); usage limits.
 - **P6:** invite-only private groups; explicit per-metric share grants; admins can't read members' private records; report/block; moderation queue and audit log; no rankings on body weight, calories or other health metrics; age-appropriate defaults (e.g. under-18s can't be found by strangers).
 - **P8:** dependency audit, penetration test, privacy policy, store data-safety forms, incident-response plan.

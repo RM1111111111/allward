@@ -1,13 +1,14 @@
 # ALLWARD Privacy Policy — DRAFT
 
-> **Draft for legal review. Not yet valid, not yet published.** Written to match what the app actually does in version 0.1 (Phase 1). It must be reviewed by a qualified lawyer (e.g. against the Australian Privacy Act 1988 / APPs, GDPR if offered in the EU/UK, and Apple/Google rules) and updated before any public release, and again whenever cloud accounts, AI, Groups or payments go live. Items in [brackets] must be filled in by the founder.
+> **Draft for legal review. Not yet valid, not yet published.** Written to match what the app actually does in version 0.1 with optional accounts and cloud backup (December 2026). It must be reviewed by a qualified lawyer (e.g. against the Australian Privacy Act 1988 / APPs, GDPR if offered in the EU/UK, and Apple/Google rules) and updated before any public release, and again whenever cloud accounts, AI, Groups or payments go live. Items in [brackets] must be filled in by the founder.
 
 **Last updated:** [date]
 **Who we are:** ALLWARD is provided by [legal name of person or company, ABN if any], [address]. Contact: [privacy email].
 
 ## 1. The short version
 
-- In this version, everything you enter is stored **only on your device**. We do not have a server copy of it.
+- Everything you enter is stored on your device. **If you create an account and sign in**, a private backup copy is kept on our cloud provider so you can restore it on a new phone. Only your account can read it.
+- Progress photos always stay **only on your device**.
 - There is no advertising, no tracking across other apps or websites, and we do not sell personal information.
 - You can export everything or erase everything at any time from **Settings → Privacy & data**.
 
@@ -17,15 +18,19 @@ What you choose to enter, such as: your first name, the features you selected, a
 
 **Progress photos (Gym):** if you choose to add them, they are stored only in the app's private storage on your device, together with the date, pose, optional body weight and optional note. The camera and photo library are used only when you tap to take or choose a progress photo. Photos are never uploaded, shared or sent to AI in this version. Export my data includes photo details but not the images themselves.
 
-Sensitive categories, such as journal entries, nutrition, sleep, recovery and injuries, finances, progress photos, and later body measurements and educational documents, are **private by default**. In this version they are stored only on your device. This policy will be updated before any of them can be synced, shared or sent to AI.
+**Account (optional):** your email address and password, and the name you give the app. Passwords are handled by our authentication provider and are never visible to us.
+
+Sensitive categories, such as journal entries, nutrition, sleep, recovery and injuries, finances, progress photos, and later body measurements and educational documents, are **private by default**. They are never shared with other people or sent to AI. If you sign in, they are included in your private backup (except progress photos).
 
 ## 3. Where it is stored
 
-On your device, in the app's private storage. It is not uploaded to us. If you delete the app, or use **Erase all data on this device**, it is removed from the device. Device backups made by your phone's operating system (e.g. iCloud or Google backups) are controlled by your device settings and the provider of that backup service.
+On your device, in the app's private storage. If you delete the app, or use **Erase all data on this device**, it is removed from the device. Device backups made by your phone's operating system (e.g. iCloud or Google backups) are controlled by your device settings and the provider of that backup service.
+
+**If you sign in:** your account and a backup of your app data (everything except progress photos) are stored with our cloud provider, Supabase, on servers in Sydney, Australia. Data is encrypted in transit. Database rules allow each account to read only its own data. You can turn automatic backup off in Settings → Account. [Founder and lawyer to confirm: which ALLWARD staff may access the database and when (e.g. only to fix a fault you report, or when required by law), and Supabase's own sub-processors.]
 
 ## 4. What we collect automatically
 
-In this version: nothing is sent to us by the app. [Confirm before release: if crash reporting or analytics is added, describe it here and in the store privacy forms.]
+Only what is needed to run your account: when you sign in, our provider records sign-in events and basic technical information (such as IP address and device type) for security. Otherwise nothing is sent to us automatically. [Confirm before release: if crash reporting or analytics is added, describe it here and in the store privacy forms.]
 
 The app stores (Apple App Store, Google Play) may give us aggregated statistics such as download counts and crash reports under their own privacy policies.
 
@@ -35,7 +40,7 @@ ALLWARD AI is not connected in this version and no data is sent to any AI servic
 
 ## 6. Sharing
 
-We do not share your information with anyone, because in this version we do not receive it. If you use **Export my data**, you choose where the exported copy goes.
+We do not sell or share your information. Our cloud provider stores it on our behalf only to run the service. If you use **Export my data**, you choose where the exported copy goes.
 
 ## 7. Children
 
@@ -44,7 +49,7 @@ We do not share your information with anyone, because in this version we do not 
 ## 8. Your choices and rights
 
 - **Access / copy:** Settings → Privacy & data → Export my data.
-- **Delete:** Settings → Privacy & data → Erase all data on this device, or delete the app.
+- **Delete:** Settings → Privacy & data → Erase all data on this device, or delete the app. To delete your account and its cloud backup, use **Settings → Account → Delete my account**; it is deleted from our servers straight away.
 - **Correct:** edit any item in the app.
 - Questions or complaints: [privacy email]. In Australia you may also contact the Office of the Australian Information Commissioner (oaic.gov.au).
 
@@ -54,4 +59,4 @@ We will update this policy when the app changes how it handles information, and 
 
 ## 10. Future versions (not active yet)
 
-When optional cloud accounts arrive, we will store your account email and your data on our cloud provider so it can sync between devices, protected so only your account can read it. You will be able to delete your account and its data from inside the app. This policy will be rewritten and re-reviewed before that release.
+This policy will be rewritten and re-reviewed before ALLWARD AI, Groups, health-app connections, bank connections or payments are released.

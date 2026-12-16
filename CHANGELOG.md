@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Added — accounts & cloud backup (Dec 2026)
+- Live Supabase backend (Sydney): migrations `20261216000000_accounts_backup.sql` (private `backups` table, exact API permissions, signed-out requests get no table access, safer sign-up trigger) and `20261216000100_lock_platform_helper.sql`. Supabase security advisor: no issues.
+- `delete-account` Edge Function: deletes the signed-in account; every row (including backups) is removed by cascade.
+- App: create account / sign in with email and password (email confirmation), plain-language error messages, automatic private backup of every feature (not progress photos), Back up now, restore, a choice screen when a phone and a backup both have data, sign out (keeps data on the phone), and Delete my account (optionally also erasing the phone).
+- The browser preview says honestly that sign-in only works in the app.
+- Tests: 158 unit tests, 26 new account browser checks (with a fake server), and new SQL privacy tests for backups and permissions.
 ### Added — local-first feature batches (Dec 2026)
 - **Batch 1:** Study (subjects, background-safe timer, sessions, assessments with marks and weights, exam countdowns, flashcards with spaced repetition), Focus (Pomodoro presets, breaks, history), Journal (daily prompt, mood, gratitude, search, streak).
 - **Batch 2:** Gym (47-exercise library, custom exercises, routines, live workout logger, rest timer, PRs and estimated 1RM, kg/lb), Sleep (duration, consistency, sleep debt, Planner sleep-window suggestion), Recovery (readiness check-ins, rest days, injury journal), Sports (sessions with RPE, training load and acute:chronic ratio, fixtures added to the Planner), Nutrition (manual logging by meal, macros, water, saved foods, copy day).

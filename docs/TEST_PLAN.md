@@ -9,7 +9,19 @@ npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs 
 ```
 `test:e2e` needs Playwright (`npm i -D playwright && npx playwright install chromium`). `test:db` needs PostgreSQL installed locally.
 
-## Current results (2026-12-14, run in the development container)
+## Latest results (2026-12-16, development container)
+| Suite | Result |
+|---|---|
+| Typecheck | ✅ 0 errors |
+| Unit (Jest) | ✅ 158 / 158 passed (14 suites) |
+| Feature browser checks (`tests/e2e/features.js`) | ✅ 75 / 75, 0 console errors |
+| Journey (`tests/e2e/journey.js`) | ✅ 23 / 23 |
+| Accounts & backup (`tests/e2e/accounts.js`, fake Supabase server) | ✅ 26 / 26 — sign-up, sign-in errors, first backup, photos never uploaded, automatic backup sends only changed data, sign out keeps data, restore on a new phone, keep-this-phone choice, delete account |
+| Database RLS + permissions (PostgreSQL 16) | ✅ all assertions passed, incl. backups owner-only, size and store limits, anon has no access, delete cascades |
+| Live Supabase project | ✅ migrations applied, security advisor clean. The delete-account function is deployed but hasn't been called against the live server from the build environment. |
+| Native device | ⚠️ Not yet run |
+
+## First results (2026-12-14)
 | Suite | Result |
 |---|---|
 | Typecheck | ✅ 0 errors |
@@ -35,7 +47,7 @@ npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs 
 **Edge cases covered by unit tests:** DST boundaries, leap years, month/year rollover, Monday-start weeks, rest days, weekday-only habits, weekly quotas, start-date bounds, decreasing numeric goals, bedtime after midnight, time already passed today, back-to-back events not counted as conflicts, corrupt dashboard layouts, single-feature and zero-feature dashboards, expired trials, duplicate event ids, failing event subscribers, mid-tone accents that can't reach contrast.
 
 ## Still to add
-Component render tests (React Native Testing Library) · navigation tests on native · time-zone change tests once sync exists · recurring-event exception tests (P2) · interrupted-timer tests (P2) · accessibility audit (VoiceOver/TalkBack) · network-interruption and sync-conflict tests (P1b) · subscription sandbox tests (P8) · performance budget with 2+ years of data.
+Component render tests (React Native Testing Library) · navigation tests on native · time-zone change tests once sync exists · recurring-event exception tests (P2) · interrupted-timer tests (P2) · accessibility audit (VoiceOver/TalkBack) · network-interruption tests against the live server · per-record sync-conflict tests (when live sync replaces backup) · subscription sandbox tests (P8) · performance budget with 2+ years of data.
 
 ## Rules
 Never mark a test as passed unless it ran. Never hide errors behind success messages. A feature is "complete" only when its screens are implemented **and** its acceptance criteria pass.

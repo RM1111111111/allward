@@ -13,6 +13,8 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useHydrated } from '@/state';
 import { ErrorState, LoadingState } from '@/components';
+import { initSession } from '@/services/auth';
+import { startAutoBackup } from '@/services/backup';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -54,6 +56,18 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+
+  // Accounts and backup start once saved data has loaded, so automatic backup
+  // always sees this device's real data.
+  useEffect(() => {
+    if (!hydrated) return;
+    const stopSession = initSession();
+    const stopBackup = startAutoBackup();
+    return () => {
+      stopSession();
+      stopBackup();
+    };
+  }, [hydrated]);
 
   return (
     <SafeAreaProvider>

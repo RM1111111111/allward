@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**152 screens and detailed views** · **95 implemented** · **57 planned**
+**153 screens and detailed views** · **98 implemented** · **55 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -14,10 +14,11 @@ A feature counts as complete only when all of its screens are Implemented and te
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
 | AUTH-01 | Welcome | /welcome | Wordmark, AccentGlow, Button | — | — | Implemented | E2E |
-| AUTH-02 | Sign in / create account | /sign-in | TextField, SegmentedControl, Notice | email, password | Supabase Auth (not connected) | Implemented (UI; cloud auth pending) | Manual |
+| AUTH-02 | Sign in / create account | /sign-in | TextField, SegmentedControl, Notice | email, password, display name | Supabase Auth (email + password) | Implemented | E2E |
 | AUTH-03 | Forgot password | /sign-in/reset | TextField, Button | email | Supabase Auth | Planned (P1b) | — |
-| AUTH-04 | Email verification | /sign-in/verify | EmptyState | — | Supabase Auth | Planned (P1b) | — |
-| AUTH-05 | Sign in with Apple / Google | /sign-in | Button | — | Apple, Google OAuth | Planned (P1b) | — |
+| AUTH-04 | Email verification | /sign-in (notice) | Notice | — | Supabase Auth confirmation email | Implemented (link opens in browser; branded email + custom SMTP before launch) | E2E |
+| AUTH-05 | Sign in with Apple / Google | /sign-in | Button | — | Apple, Google OAuth | Planned (P1b; needs Apple Developer + Google setup) | — |
+| AUTH-06 | Keep phone data or use backup | /account-sync | Card, Button, ConfirmDialog | all backed-up stores | Supabase (backups table) | Implemented | E2E |
 | CORE-01 | Entry gate / redirect | / | Redirect | onboardingComplete | — | Implemented | E2E |
 | CORE-02 | Not found | /+not-found | EmptyState | — | — | Implemented (router default) | E2E |
 | CORE-03 | Age & consent check | /onboarding/age | TextField, Notice | birth year | — | Planned (pre-launch; legal review) | — |
@@ -240,8 +241,8 @@ A feature counts as complete only when all of its screens are Implemented and te
 | SET-04 | Notifications (categories, quiet hours) | /settings/notifications | Toggle, TimeField | notifications | expo-notifications (P7) | Implemented (prefs saved; delivery P7) | Manual |
 | SET-05 | AI data permissions | /settings/ai | Toggle per feature | aiPermissions | — | Implemented | Manual |
 | SET-06 | Data & privacy (export, erase) | /settings/privacy | ListGroup, ConfirmDialog | all | Share sheet | Implemented | Manual |
-| SET-07 | Account & subscription | /settings/account | TextField, Card, Notice | profile, entitlement | RevenueCat (P8) | Implemented (purchases P8) | Manual |
+| SET-07 | Account, backup & subscription | /settings/account | TextField, ListGroup, Toggle, ConfirmDialog | profile, session, backup status, entitlement | Supabase (backups); RevenueCat (P8) | Implemented (purchases P8) | E2E |
 | SET-08 | Paywall / plans | /paywall | Plan cards | offerings | RevenueCat, StoreKit, Play Billing | Planned (P8) | — |
 | SET-09 | Restore purchases | /settings/account (action) | Button | entitlement | RevenueCat | Planned (P8) | — |
 | SET-10 | Integrations (calendar, health, wearables) | /settings/integrations | ListGroup | connections | Google, Apple, Health | Planned (P7) | — |
-| SET-11 | Delete cloud account | /settings/account/delete | ConfirmDialog | account | Supabase (server function) | Planned (P1b) | — |
+| SET-11 | Delete account | /settings/delete-account | Toggle, ConfirmDialog | account, backup, device data | Supabase Edge Function delete-account | Implemented | E2E |

@@ -6,7 +6,7 @@
 | App | **React Native 0.88 + Expo SDK 58**, TypeScript (strict) | One codebase for iOS and Android with native performance. Expo handles builds, updates and store submission (EAS) without needing Xcode or Android Studio locally. |
 | Navigation | **Expo Router** (file-based, `src/app/`) | Every screen is a file, so the screen registry maps directly to routes, and deep links work for free. |
 | State | **Zustand** with persistence | Small, fast, no boilerplate. Each domain has its own store. |
-| Local storage | AsyncStorage (device) / localStorage (web) | Phase 1 is **local-first**: works offline with no accounts or costs. |
+| Local storage | AsyncStorage (device) / localStorage (web) | **Local-first**: works offline with no account. When signed in, each store is backed up privately to Supabase (`src/services/backup.ts`); the phone stays the source of truth. |
 | Backend (P1b+) | **Supabase** — Postgres, Auth, Storage, Edge Functions | Relational data with row-level security, auth with Apple/Google, file storage for documents, server functions for AI. A free tier is enough to develop on. |
 | AI (P5) | Provider-independent service behind a Supabase Edge Function | API keys never reach the app; the provider can be swapped. |
 | Subscriptions (P8) | **RevenueCat** + StoreKit / Google Play Billing | Handles trials, renewals, restores and cross-platform entitlements. Free until meaningful revenue. |

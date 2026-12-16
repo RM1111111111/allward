@@ -17,6 +17,8 @@ import { useTrackers } from './trackers';
 import { useChallenges } from './challenges';
 import { useTemplates } from './templates';
 import { usePhotos } from './photos';
+import { useCloud } from './cloud';
+import { useSession } from './session';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -39,9 +41,32 @@ const FEATURE_STORES = {
   photos: usePhotos,
 };
 
-type AnyStore = { persist: { hasHydrated: () => boolean; onFinishHydration: (fn: () => void) => () => void; clearStorage: () => void | Promise<void> }; getState: () => object };
+type AnyStore = {
+  persist: {
+    hasHydrated: () => boolean;
+    onFinishHydration: (fn: () => void) => () => void;
+    clearStorage: () => void | Promise<void>;
+    rehydrate: () => Promise<void> | void;
+    getOptions: () => { name?: string };
+  };
+  getState: () => object;
+  subscribe: (listener: () => void) => () => void;
+};
 
-const STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
+/** Every store whose data the user created (each persists under its own key). */
+const DATA_STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
+const STORES: AnyStore[] = [...DATA_STORES, useCloud];
+
+/** The data store saved under a storage key (e.g. 'allward.gym'), for backup and restore. */
+export function storeForKey(key: string): AnyStore | undefined {
+  return DATA_STORES.find((s) => s.persist.getOptions().name === key);
+}
+
+/** Calls `listener` whenever any of the user's data changes. Returns an unsubscribe function. */
+export function subscribeToDataChanges(listener: () => void): () => void {
+  const unsubs = DATA_STORES.map((s) => s.subscribe(listener));
+  return () => unsubs.forEach((u) => u());
+}
 
 /** A store's data without its action functions. */
 function dataOf(state: object): Record<string, unknown> {
@@ -98,7 +123,8 @@ export async function eraseAllData() {
   usePlanner.getState().resetAll();
   usePreferences.getState().resetAll();
   Object.values(FEATURE_STORES).forEach((store) => store.getState().resetAll());
+  useCloud.getState().resetAll();
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
+export { useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
