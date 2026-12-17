@@ -72,7 +72,7 @@ export default function TrackersOverview() {
         </>
       ) : null}
       <AppText variant="caption" tone="tertiary">Trackers are private to this device.</AppText>
-      <ComingLater items={['Link a tracker to a habit or goal', 'Tracker reminders (installed app)']} />
+      <ComingLater items={['Link a tracker to a habit or goal', 'Tracker reminders']} />
     </Screen>
   );
 }

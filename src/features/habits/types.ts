@@ -13,7 +13,7 @@ export interface Habit {
   color: string;
   frequency: HabitFrequency;
   routine: Routine;
-  /** Reminder time in minutes since midnight. Stored now; delivery arrives with native notifications (Phase 7). */
+  /** Reminder time in minutes since midnight, delivered as a phone notification on days the habit is due. */
   reminderMin: number | null;
   startDate: DateKey;
   archived: boolean;

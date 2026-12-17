@@ -2,18 +2,19 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Button, Card, ComingLater, EmptyState, Icon, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, SegmentedControl, StatsCard, Stepper } from '@/components';
-import { usePhotos, useGym } from '@/state';
+import { usePhotos, useGym, usePreferences } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTicker } from '@/hooks/useTicker';
 import { useTheme } from '@/theme/ThemeProvider';
 import { doneSets, exercisesFromRoutine, findExercise, gymStreakWeeks, lastPerformance, toDisplayWeight, weekWorkoutDays, workoutMinutes, workoutVolume, workoutsBetween } from '@/features/gym/logic';
-import { addDays, formatDayShort, formatDuration, startOfWeek, WEEKDAY_LETTER, weekday } from '@/utilities/dates';
+import { addDays, formatDayShort, formatDuration, formatTime, startOfWeek, WEEKDAY_LETTER, WEEKDAY_SHORT, weekday } from '@/utilities/dates';
 import { formatNumber } from '@/utilities/format';
 import { byDateDesc } from '@/state/helpers';
 import { FEATURE_MAP } from '@/features/registry/features';
 import type { WeightUnit } from '@/features/gym/types';
 
 export default function GymOverview() {
+  const notif = usePreferences((s) => s.notifications);
   const { colors, spacing } = useTheme();
   const photoCount = usePhotos((s) => s.photos.length);
   const { today } = useNow();
@@ -89,6 +90,7 @@ export default function GymOverview() {
 
       <ListGroup>
         <ListRow icon="book" title="Exercise guides" subtitle="How to do each exercise, muscles worked" onPress={() => router.push('/gym/exercises')} />
+        <ListRow icon="bell" title="Workout reminders" subtitle={notif.enabled && notif.categories.training && notif.workout ? `${notif.workout.days.map((d) => WEEKDAY_SHORT[d]).join(', ') || 'No days'} · ${formatTime(notif.workout.timeMin)}` : 'Off'} onPress={() => router.push('/settings/notifications')} />
         <ListRow icon="camera" title="Progress photos" subtitle="Private · stays on this device" value={photoCount ? String(photoCount) : undefined} onPress={() => router.push('/gym/photos')} />
       </ListGroup>
 

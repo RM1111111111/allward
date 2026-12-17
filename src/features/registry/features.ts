@@ -107,7 +107,7 @@ export const FEATURES: FeatureDefinition[] = [
     icon: 'timer', color: '#22D3EE', category: 'Productivity', status: 'available', phase: 2, tier: 'free',
     route: '/focus', aiReadable: true, sensitive: false, related: ['study', 'business'],
     scope: ['Pomodoro timers', 'Focus sessions', 'Break reminders', 'Session history', 'Statistics', 'Screen-time / app blocking (platform permitting)'],
-    later: ['Break reminders (installed app)', 'Screen-time / app blocking (platform permitting)'],
+    later: ['Screen-time / app blocking (platform permitting)'],
   },
   {
     id: 'journal', name: 'Journal', tagline: 'Reflection, gratitude and mood',
@@ -155,7 +155,7 @@ export const FEATURES: FeatureDefinition[] = [
     icon: 'moon', color: '#818CF8', category: 'Health & Fitness', status: 'available', phase: 3, tier: 'free',
     route: '/sleep', aiReadable: true, sensitive: true, related: ['recovery', 'calendar'],
     scope: ['Sleep logging', 'Bedtime & wake-up', 'Duration', 'Consistency', 'History', 'Recovery insights'],
-    later: ['Automatic sleep from Health apps', 'Bedtime reminders (installed app)'],
+    later: ['Automatic sleep from Health apps'],
   },
   {
     id: 'finances', name: 'Finances', tagline: 'Spending, budgets and savings',
@@ -187,7 +187,7 @@ export const FEATURES: FeatureDefinition[] = [
     icon: 'sliders', color: '#94A3B8', category: 'Personal', status: 'available', phase: 7, tier: 'premium',
     route: '/trackers', aiReadable: true, sensitive: false, related: ['habits', 'goals'],
     scope: ['Numerical values', 'Time', 'Money', 'Checkboxes', 'Ratings', 'Custom units', 'Notes'],
-    later: ['Link a tracker to a habit or goal', 'Tracker reminders (installed app)'],
+    later: ['Link a tracker to a habit or goal', 'Tracker reminders'],
   },
   {
     id: 'templates', name: 'Templates', tagline: 'Reusable plans and routines',

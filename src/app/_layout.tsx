@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, router, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -15,6 +15,11 @@ import { useHydrated } from '@/state';
 import { ErrorState, LoadingState } from '@/components';
 import { initSession } from '@/services/auth';
 import { startAutoBackup } from '@/services/backup';
+import { startReminders } from '@/services/reminders';
+import { onNotificationTap, setupNotificationDisplay } from '@/services/notifier';
+
+/** Screens that already show a running timer, so its "time's up" banner isn't needed there. */
+const TIMER_SCREENS = ['/focus', '/gym/workout'];
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -24,8 +29,26 @@ function ThemedStack() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }} />
+      <ReminderBridge />
     </View>
   );
+}
+
+/** Keeps phone reminders scheduled, and opens the right screen when one is tapped. */
+function ReminderBridge() {
+  const pathname = usePathname();
+  const path = useRef(pathname);
+  path.current = pathname;
+  useEffect(() => {
+    setupNotificationDisplay(() => TIMER_SCREENS.some((p) => path.current.startsWith(p)));
+    const stopTaps = onNotificationTap((url) => router.push(url as never));
+    const stopReminders = startReminders();
+    return () => {
+      stopTaps();
+      stopReminders();
+    };
+  }, []);
+  return null;
 }
 
 /** Shown if any screen throws while rendering — never a blank screen. */

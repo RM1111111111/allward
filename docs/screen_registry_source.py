@@ -25,7 +25,7 @@ add("Onboarding", [
  ("ONB-02","Feature selection (all 18)","/onboarding/features","FeaturePickCard, SectionHeader","enabledFeatures","Feature registry",I,"E2E"),
  ("ONB-03","Appearance","/onboarding/appearance","AppearanceEditor","appearance","—",I,"E2E"),
  ("ONB-04","Schedule basics (school, sleep)","/onboarding/schedule","TimeField, WeekdayPicker","schedule, events","—",P+" (P2)","—"),
- ("ONB-05","Notification permission","/onboarding/notifications","Notice, Button","notifications","expo-notifications",P+" (P7)","—"),
+ ("ONB-05","Notification permission","/onboarding/notifications","Notice, Button","notifications","expo-notifications","Not needed — asked in context (first reminder, or Settings → Notifications)","Unit"),
 ])
 add("Navigation tabs", [
  ("TAB-01","Home dashboard","/home","WidgetView ×19, quick actions","all enabled features","—",I,"E2E"),
@@ -187,7 +187,7 @@ add("Settings & account", [
  ("SET-01","Settings home","/settings","ListGroup, profile card","preferences","—",I,"E2E"),
  ("SET-02","Feature management","/settings/features","FeaturePickCard","enabledFeatures","—",I,"E2E"),
  ("SET-03","Appearance (mode, accent, hex, reset)","/settings/appearance","AppearanceEditor","appearance","—",I,"E2E"),
- ("SET-04","Notifications (categories, quiet hours)","/settings/notifications","Toggle, TimeField","notifications","expo-notifications (P7)",I+" (prefs saved; delivery P7)","Manual"),
+ ("SET-04","Notifications (permission, categories, daily time, bedtime & workout reminders, quiet hours, coming up, test)","/settings/notifications","Toggle, TimeField, WeekdayPicker, Chip","notifications, all reminder sources","expo-notifications (local)",I,"E2E + unit"),
  ("SET-05","AI data permissions","/settings/ai","Toggle per feature","aiPermissions","—",I,"Manual"),
  ("SET-06","Data & privacy (export, erase)","/settings/privacy","ListGroup, ConfirmDialog","all","Share sheet",I,"Manual"),
  ("SET-07","Account, backup & subscription","/settings/account","TextField, ListGroup, Toggle, ConfirmDialog","profile, session, backup status, entitlement","Supabase (backups); RevenueCat (P8)",I+" (purchases P8)","E2E"),

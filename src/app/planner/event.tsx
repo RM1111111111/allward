@@ -9,6 +9,9 @@ import { usePlanner, usePreferences } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
 import { weekday } from '@/utilities/dates';
+import { EVENT_REMINDER_OPTIONS } from '@/features/reminders/logic';
+import { ReminderHint } from '@/features/reminders/ReminderHint';
+import { ensureNotificationPermission } from '@/services/reminders';
 
 type RType = Recurrence['type'];
 
@@ -35,12 +38,13 @@ export default function EventEdit() {
   const [until, setUntil] = useState<string | null>(existing?.until ?? null);
   const [before, setBefore] = useState(String(existing?.travelBeforeMin ?? 0));
   const [after, setAfter] = useState(String(existing?.travelAfterMin ?? 0));
+  const [reminder, setReminder] = useState<number | null>(existing ? existing.reminderMin ?? null : null);
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
 
   const recurrence: Recurrence = rtype === 'none' ? { type: 'none' } : rtype === 'daily' ? { type: 'daily' } : { type: 'weekly', days };
-  const draft = { title, date, start: start ?? 0, end: end ?? 0, category, kind, recurrence, until: rtype === 'none' ? null : until, travelBeforeMin: Number(before) || 0, travelAfterMin: Number(after) || 0, notes: notes.trim() || undefined };
+  const draft = { title, date, start: start ?? 0, end: end ?? 0, category, kind, recurrence, until: rtype === 'none' ? null : until, travelBeforeMin: Number(before) || 0, travelAfterMin: Number(after) || 0, reminderMin: reminder, notes: notes.trim() || undefined };
 
   // Live conflict preview against the user's other commitments on the chosen date.
   const others = events.filter((e) => e.id !== existing?.id);
@@ -53,6 +57,7 @@ export default function EventEdit() {
     if (err) return setError(err);
     if (existing) update(existing.id, draft);
     else add(draft);
+    if (reminder !== null) void ensureNotificationPermission();
     goBack('/planner');
   };
 
@@ -90,6 +95,16 @@ export default function EventEdit() {
         <View style={{ flex: 1 }}><TextField label="Before" value={before} onChangeText={setBefore} keyboardType="number-pad" maxLength={3} /></View>
         <View style={{ flex: 1 }}><TextField label="After" value={after} onChangeText={setAfter} keyboardType="number-pad" maxLength={3} /></View>
       </View>
+      <SectionHeader title="Reminder" />
+      <ChipRow>
+        {EVENT_REMINDER_OPTIONS.map((o) => (
+          <Chip key={String(o.value)} label={o.label} selected={reminder === o.value} onPress={() => setReminder(o.value)} />
+        ))}
+      </ChipRow>
+      {reminder !== null ? (
+        <ReminderHint minute={start === null ? null : start - draft.travelBeforeMin - reminder} category="planner"
+          info={draft.travelBeforeMin > 0 ? `You’ll be reminded ${reminder === 0 ? 'when it’s time to leave' : `${reminder} min before you need to leave`}.` : 'Sent as a phone notification.'} />
+      ) : null}
       <TextField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline />
       <ConfirmDialog visible={confirm} title="Delete this event?" message={existing?.recurrence.type !== 'none' ? 'This deletes every occurrence in the series.' : undefined} confirmLabel="Delete" destructive
         onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); if (existing) remove(existing.id); router.back(); }} />

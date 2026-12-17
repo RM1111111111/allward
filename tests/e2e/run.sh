@@ -9,3 +9,4 @@ sleep 1
 node tests/e2e/journey.js "${1:-}"
 node tests/e2e/features.js
 node tests/e2e/accounts.js
+node tests/e2e/reminders.js

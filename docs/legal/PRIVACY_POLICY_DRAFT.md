@@ -32,6 +32,8 @@ On your device, in the app's private storage. If you delete the app, or use **Er
 
 Only what is needed to run your account: when you sign in, our provider records sign-in events and basic technical information (such as IP address and device type) for security. Otherwise nothing is sent to us automatically. [Confirm before release: if crash reporting or analytics is added, describe it here and in the store privacy forms.]
 
+**Reminders:** reminders are created by the app on your phone and delivered by your phone's own notification system. Their content is not sent to us or to a push-notification service. Notifications can appear on your lock screen, so payment reminders never show amounts, and they are off until you turn them on. You control reminders in Settings → Notifications and in your phone's settings.
+
 The app stores (Apple App Store, Google Play) may give us aggregated statistics such as download counts and crash reports under their own privacy policies.
 
 ## 5. ALLWARD AI

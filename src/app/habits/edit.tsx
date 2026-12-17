@@ -6,6 +6,8 @@ import { goBack } from '@/components/ScreenHeader';
 import { validateHabitInput } from '@/features/habits/logic';
 import type { HabitFrequency, Routine } from '@/features/habits/types';
 import { useHabits } from '@/state';
+import { ReminderHint } from '@/features/reminders/ReminderHint';
+import { ensureNotificationPermission } from '@/services/reminders';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
 import { TRACKER_COLORS } from '@/theme/tokens';
@@ -42,6 +44,7 @@ export default function HabitEdit() {
     const input = { name, color, frequency, routine, reminderMin: reminderOn ? reminder : null, startDate, notes: notes.trim() || undefined };
     if (existing) update(existing.id, input);
     else add(input);
+    if (input.reminderMin !== null) void ensureNotificationPermission();
     goBack('/habits');
   };
 
@@ -73,11 +76,12 @@ export default function HabitEdit() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm }}>
         <View style={{ flex: 1 }}>
           <AppText variant="bodyStrong">Reminder</AppText>
-          <AppText variant="caption" tone="tertiary">Saved now. Notifications are delivered once native notifications ship.</AppText>
+          <AppText variant="caption" tone="tertiary">A phone notification on days it’s due — skipped once you’ve checked it off.</AppText>
         </View>
         <Toggle value={reminderOn} onChange={setReminderOn} label="Reminder" />
       </View>
       {reminderOn ? <TimeField label="Reminder time" value={reminder} onChange={setReminder} /> : null}
+      {reminderOn ? <ReminderHint minute={reminder} category="habits" info="You’ll get it on days this habit is due." /> : null}
       <DateField label="Start date" value={startDate} onChange={(d) => d && setStartDate(d)} />
       <TextField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline placeholder="Why this habit matters to you" />
       <ConfirmDialog

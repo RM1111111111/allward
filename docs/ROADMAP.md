@@ -12,7 +12,7 @@ The order in which ALLWARD gets built. **Order ≠ importance.** Every feature s
 | 4 | Finances & business | ✅ Done (local; bank connections later) |
 | 5 | AI — service layer, documents, quizzes, exams, flashcards, food recognition, intelligent and athlete scheduling, proposal approval, weekly reports | ⬜ |
 | 6 | Social — groups, invitations, permissions, shared goals, accountability, challenges, leaderboards, chat, moderation | ⬜ (personal challenges already built) |
-| 7 | Advanced personalisation & integrations — custom trackers, templates, native notifications, home-screen widgets, calendar and health integrations, wearables, app blocking | 🟡 Custom trackers and templates done; integrations still to come |
+| 7 | Advanced personalisation & integrations — custom trackers, templates, native notifications, home-screen widgets, calendar and health integrations, wearables, app blocking | 🟡 Custom trackers, templates and phone reminders (local notifications) done; integrations still to come |
 | 8 | Commercial launch — subscriptions (RevenueCat), payment testing, performance, security and privacy review, accessibility, beta, TestFlight, Play testing, store listings, submission, monitoring | ⬜ |
 
 ## Changes to the original sequence (and why)

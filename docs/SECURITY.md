@@ -14,6 +14,7 @@ ALLWARD holds sensitive data and will be used by school students under 18. Priva
 | Erasure | ✅ Erase all local data (signs out first; the cloud backup stays until the account is deleted) |
 | Account deletion | ✅ In-app (Settings → Account → Delete my account) through the `delete-account` Edge Function. The account id comes from the verified session, never the request. `on delete cascade` removes every row, including backups. |
 | AI | ✅ Per-feature permissions, default off. No AI calls exist. |
+| Notifications | ✅ Local only (`expo-notifications`, remote push switched off in the config plugin): scheduled on the device, no push tokens, no server. Lock-screen exposure kept low: bill reminders are opt-in and never show amounts; journal, nutrition, recovery and body data never appear in reminders. |
 | Secrets | None in the codebase. The app ships the Supabase URL and **publishable** key (`src/config/cloud.ts`), which are public by design; RLS decides what any request may do. Secret keys exist only inside Supabase (Edge Functions read them from the platform). |
 
 ## Backend controls (live on the Supabase project and tested locally on PostgreSQL 16)

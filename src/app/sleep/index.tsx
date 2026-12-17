@@ -16,6 +16,7 @@ export default function SleepOverview() {
   const { logs, targetMin, setTarget } = useSleep();
   const schedule = usePreferences((s) => s.schedule);
   const setSchedule = usePreferences((s) => s.setSchedule);
+  const notif = usePreferences((s) => s.notifications);
   const last = logFor(logs, today);
   const from = addDays(today, -6);
   const series = nightsSeries(logs, today, 7);
@@ -76,7 +77,10 @@ export default function SleepOverview() {
         <Stepper label="Per night" value={targetMin} onChange={setTarget} min={240} max={720} step={15} format={formatDuration} />
       </View>
       <AppText variant="caption" tone="tertiary">Sleep data is private to this device. ALLWARD gives general information, not medical advice.</AppText>
-      <ComingLater items={['Automatic sleep from Apple Health / Health Connect', 'Bedtime reminders (installed app)']} />
+      <ListGroup>
+        <ListRow icon="bell" title="Bedtime reminder" subtitle={notif.enabled && notif.categories.sleep && notif.bedtimeLeadMin !== null ? `${notif.bedtimeLeadMin} min before ${formatTime(schedule.sleepStart)}` : 'Off'} onPress={() => router.push('/settings/notifications')} />
+      </ListGroup>
+      <ComingLater items={['Automatic sleep from Apple Health / Health Connect']} />
     </Screen>
   );
 }

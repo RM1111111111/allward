@@ -23,6 +23,8 @@ export interface CalendarEvent {
   until: DateKey | null;
   travelBeforeMin: number;
   travelAfterMin: number;
+  /** Notify this many minutes before the start (before leaving, if travel time is set). null/absent = no reminder. */
+  reminderMin?: number | null;
   notes?: string;
   createdAt: string;
 }

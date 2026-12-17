@@ -108,8 +108,8 @@ export default function Focus() {
           </Card>
         </>
       ) : null}
-      <AppText variant="caption" tone="tertiary">The timer keeps running if you leave this screen. Sessions ended early still count the minutes you did.</AppText>
-      <ComingLater items={['Sound or vibration when a session ends (installed app)', 'Blocking distracting apps', 'Focus sounds']} />
+      <AppText variant="caption" tone="tertiary">The timer keeps running if you leave this screen, and the phone app notifies you when a session or break ends. Sessions ended early still count the minutes you did.</AppText>
+      <ComingLater items={['Blocking distracting apps', 'Focus sounds']} />
       <ConfirmDialog visible={confirmEnd} title="End this session now?" message="The minutes you’ve done so far will be saved." confirmLabel="End session"
         onCancel={() => setConfirmEnd(false)} onConfirm={() => { setConfirmEnd(false); finishFocus(false, false); }} />
     </Screen>

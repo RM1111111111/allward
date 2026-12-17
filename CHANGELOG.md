@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+### Added — working reminders (Dec 2026)
+- Phone notifications with `expo-notifications` (local only: created on the phone, never sent through a server). A pure planner (`src/features/reminders/logic.ts`) works out the next 14 days of reminders from the app's data; `src/services/reminders.ts` keeps the phone's schedule in step whenever data changes or the app opens.
+- Reminders for habits (skipped once done or rested, or when a weekly target is met), events (new "Reminder" option: at start to 2 hours before, counting travel time), tasks due (one daily summary), goal deadlines, assessments, matches, workout days (new), bedtime wind-down (new), recurring bills (opt-in; amounts never shown on the lock screen), and focus, break and gym-rest timers.
+- Settings → Notifications rebuilt: phone permission status (with a button to open phone settings if blocked), per-category switches, daily reminder time, bedtime and workout reminders, quiet hours, a live "Coming up" list and a test notification. Older saved settings are upgraded automatically.
+- The phone asks for notification permission the first time you set a reminder. Tapping a notification opens the right screen. Timer banners are hidden while that timer's screen is open.
+- Warnings under reminder times when they won't arrive (notifications off, category off, quiet hours, blocked by the phone).
+- Android notification icon (`assets/notification-icon.png`) and the `expo-notifications` config plugin (remote push switched off).
+- Tests: 32 planner tests, 8 scheduling tests with a simulated phone, 25 browser checks (`tests/e2e/reminders.js`).
 ### Added — accounts & cloud backup (Dec 2026)
 - Live Supabase backend (Sydney): migrations `20261216000000_accounts_backup.sql` (private `backups` table, exact API permissions, signed-out requests get no table access, safer sign-up trigger) and `20261216000100_lock_platform_helper.sql`. Supabase security advisor: no issues.
 - `delete-account` Edge Function: deletes the signed-in account; every row (including backups) is removed by cascade.

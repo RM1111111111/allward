@@ -9,17 +9,18 @@ npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs 
 ```
 `test:e2e` needs Playwright (`npm i -D playwright && npx playwright install chromium`). `test:db` needs PostgreSQL installed locally.
 
-## Latest results (2026-12-16, development container)
+## Latest results (2026-12-17, development container)
 | Suite | Result |
 |---|---|
 | Typecheck | ✅ 0 errors |
-| Unit (Jest) | ✅ 158 / 158 passed (14 suites) |
+| Unit (Jest) | ✅ 198 / 198 passed (16 suites), incl. the reminder planner and phone scheduling with a simulated phone |
+| Reminders (`tests/e2e/reminders.js`) | ✅ 25 / 25 — old settings upgraded, honest web notice, habit/event reminder times and quiet-hours warnings, category switches, workout and bedtime reminders, live "Coming up" list, master switch |
 | Feature browser checks (`tests/e2e/features.js`) | ✅ 75 / 75, 0 console errors |
 | Journey (`tests/e2e/journey.js`) | ✅ 23 / 23 |
 | Accounts & backup (`tests/e2e/accounts.js`, fake Supabase server) | ✅ 26 / 26 — sign-up, sign-in errors, first backup, photos never uploaded, automatic backup sends only changed data, sign out keeps data, restore on a new phone, keep-this-phone choice, delete account |
 | Database RLS + permissions (PostgreSQL 16) | ✅ all assertions passed, incl. backups owner-only, size and store limits, anon has no access, delete cascades |
 | Live Supabase project | ✅ migrations applied, security advisor clean. The delete-account function is deployed but hasn't been called against the live server from the build environment. |
-| Native device | ⚠️ Not yet run |
+| Native device | ⚠️ Not yet run — notifications appearing on a real phone still needs the founder's check |
 
 ## First results (2026-12-14)
 | Suite | Result |

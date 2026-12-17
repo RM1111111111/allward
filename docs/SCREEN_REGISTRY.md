@@ -31,7 +31,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | ONB-02 | Feature selection (all 18) | /onboarding/features | FeaturePickCard, SectionHeader | enabledFeatures | Feature registry | Implemented | E2E |
 | ONB-03 | Appearance | /onboarding/appearance | AppearanceEditor | appearance | — | Implemented | E2E |
 | ONB-04 | Schedule basics (school, sleep) | /onboarding/schedule | TimeField, WeekdayPicker | schedule, events | — | Planned (P2) | — |
-| ONB-05 | Notification permission | /onboarding/notifications | Notice, Button | notifications | expo-notifications | Planned (P7) | — |
+| ONB-05 | Notification permission | /onboarding/notifications | Notice, Button | notifications | expo-notifications | Not needed — asked in context (first reminder, or Settings → Notifications) | Unit |
 
 ## Navigation tabs
 
@@ -238,7 +238,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | SET-01 | Settings home | /settings | ListGroup, profile card | preferences | — | Implemented | E2E |
 | SET-02 | Feature management | /settings/features | FeaturePickCard | enabledFeatures | — | Implemented | E2E |
 | SET-03 | Appearance (mode, accent, hex, reset) | /settings/appearance | AppearanceEditor | appearance | — | Implemented | E2E |
-| SET-04 | Notifications (categories, quiet hours) | /settings/notifications | Toggle, TimeField | notifications | expo-notifications (P7) | Implemented (prefs saved; delivery P7) | Manual |
+| SET-04 | Notifications (permission, categories, daily time, bedtime & workout reminders, quiet hours, coming up, test) | /settings/notifications | Toggle, TimeField, WeekdayPicker, Chip | notifications, all reminder sources | expo-notifications (local) | Implemented | E2E + unit |
 | SET-05 | AI data permissions | /settings/ai | Toggle per feature | aiPermissions | — | Implemented | Manual |
 | SET-06 | Data & privacy (export, erase) | /settings/privacy | ListGroup, ConfirmDialog | all | Share sheet | Implemented | Manual |
 | SET-07 | Account, backup & subscription | /settings/account | TextField, ListGroup, Toggle, ConfirmDialog | profile, session, backup status, entitlement | Supabase (backups); RevenueCat (P8) | Implemented (purchases P8) | E2E |

@@ -38,6 +38,8 @@ const jobs = [
   { file: 'android-icon-background.png', size: 512, svg: mark({ size: 512, scale: 0, bg: BG, glow: true }), opaque: true },
   { file: 'android-icon-foreground.png', size: 512, svg: mark({ size: 512, scale: 0.4 }) },
   { file: 'android-icon-monochrome.png', size: 432, svg: mark({ size: 432, scale: 0.4, color: '#FFFFFF' }) },
+  // Android status-bar notification icon: all white on transparent, 96×96.
+  { file: 'notification-icon.png', size: 96, svg: mark({ size: 96, scale: 0.82, color: '#FFFFFF' }) },
   // Splash mark, shown small on the dark splash background.
   { file: 'splash-icon.png', size: 1024, svg: mark({ size: 1024, scale: 0.7 }) },
   { file: 'favicon.png', size: 48, svg: mark({ size: 48, scale: 0.78, bg: BG }), opaque: true },

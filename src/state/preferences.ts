@@ -4,6 +4,7 @@ import { storage, STORE_KEYS } from './storage';
 import { DEFAULT_ENABLED, FEATURES, type FeatureId } from '@/features/registry/features';
 import { defaultLayout, moveWidget, reconcileLayout, type WidgetId, type WidgetLayoutItem, type WidgetSize } from '@/features/dashboard/widgets';
 import { DEFAULT_SCHEDULE_PREFS } from '@/features/planner/logic';
+import { DEFAULT_NOTIFICATION_PREFS, normaliseNotificationPrefs, type NotificationPrefs } from '@/features/reminders/logic';
 import type { SchedulePrefs } from '@/features/planner/types';
 import type { AppearanceMode } from '@/theme/theme';
 import { BRAND } from '@/theme/tokens';
@@ -19,12 +20,7 @@ export interface Profile {
   createdAt: string;
 }
 
-export interface NotificationPrefs {
-  enabled: boolean;
-  quietStart: number;
-  quietEnd: number;
-  categories: { habits: boolean; planner: boolean; goals: boolean; ai: boolean; groups: boolean };
-}
+export type { NotificationPrefs };
 
 interface PreferencesState {
   profile: Profile | null;
@@ -64,12 +60,7 @@ const initial = {
   dashboard: defaultLayout(),
   aiPermissions: {} as Partial<Record<FeatureId, boolean>>,
   schedule: DEFAULT_SCHEDULE_PREFS,
-  notifications: {
-    enabled: true,
-    quietStart: 22 * 60,
-    quietEnd: 7 * 60,
-    categories: { habits: true, planner: true, goals: true, ai: false, groups: true },
-  } as NotificationPrefs,
+  notifications: DEFAULT_NOTIFICATION_PREFS,
   entitlement: FREE_ENTITLEMENT,
 };
 
@@ -138,7 +129,7 @@ export const usePreferences = create<PreferencesState>()(
           enabledFeatures: (p.enabledFeatures ?? current.enabledFeatures).filter((i) => VALID_IDS.has(i)),
           dashboard: reconcileLayout(p.dashboard ?? current.dashboard),
           schedule: { ...current.schedule, ...(p.schedule ?? {}) },
-          notifications: { ...current.notifications, ...(p.notifications ?? {}) },
+          notifications: normaliseNotificationPrefs(p.notifications),
         };
       },
     },
