@@ -19,6 +19,7 @@ import { useTemplates } from './templates';
 import { usePhotos } from './photos';
 import { useCloud } from './cloud';
 import { useSession } from './session';
+import { useAi } from './ai';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -55,7 +56,8 @@ type AnyStore = {
 
 /** Every store whose data the user created (each persists under its own key). */
 const DATA_STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
-const STORES: AnyStore[] = [...DATA_STORES, useCloud];
+/** Device-only stores: loaded and erased with the rest, but never backed up. */
+const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi];
 
 /** The data store saved under a storage key (e.g. 'allward.gym'), for backup and restore. */
 export function storeForKey(key: string): AnyStore | undefined {
@@ -113,6 +115,8 @@ export function exportAllData() {
     features: Object.fromEntries(Object.entries(FEATURE_STORES).filter(([k]) => k !== 'photos').map(([k, store]) => [k, dataOf(store.getState())])),
     // Images themselves are not put in the export file (size and privacy); only their details are.
     progressPhotos: usePhotos.getState().photos.map(({ file: _file, ...meta }) => meta),
+    // ALLWARD AI chat (kept on this phone only).
+    aiChat: useAi.getState().messages.map(({ role, text, at }) => ({ role, text, at })),
   };
 }
 
@@ -124,7 +128,8 @@ export async function eraseAllData() {
   usePreferences.getState().resetAll();
   Object.values(FEATURE_STORES).forEach((store) => store.getState().resetAll());
   useCloud.getState().resetAll();
+  useAi.getState().resetAll();
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
+export { useAi, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };

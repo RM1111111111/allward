@@ -51,7 +51,7 @@ const SEED = {
     check('settings: honest web notice', await has('This web preview can’t send notifications'));
     check('settings: older saved settings load with new categories', await has('Assessments & exams') && await has('Bills & payments') && await has('Bedtime'));
     check('settings: unused features explained', await has('Turn on Study in Features to use this'));
-    check('settings: features not built yet are labelled', await has('Arrives with ALLWARD AI') && await has('Arrives with Groups'));
+    check('settings: features not built yet are labelled', await has('Coming later: nudges from ALLWARD AI') && await has('Arrives with Groups'));
     check('settings: bedtime reminder on by default and listed', await has('Time to wind down') && await has('Bedtime is 22:30'));
     check('settings: daily time defaults to 08:00', (await field('Daily time').inputValue()) === '08:00');
   });

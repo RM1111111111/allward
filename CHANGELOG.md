@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+### Added — ALLWARD AI (Dec 2026)
+- ALLWARD AI chat in the AI tab, answered by Claude Haiku 5.5 through the new `ai-chat` Supabase Edge Function (official Anthropic SDK). The key is only a Supabase secret; without it the app says AI isn't switched on yet and no message is used.
+- First visit explains how it works (what is sent, to whom, what is kept) and asks before turning AI on. An account is needed.
+- With each message the phone sends a short summary of only the features allowed in AI permissions (15 features summarised: habits, goals, calendar and tasks, study, focus, gym, nutrition, sport, recovery, sleep, money, business, challenges and custom trackers). Notes, journal, photos and text trackers are never sent.
+- Daily allowance per plan, enforced on the server (migrations `20261217000000_ai_usage.sql`, `20261218000000_ai_quota_invoker.sql`): free 10, trial and premium 100. "N of 10 messages left today" with the local reset time. Failed, busy and refused replies don't use a message.
+- Quick prompts, typing indicator, retry for unsent messages, plain-text replies, New chat. Chats stay on the phone, are included in Export my data and are never backed up.
+- AI permissions screen: features not read yet are labelled, plus Delete this chat and Turn off ALLWARD AI.
+- Safety rules: no diagnosis, no crash diets or training through pain, general money information only, crisis contacts (Lifeline 13 11 14, Kids Helpline, 000); the person's data is treated as information, never as instructions.
+- Tests: 25 new unit tests, 29 browser checks (`tests/e2e/ai.js`), SQL tests for the daily limit and permissions. Live: both migrations applied, function deployed, Supabase security advisor clean.
 ### Added — working reminders (Dec 2026)
 - Phone notifications with `expo-notifications` (local only: created on the phone, never sent through a server). A pure planner (`src/features/reminders/logic.ts`) works out the next 14 days of reminders from the app's data; `src/services/reminders.ts` keeps the phone's schedule in step whenever data changes or the app opens.
 - Reminders for habits (skipped once done or rested, or when a weekly target is met), events (new "Reminder" option: at start to 2 hours before, counting travel time), tasks due (one daily summary), goal deadlines, assessments, matches, workout days (new), bedtime wind-down (new), recurring bills (opt-in; amounts never shown on the lock screen), and focus, break and gym-rest timers.

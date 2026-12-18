@@ -10,7 +10,7 @@ The order in which ALLWARD gets built. **Order ≠ importance.** Every feature s
 | 2 | Productivity & education — routines, study timer, subjects, assignments, grades, exams, timetable builder, week grid, focus, journal, basic analytics | 🟡 Mostly done (local). Still to do: timetable builder, week grid |
 | 3 | Gym, nutrition (manual), sports, recovery, sleep, athlete profiles, availability by training load | 🟡 Mostly done (local). Still to do: athlete profiles, availability by training load |
 | 4 | Finances & business | ✅ Done (local; bank connections later) |
-| 5 | AI — service layer, documents, quizzes, exams, flashcards, food recognition, intelligent and athlete scheduling, proposal approval, weekly reports | ⬜ |
+| 5 | AI — service layer, documents, quizzes, exams, flashcards, food recognition, intelligent and athlete scheduling, proposal approval, weekly reports | 🟡 service layer + chat with allowed-data summaries and daily limits done (Dec 2026); the rest to come |
 | 6 | Social — groups, invitations, permissions, shared goals, accountability, challenges, leaderboards, chat, moderation | ⬜ (personal challenges already built) |
 | 7 | Advanced personalisation & integrations — custom trackers, templates, native notifications, home-screen widgets, calendar and health integrations, wearables, app blocking | 🟡 Custom trackers, templates and phone reminders (local notifications) done; integrations still to come |
 | 8 | Commercial launch — subscriptions (RevenueCat), payment testing, performance, security and privacy review, accessibility, beta, TestFlight, Play testing, store listings, submission, monitoring | ⬜ |

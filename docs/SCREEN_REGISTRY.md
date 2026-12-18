@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**153 screens and detailed views** · **98 implemented** · **55 planned**
+**153 screens and detailed views** · **100 implemented** · **53 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -41,7 +41,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | TAB-02 | Track library | /track | FeatureTile, TextField search | registry, summaries | — | Implemented | E2E |
 | TAB-03 | Planner (day / month) | /planner | WeekStrip, MonthGrid, DayAgenda, Stat | events, tasks, schedule | — | Implemented | E2E |
 | TAB-04 | Groups | /groups | ListGroup, Notice | — | Supabase (P6) | Implemented (status only — feature P6) | E2E |
-| TAB-05 | ALLWARD AI | /ai | ListGroup, Notice | aiPermissions | AI provider (P5) | Implemented (status only — feature P5) | E2E |
+| TAB-05 | ALLWARD AI (consent, sign-in, chat) | /ai | ChatBubble, ThinkingBubble, ListGroup, ConfirmDialog | ai chat (on phone), aiPermissions, ai_quota | Supabase Edge Function ai-chat → Claude Haiku 5.5 | Implemented | E2E + unit |
 | TAB-06 | Dashboard editor | /dashboard-edit | Card, Toggle, SegmentedControl, IconButton | dashboard | — | Implemented | E2E |
 | TAB-07 | Planned-feature detail | /feature/[id] | Notice, Card, Button | registry | — | Implemented | E2E |
 
@@ -212,11 +212,11 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| AI-01 | Assistant chat | /ai/chat | Message list, composer | conversations | AI service | Planned (P5) | — |
+| AI-01 | Assistant chat | /ai (in the AI tab) | Message list, composer, quick prompts | chat kept on the phone; allowed-feature summary | Supabase Edge Function ai-chat → Claude Haiku 5.5 | Implemented | E2E + unit |
 | AI-02 | Proposed action review | /ai/proposals/[id] | Diff, approve/edit/reject | ai_proposals | — | Planned (P5) | — |
 | AI-03 | Plan my day / week | /ai/plan | Timeline proposal | availability | AI + availability engine | Planned (P5) | — |
 | AI-04 | Weekly life report | /ai/report | Stats + narrative | analytics | AI service | Planned (P5) | — |
-| AI-05 | AI usage & limits | /settings/ai/usage | ProgressBar | usage records | — | Planned (P5) | — |
+| AI-05 | AI usage & limits | /ai (allowance line under the composer) | Caption | ai_usage, ai_plan_limits (ai_quota) | Supabase | Implemented (daily count and reset time; a full usage page comes later) | E2E + SQL |
 
 ## Custom trackers, templates & analytics
 
@@ -239,7 +239,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | SET-02 | Feature management | /settings/features | FeaturePickCard | enabledFeatures | — | Implemented | E2E |
 | SET-03 | Appearance (mode, accent, hex, reset) | /settings/appearance | AppearanceEditor | appearance | — | Implemented | E2E |
 | SET-04 | Notifications (permission, categories, daily time, bedtime & workout reminders, quiet hours, coming up, test) | /settings/notifications | Toggle, TimeField, WeekdayPicker, Chip | notifications, all reminder sources | expo-notifications (local) | Implemented | E2E + unit |
-| SET-05 | AI data permissions | /settings/ai | Toggle per feature | aiPermissions | — | Implemented | Manual |
+| SET-05 | AI data permissions, delete chat, turn AI off | /settings/ai | Toggle per feature, ConfirmDialog | aiPermissions, ai chat | — | Implemented | E2E |
 | SET-06 | Data & privacy (export, erase) | /settings/privacy | ListGroup, ConfirmDialog | all | Share sheet | Implemented | Manual |
 | SET-07 | Account, backup & subscription | /settings/account | TextField, ListGroup, Toggle, ConfirmDialog | profile, session, backup status, entitlement | Supabase (backups); RevenueCat (P8) | Implemented (purchases P8) | E2E |
 | SET-08 | Paywall / plans | /paywall | Plan cards | offerings | RevenueCat, StoreKit, Play Billing | Planned (P8) | — |

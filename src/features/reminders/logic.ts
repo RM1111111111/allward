@@ -81,7 +81,7 @@ export const CATEGORY_INFO: Record<NotificationCategory, { title: string; detail
   sleep: { title: 'Bedtime', detail: 'A wind-down reminder before bed', feature: 'sleep', active: true },
   money: { title: 'Bills & payments', detail: 'On the day a recurring payment is due. Off by default; amounts are never shown', feature: 'finances', active: true },
   timers: { title: 'Timers', detail: 'When a focus session, break or gym rest ends', feature: ['focus', 'gym'], active: true },
-  ai: { title: 'AI suggestions', detail: 'Arrives with ALLWARD AI', feature: null, active: false },
+  ai: { title: 'AI suggestions', detail: 'Coming later: nudges from ALLWARD AI', feature: null, active: false },
   groups: { title: 'Group activity', detail: 'Arrives with Groups', feature: null, active: false },
 };
 

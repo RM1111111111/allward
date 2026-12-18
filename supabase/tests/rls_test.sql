@@ -147,6 +147,79 @@ do $$ begin
 end $$;
 reset role;
 
+-- ───────────── ALLWARD AI usage limits ─────────────
+-- Free plan: 10 a day. The 11th is refused and not counted.
+set role service_role;
+do $$
+declare r record; i int;
+begin
+  for i in 1..10 loop
+    select * into r from public.ai_consume('00000000-0000-0000-0000-00000000000b');
+    assert r.allowed, 'FAIL: free message ' || i || ' refused';
+  end loop;
+  select * into r from public.ai_consume('00000000-0000-0000-0000-00000000000b');
+  assert not r.allowed and r.used = 10 and r.daily_limit = 10, 'FAIL: 11th free message allowed';
+  -- A failed call hands the message back and still records tokens
+  perform public.ai_finish('00000000-0000-0000-0000-00000000000b', false, 100, 0);
+  perform public.ai_finish('00000000-0000-0000-0000-00000000000b', true, 50, 20);
+  assert (select requests from public.ai_usage where user_id = '00000000-0000-0000-0000-00000000000b') = 9, 'FAIL: failed call not refunded';
+  assert (select input_tokens from public.ai_usage where user_id = '00000000-0000-0000-0000-00000000000b') = 150, 'FAIL: tokens not recorded';
+end $$;
+reset role;
+
+-- Premium gets 100; an expired premium plan counts as free
+update public.entitlements set plan = 'premium', expires_at = now() + interval '1 day' where user_id = '00000000-0000-0000-0000-00000000000c';
+do $$ begin assert public.ai_daily_limit('00000000-0000-0000-0000-00000000000c') = 100, 'FAIL: premium allowance'; end $$;
+update public.entitlements set expires_at = now() - interval '1 day' where user_id = '00000000-0000-0000-0000-00000000000c';
+do $$ begin assert public.ai_daily_limit('00000000-0000-0000-0000-00000000000c') = 10, 'FAIL: expired premium kept allowance'; end $$;
+
+-- App users: read only their own usage, can't change it, can't call the server functions
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+do $$
+declare q record;
+begin
+  select * into q from public.ai_quota();
+  assert q.used = 9 and q.daily_limit = 10, 'FAIL: ai_quota wrong';
+  assert (select count(*) from public.ai_plan_limits) = 3, 'FAIL: cannot read plan allowances';
+  begin
+    update public.ai_usage set requests = 0;
+    raise exception 'FAIL: user reset their own usage';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.ai_usage (user_id, day) values ('00000000-0000-0000-0000-00000000000b', '2000-01-01');
+    raise exception 'FAIL: user inserted usage';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.ai_consume('00000000-0000-0000-0000-00000000000b');
+    raise exception 'FAIL: user called ai_consume';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.ai_finish('00000000-0000-0000-0000-00000000000b', false, 0, 0);
+    raise exception 'FAIL: user called ai_finish';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.ai_plan_limits set daily_messages = 1000;
+    raise exception 'FAIL: user changed plan allowances';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
+do $$ begin assert (select count(*) from public.ai_usage) = 0, 'FAIL: saw another user''s AI usage'; end $$;
+reset role;
+
+set role anon;
+do $$ begin
+  begin
+    perform * from public.ai_quota();
+    raise exception 'FAIL: anon called ai_quota';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from public.ai_usage;
+    raise exception 'FAIL: anon read ai_usage';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 -- Account deletion cascades all user data
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
@@ -154,6 +227,9 @@ do $$ begin
   assert (select count(*) from public.habit_completions) = 0, 'FAIL: completions survived account deletion';
 end $$;
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000b';
-do $$ begin assert (select count(*) from public.backups) = 0, 'FAIL: backups survived account deletion'; end $$;
+do $$ begin
+  assert (select count(*) from public.backups) = 0, 'FAIL: backups survived account deletion';
+  assert (select count(*) from public.ai_usage) = 0, 'FAIL: AI usage survived account deletion';
+end $$;
 
 select 'ALL RLS TESTS PASSED' as result;

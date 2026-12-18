@@ -2,6 +2,14 @@
 
 ALLWARD AI is an **intelligent interface to the user's authorised data**, not just a chatbot. Phase 5. Not yet implemented, except the **permission settings** (built in Phase 1) and the **deterministic availability engine** it will rely on.
 
+## What is built (Dec 2026)
+- **Chat** in the AI tab → Supabase Edge Function `supabase/functions/ai-chat` → Claude Haiku 5.5 (`claude-haiku-5-5`, effort `low`, max 1,500 output tokens) with the official `@anthropic-ai/sdk`. Settings are Supabase secrets: `ANTHROPIC_API_KEY` (required), `AI_PROVIDER` (only `anthropic` is built), `AI_MODEL`, `AI_EFFORT`.
+- **Core rules** in `supabase/functions/_shared/ai-core.ts` (no imports, shared with Jest): request validation, history trimming (12 messages, 2,000 characters a message), a 6,000-character data summary, the fixed system prompt, the `<allward_data>` wrapper and reply reading (refusals reported, Markdown removed).
+- **Data summary** built on the phone in `src/features/ai/context.ts` from features the person allowed. Names, dates and totals only.
+- **Limits** in the database: `ai_plan_limits` (free 10 / trial 100 / premium 100 a day, UTC day) and `ai_usage`, through `ai_consume` / `ai_finish` (server only) and `ai_quota` (the person's own count).
+- **Not built yet:** the tools below (structured outputs, proposals you approve, documents, quizzes, marking, food photos, weekly report) and other provider adapters.
+- **Cost estimate (Haiku 5.5, $0.10 / $0.50 per million tokens in/out):** a typical message is about 3,000–5,000 tokens in and 300–600 out, so roughly US$0.0005–0.0008. A free user at the full 10 messages a day costs under US$0.01 a day.
+
 ## Architecture
 ```
 App ──► Supabase Edge Function `ai` (auth required, rate-limited)

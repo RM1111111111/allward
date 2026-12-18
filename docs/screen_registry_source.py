@@ -32,7 +32,7 @@ add("Navigation tabs", [
  ("TAB-02","Track library","/track","FeatureTile, TextField search","registry, summaries","—",I,"E2E"),
  ("TAB-03","Planner (day / month)","/planner","WeekStrip, MonthGrid, DayAgenda, Stat","events, tasks, schedule","—",I,"E2E"),
  ("TAB-04","Groups","/groups","ListGroup, Notice","—","Supabase (P6)",I+" (status only — feature P6)","E2E"),
- ("TAB-05","ALLWARD AI","/ai","ListGroup, Notice","aiPermissions","AI provider (P5)",I+" (status only — feature P5)","E2E"),
+ ("TAB-05","ALLWARD AI (consent, sign-in, chat)","/ai","ChatBubble, ThinkingBubble, ListGroup, ConfirmDialog","ai chat (on phone), aiPermissions, ai_quota","Supabase Edge Function ai-chat → Claude Haiku 5.5",I,"E2E + unit"),
  ("TAB-06","Dashboard editor","/dashboard-edit","Card, Toggle, SegmentedControl, IconButton","dashboard","—",I,"E2E"),
  ("TAB-07","Planned-feature detail","/feature/[id]","Notice, Card, Button","registry","—",I,"E2E"),
 ])
@@ -167,11 +167,11 @@ add("Groups & challenges", [
  ("CHL-04","Group challenges & leaderboard (opt-in, non-sensitive)","/challenges/[id]/leaderboard","Ranked list","participants","Supabase",P+" (P6)","—"),
 ])
 add("ALLWARD AI", [
- ("AI-01","Assistant chat","/ai/chat","Message list, composer","conversations","AI service",P+" (P5)","—"),
+ ("AI-01","Assistant chat","/ai (in the AI tab)","Message list, composer, quick prompts","chat kept on the phone; allowed-feature summary","Supabase Edge Function ai-chat → Claude Haiku 5.5",I,"E2E + unit"),
  ("AI-02","Proposed action review","/ai/proposals/[id]","Diff, approve/edit/reject","ai_proposals","—",P+" (P5)","—"),
  ("AI-03","Plan my day / week","/ai/plan","Timeline proposal","availability","AI + availability engine",P+" (P5)","—"),
  ("AI-04","Weekly life report","/ai/report","Stats + narrative","analytics","AI service",P+" (P5)","—"),
- ("AI-05","AI usage & limits","/settings/ai/usage","ProgressBar","usage records","—",P+" (P5)","—"),
+ ("AI-05","AI usage & limits","/ai (allowance line under the composer)","Caption","ai_usage, ai_plan_limits (ai_quota)","Supabase",I+" (daily count and reset time; a full usage page comes later)","E2E + SQL"),
 ])
 add("Custom trackers, templates & analytics", [
  ("CUS-01","Trackers overview (today, goals, quick tick)","/trackers","Card, ProgressBar","trackers, entries","—",I,"E2E + Unit"),
@@ -188,7 +188,7 @@ add("Settings & account", [
  ("SET-02","Feature management","/settings/features","FeaturePickCard","enabledFeatures","—",I,"E2E"),
  ("SET-03","Appearance (mode, accent, hex, reset)","/settings/appearance","AppearanceEditor","appearance","—",I,"E2E"),
  ("SET-04","Notifications (permission, categories, daily time, bedtime & workout reminders, quiet hours, coming up, test)","/settings/notifications","Toggle, TimeField, WeekdayPicker, Chip","notifications, all reminder sources","expo-notifications (local)",I,"E2E + unit"),
- ("SET-05","AI data permissions","/settings/ai","Toggle per feature","aiPermissions","—",I,"Manual"),
+ ("SET-05","AI data permissions, delete chat, turn AI off","/settings/ai","Toggle per feature, ConfirmDialog","aiPermissions, ai chat","—",I,"E2E"),
  ("SET-06","Data & privacy (export, erase)","/settings/privacy","ListGroup, ConfirmDialog","all","Share sheet",I,"Manual"),
  ("SET-07","Account, backup & subscription","/settings/account","TextField, ListGroup, Toggle, ConfirmDialog","profile, session, backup status, entitlement","Supabase (backups); RevenueCat (P8)",I+" (purchases P8)","E2E"),
  ("SET-08","Paywall / plans","/paywall","Plan cards","offerings","RevenueCat, StoreKit, Play Billing",P+" (P8)","—"),

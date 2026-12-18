@@ -16,11 +16,11 @@
 
 What you choose to enter, such as: your first name, the features you selected, appearance and schedule preferences, habits and their completions, goals and progress entries, calendar events and tasks.
 
-**Progress photos (Gym):** if you choose to add them, they are stored only in the app's private storage on your device, together with the date, pose, optional body weight and optional note. The camera and photo library are used only when you tap to take or choose a progress photo. Photos are never uploaded, shared or sent to AI in this version. Export my data includes photo details but not the images themselves.
+**Progress photos (Gym):** if you choose to add them, they are stored only in the app's private storage on your device, together with the date, pose, optional body weight and optional note. The camera and photo library are used only when you tap to take or choose a progress photo. Photos are never uploaded, shared or sent to AI. Export my data includes photo details but not the images themselves.
 
 **Account (optional):** your email address and password, and the name you give the app. Passwords are handled by our authentication provider and are never visible to us.
 
-Sensitive categories, such as journal entries, nutrition, sleep, recovery and injuries, finances, progress photos, and later body measurements and educational documents, are **private by default**. They are never shared with other people or sent to AI. If you sign in, they are included in your private backup (except progress photos).
+Sensitive categories, such as journal entries, nutrition, sleep, recovery and injuries, finances, progress photos, and later body measurements and educational documents, are **private by default**. They are never shared with other people. A summary of nutrition, sleep, recovery or money is sent to ALLWARD AI only if you turn on that feature in AI permissions; journal entries and photos never are. If you sign in, they are included in your private backup (except progress photos).
 
 ## 3. Where it is stored
 
@@ -38,7 +38,15 @@ The app stores (Apple App Store, Google Play) may give us aggregated statistics 
 
 ## 5. ALLWARD AI
 
-ALLWARD AI is not connected in this version and no data is sent to any AI service. AI permissions in Settings start switched off. Before AI is released, this section will explain what is sent, to which provider, and how you control it.
+ALLWARD AI is optional and off until you turn it on in the AI tab. It needs an account.
+
+**What is sent:** when you send a message, your message, the earlier messages in that chat, your local date and time, and a short summary from the features you have allowed in **Settings → AI permissions** (for example habit names and streaks, upcoming events, workout names, totals). All permissions start switched off. Journal entries, notes you write on records, progress photos and text trackers are never sent.
+
+**Who receives it:** the message goes to our server and then to Anthropic, PBC (the AI company that makes Claude), which writes the reply. [Founder and lawyer to confirm before release: Anthropic's commercial terms on data use and retention for API requests, where it processes data (outside Australia, e.g. the United States), and how this is disclosed under APP 8 (cross-border disclosure).]
+
+**What we keep:** ALLWARD does not store your chats on its servers. We keep a daily count of AI messages and the amount of text processed, so we can apply daily limits and understand costs. Your chat is kept on your phone until you delete it (AI tab → New chat, or Settings → AI permissions → Delete this chat) and is not included in cloud backup. Turning ALLWARD AI off deletes the chat on your phone and stops all AI requests.
+
+**Limits:** AI answers can be wrong. They are general information, not medical, dietary or financial advice.
 
 ## 6. Sharing
 
@@ -61,4 +69,4 @@ We will update this policy when the app changes how it handles information, and 
 
 ## 10. Future versions (not active yet)
 
-This policy will be rewritten and re-reviewed before ALLWARD AI, Groups, health-app connections, bank connections or payments are released.
+This policy will be rewritten and re-reviewed before Groups, health-app connections, bank connections or payments are released.
