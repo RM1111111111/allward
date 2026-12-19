@@ -131,7 +131,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 |---|---|---|---|---|---|---|---|
 | GYM-01 | Gym overview (week, streak, routines, history) | /gym | StatsCard, Heatmap, ListGroup | workouts, routines | — | Implemented | E2E + Unit |
 | GYM-02 | Exercise library + search (47 built-in + custom) | /gym/exercises | TextField, Chip, ExerciseList | exercises | — | Implemented | E2E |
-| GYM-03 | Exercise detail: How to (animated demo with pause/slow motion, steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history) | /gym/exercise?id=&tab= | SegmentedControl, ExerciseDemo, MuscleMap, StatsCard, BarChart | exercise guides, workouts | — | Implemented | E2E + Unit |
+| GYM-03 | Exercise detail: How to (animated demo — shaded figure, muscle areas lit — with pause/slow motion, steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history) | /gym/exercise?id=&tab= | SegmentedControl, ExerciseDemo, MuscleMap, StatsCard, BarChart | exercise guides, workouts | — | Implemented | E2E + Unit |
 | GYM-04 | Custom exercise editor | /gym/exercise-edit?id= | TextField, Chip | exercise | — | Implemented | Manual |
 | GYM-05 | Routine builder | /gym/routine-edit?id= | ExercisePickerSheet, Stepper | routine | — | Implemented | Manual |
 | GYM-06 | Active workout logger + rest timer + summary | /gym/workout | Set table, rest timer, PR badges | active workout | — | Implemented | E2E + Unit |

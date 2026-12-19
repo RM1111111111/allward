@@ -2,9 +2,24 @@ import { BUILT_IN_EXERCISES } from '@/features/gym/logic';
 import { EXERCISE_GUIDES } from '@/features/gym/guides';
 import { EXERCISE_DEMOS } from '@/features/gym/demos';
 import {
-  BONES, capsulePath, DEFAULT_BOX, demoJoints, demoShapes, dist, FLOOR_Y, poseAt, segmentsFor, stillTime, twoBone,
+  BONES, capsulePath, DEFAULT_BOX, demoJoints, dist, FLOOR_Y, poseAt, stillTime, twoBone,
   type Demo, type Limb, type Pose, type Pt,
 } from '@/features/gym/demoRig';
+import { demoShapes, smoothClosed, visibleMuscles, type DemoMuscles, type Shape } from '@/features/gym/demoArt';
+import type { Muscle } from '@/features/gym/guides';
+
+const musclesOf = (id: string): DemoMuscles => ({ primary: EXERCISE_GUIDES[id]?.primary ?? [], secondary: EXERCISE_GUIDES[id]?.secondary ?? [] });
+/** Mean point of all the coordinates in the shapes painted in a tone. */
+const centre = (shapes: Shape[], tone: string): Pt => {
+  const xs: number[] = [], ys: number[] = [];
+  for (const s of shapes) {
+    if (s.tone !== tone || s.type !== 'path') continue;
+    const n = (s.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+    for (let i = 0; i + 1 < n.length; i += 2) { xs.push(n[i]); ys.push(n[i + 1]); }
+  }
+  const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+  return [m(xs), m(ys)];
+};
 
 const SAMPLES = Array.from({ length: 40 }, (_, i) => i / 40);
 const entries = Object.entries(EXERCISE_DEMOS);
@@ -95,20 +110,67 @@ describe('exercise demonstrations', () => {
 
   it('draws clean shapes at every moment (no NaN, nothing empty)', () => {
     for (const [id, d] of entries) {
-      const work = segmentsFor(EXERCISE_GUIDES[id]?.primary ?? []);
+      const muscles = musclesOf(id);
       for (const t of SAMPLES) {
-        const shapes = demoShapes(d, t, work);
-        expect(shapes.length).toBeGreaterThan(10);
-        expect(JSON.stringify(shapes)).not.toMatch(/NaN|Infinity|null/);
+        const shapes = demoShapes(d, t, muscles);
+        expect(shapes.length).toBeGreaterThan(30);
+        expect(JSON.stringify(shapes)).not.toMatch(/NaN|Infinity|null|undefined/);
+        expect(shapes.every((s) => s.type !== 'path' || /^M[^]*$/.test(s.d))).toBe(true);
       }
     }
   });
 
-  it('highlights the main muscles of most exercises', () => {
-    const none = BUILT_IN_EXERCISES.filter((e) => e.muscle !== 'cardio' && !segmentsFor(EXERCISE_GUIDES[e.id].primary).length);
+  it('paints at least one main muscle on every strength exercise, and nothing for pure cardio muscles', () => {
+    const none = BUILT_IN_EXERCISES.filter((e) => e.muscle !== 'cardio')
+      .filter((e) => !visibleMuscles(EXERCISE_DEMOS[e.id], musclesOf(e.id)).some((m) => musclesOf(e.id).primary.includes(m)));
     expect(none.map((e) => e.id)).toEqual([]);
-    expect(segmentsFor(['heart'])).toEqual([]);
-    expect(segmentsFor(['chest', 'lats', 'quads', 'hamstrings'])).toEqual(['upperTorso', 'thigh']);
+    for (const e of BUILT_IN_EXERCISES.filter((x) => x.muscle !== 'cardio')) {
+      const shapes = demoShapes(EXERCISE_DEMOS[e.id], stillTime(EXERCISE_DEMOS[e.id]), musclesOf(e.id));
+      expect(shapes.some((s) => s.tone === 'work')).toBe(true);
+    }
+    const run = demoShapes(EXERCISE_DEMOS['ex-run'], 0, { primary: ['heart'], secondary: [] });
+    expect(run.some((s) => s.tone === 'work' || s.tone === 'work2')).toBe(false);
+  });
+});
+
+describe('demo artwork', () => {
+  const standing: Demo = EXERCISE_DEMOS['ex-calf'];
+  const only = (m: Muscle, d: Demo = standing): Shape[] => demoShapes(d, 0, { primary: [m], secondary: [] });
+
+  it('puts each muscle on the right side of the body (side view, facing right)', () => {
+    const j = demoJoints(standing, 0);
+    const legX = (j.hip[0] + j.kneeN[0]) / 2;
+    expect(centre(only('quads'), 'work')[0]).toBeGreaterThan(legX);
+    expect(centre(only('hamstrings'), 'work')[0]).toBeLessThan(legX);
+    expect(centre(only('chest'), 'work')[0]).toBeGreaterThan(j.shoulder[0]);
+    expect(centre(only('lats'), 'work')[0]).toBeLessThan(j.shoulder[0]);
+    expect(centre(only('calves'), 'work')[0]).toBeLessThan((j.kneeN[0] + j.ankleN[0]) / 2);
+    // Chest sits high on the torso, abs low.
+    expect(centre(only('chest'), 'work')[1]).toBeLessThan(centre(only('abs'), 'work')[1]);
+  });
+
+  it('only paints muscles that can be seen from where the camera is', () => {
+    const pullup = EXERCISE_DEMOS['ex-pullup'];
+    expect(pullup.facing).toBe('back');
+    expect(only('chest', pullup).some((s) => s.tone === 'work')).toBe(false);
+    expect(only('lats', pullup).some((s) => s.tone === 'work')).toBe(true);
+    expect(visibleMuscles(pullup, { primary: ['lats', 'chest'], secondary: ['biceps'] })).toEqual(['lats']);
+    const lateral = EXERCISE_DEMOS['ex-lateral'];
+    expect(only('sideDelts', lateral).some((s) => s.tone === 'work')).toBe(true);
+    expect(only('lats', lateral).some((s) => s.tone === 'work')).toBe(false);
+  });
+
+  it('main muscles are bright and helping muscles soft', () => {
+    const shapes = demoShapes(standing, 0, { primary: ['calves'], secondary: ['quads'] });
+    expect(shapes.some((s) => s.tone === 'work')).toBe(true);
+    expect(shapes.some((s) => s.tone === 'work2')).toBe(true);
+    const squat = demoShapes(EXERCISE_DEMOS['ex-squat'], 0, musclesOf('ex-squat'));
+    // The far leg's muscles are drawn in the darker far-side colour.
+    expect(squat.some((s) => s.tone === 'workFar')).toBe(true);
+  });
+
+  it('smooth outlines are closed curves', () => {
+    expect(smoothClosed([[0, 0], [10, 0], [10, 10], [0, 10]])).toMatch(/^M0 0(C[-\d. ]+){4}Z$/);
   });
 });
 

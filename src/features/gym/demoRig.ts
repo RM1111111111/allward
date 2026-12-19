@@ -5,15 +5,12 @@
  * copied from any app, video or photo). A pose is a handful of numbers (hip
  * position, torso angle, where each hand and foot goes); the rig works out the
  * elbows and knees with two-bone inverse kinematics so hands stay on the bar and
- * feet stay planted while the body moves. `demoShapes` turns a moment of a demo
- * into plain shapes (paths, circles, lines) that any renderer can draw — the
- * app uses react-native-svg, tests inspect the numbers directly.
+ * feet stay planted while the body moves. How the figure is drawn (body shape,
+ * shading, muscles, equipment) lives in demoArt.ts.
  *
  * Coordinates: a 240 × 200 box, y pointing down, angles in degrees where 0° is
  * "to the right" and 90° is "down". The floor sits at y = FLOOR_Y.
  */
-import type { Muscle } from './guides';
-
 export type Pt = [number, number];
 
 export const VIEW_W = 240;
@@ -57,12 +54,15 @@ export interface Pose {
   move?: number;
 }
 
-/** Highlightable body parts. */
-export type Seg = 'upperTorso' | 'lowerTorso' | 'shoulder' | 'upperArm' | 'forearm' | 'glute' | 'thigh' | 'shin';
-
 export type Anchor = 'handN' | 'handF' | 'hands' | 'hip' | 'shoulder' | 'ankleN' | 'kneeN' | 'feet' | { from: 'shoulder' | 'hip'; rel: Pt };
 
-export type Tone = 'body' | 'bodyFar' | 'work' | 'workFar' | 'kit' | 'kitDark' | 'floor';
+/** Named colours; the screen maps them to the theme. */
+export type Tone =
+  | 'body' | 'bodyFar' | 'bodyLine' | 'hair' | 'shoe' | 'sole'
+  | 'work' | 'work2' | 'workFar' | 'work2Far'
+  | 'kit' | 'kitDark' | 'kitLight' | 'pad' | 'frame' | 'floor'
+  /** Used with opacity for light and shadow. */
+  | 'hi' | 'shade';
 
 export type Kit =
   /** A barbell seen end-on (side view): a plate. */
@@ -98,8 +98,8 @@ export interface Demo {
   farPhase?: number;
   kit?: Kit[];
   floor?: boolean;
-  /** Override the highlighted parts (normally derived from the exercise's main muscles). */
-  work?: Seg[];
+  /** Front view: which side of the body faces the camera (decides which muscles can be seen). Default 'front'. */
+  facing?: 'front' | 'back';
   /** Front view: draw the legs over the body (knees pulled up towards the camera). */
   legsInFront?: boolean;
   /** The visible area [x, y, w, h]; keep the 6:5 shape. Default DEFAULT_BOX. */
@@ -108,20 +108,15 @@ export interface Demo {
 
 export const DEFAULT_BOX: [number, number, number, number] = [0, 0, VIEW_W, VIEW_H];
 
-export type Shape =
-  | { type: 'path'; d: string; tone: Tone; stroke?: number; fill?: boolean }
-  | { type: 'circle'; cx: number; cy: number; r: number; tone: Tone }
-  | { type: 'line'; x1: number; y1: number; x2: number; y2: number; w: number; tone: Tone };
-
 // ── Geometry ────────────────────────────────────────────────────────────────
 
 const RAD = Math.PI / 180;
 export const dir = (deg: number, len = 1): Pt => [Math.cos(deg * RAD) * len, Math.sin(deg * RAD) * len];
-const add = (p: Pt, v: Pt): Pt => [p[0] + v[0], p[1] + v[1]];
-const sub = (p: Pt, v: Pt): Pt => [p[0] - v[0], p[1] - v[1]];
-const scale = (v: Pt, k: number): Pt => [v[0] * k, v[1] * k];
+export const add = (p: Pt, v: Pt): Pt => [p[0] + v[0], p[1] + v[1]];
+export const sub = (p: Pt, v: Pt): Pt => [p[0] - v[0], p[1] - v[1]];
+export const scale = (v: Pt, k: number): Pt => [v[0] * k, v[1] * k];
 export const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const r1 = (n: number) => Math.round(n * 10) / 10;
+export const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Two-bone IK: joint and end point reaching from `root` towards `target`. */
 export function twoBone(root: Pt, target: Pt, l1: number, l2: number, bend: 1 | -1): { joint: Pt; end: Pt } {
@@ -159,7 +154,7 @@ function circlePath(c: Pt, r: number): string {
   return `M${r1(c[0] - r)} ${r1(c[1])}a${r} ${r} 0 1 0 ${r1(2 * r)} 0a${r} ${r} 0 1 0 ${r1(-2 * r)} 0Z`;
 }
 
-const polyPath = (pts: Pt[]) => `M${pts.map((p) => `${r1(p[0])} ${r1(p[1])}`).join('L')}Z`;
+export const polyPath = (pts: Pt[]) => `M${pts.map((p) => `${r1(p[0])} ${r1(p[1])}`).join('L')}Z`;
 
 // ── Timeline ────────────────────────────────────────────────────────────────
 
@@ -185,7 +180,7 @@ function blend(values: unknown[], weights: number[], pick: number): unknown {
 }
 
 export const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-const wrap = (t: number) => ((t % 1) + 1) % 1;
+export const wrap = (t: number) => ((t % 1) + 1) % 1;
 
 /** The pose at time t (0–1, wrapping) of a demo's loop. */
 export function poseAt(demo: Demo, t: number): Pose {
@@ -292,192 +287,6 @@ export function solvePose(p: Pose, view: 'side' | 'front' = 'side', far?: Pose):
     elbowN: aN.joint, handN: aN.end, elbowF: aF.joint, handF: aF.end,
     kneeN: lN.joint, ankleN: lN.end, toeN, kneeF: lF.joint, ankleF: lF.end, toeF,
   };
-}
-
-// ── Muscles → highlighted parts ─────────────────────────────────────────────
-
-const MUSCLE_SEG: Record<Muscle, Seg | null> = {
-  chest: 'upperTorso', upperBack: 'upperTorso', lats: 'upperTorso', traps: 'upperTorso',
-  frontDelts: 'shoulder', sideDelts: 'shoulder', rearDelts: 'shoulder',
-  biceps: 'upperArm', triceps: 'upperArm', forearms: 'forearm',
-  abs: 'lowerTorso', obliques: 'lowerTorso', lowerBack: 'lowerTorso', hipFlexors: 'lowerTorso',
-  glutes: 'glute', quads: 'thigh', hamstrings: 'thigh', adductors: 'thigh', calves: 'shin', heart: null,
-};
-
-export function segmentsFor(muscles: Muscle[]): Seg[] {
-  const out: Seg[] = [];
-  for (const m of muscles) {
-    const s = MUSCLE_SEG[m];
-    if (s && !out.includes(s)) out.push(s);
-  }
-  return out;
-}
-
-// ── Drawing ─────────────────────────────────────────────────────────────────
-
-/** Offset of the far side of the body in side view (a hint of depth). */
-const FAR_OFFSET: Pt = [3, -3];
-
-function anchorPoint(a: Anchor, j: Joints): Pt {
-  if (typeof a === 'object') return add(a.from === 'shoulder' ? j.shoulder : j.hip, add(scale(j.fwd, a.rel[0]), scale(j.up, a.rel[1])));
-  switch (a) {
-    case 'handN': return j.handN;
-    case 'handF': return j.handF;
-    case 'hands': return scale(add(j.handN, j.handF), 0.5);
-    case 'hip': return j.hip;
-    case 'shoulder': return j.shoulder;
-    case 'ankleN': return j.ankleN;
-    case 'kneeN': return j.kneeN;
-    case 'feet': return scale(add(j.ankleN, j.ankleF), 0.5);
-  }
-}
-
-function kitShapes(k: Kit, j: Joints, t: number): Shape[] {
-  const circle = (c: Pt, r: number, tone: Tone): Shape => ({ type: 'circle', cx: r1(c[0]), cy: r1(c[1]), r, tone });
-  const line = (a: Pt, b: Pt, w: number, tone: Tone): Shape => ({ type: 'line', x1: r1(a[0]), y1: r1(a[1]), x2: r1(b[0]), y2: r1(b[1]), w, tone });
-  const rect = (cx: number, cy: number, w: number, h: number, rot: number, tone: Tone): Shape => {
-    const u = dir(rot), v = dir(rot + 90);
-    const c: Pt = [cx, cy];
-    const pts: Pt[] = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => add(c, add(scale(u, x), scale(v, y))));
-    return { type: 'path', d: polyPath(pts), tone, stroke: 0 };
-  };
-  switch (k.t) {
-    case 'plate': {
-      const c = anchorPoint(k.at, j);
-      const r = k.r ?? 16;
-      return [circle(c, r, 'kit'), circle(c, Math.max(2.5, r * 0.3), 'kitDark')];
-    }
-    case 'barFront': {
-      const c = anchorPoint(k.at, j);
-      const half = k.half ?? 46;
-      const u = j.fwd;
-      const L = add(c, scale(u, -half)), R = add(c, scale(u, half));
-      return [line(L, R, 3, 'kit'), rect(L[0], L[1], 6, 30, Math.atan2(u[1], u[0]) / RAD, 'kit'), rect(R[0], R[1], 6, 30, Math.atan2(u[1], u[0]) / RAD, 'kit')];
-    }
-    case 'dumbbell': {
-      const c = anchorPoint(k.at, j);
-      return [circle(c, 7.5, 'kit'), circle(c, 2.5, 'kitDark')];
-    }
-    case 'dumbbellSide': {
-      const c = anchorPoint(k.at, j);
-      const fore = k.align === 'forearmN' ? sub(j.handN, j.elbowN) : k.align === 'forearmF' ? sub(j.handF, j.elbowF) : null;
-      const rot = (k.rot ?? 0) + (fore ? Math.atan2(fore[1], fore[0]) / RAD + 90 : 0);
-      const u = dir(rot);
-      const a = add(c, scale(u, -8)), b = add(c, scale(u, 8));
-      return [line(a, b, 3, 'kit'), rect(a[0], a[1], 6, 14, rot, 'kit'), rect(b[0], b[1], 6, 14, rot, 'kit')];
-    }
-    case 'kettlebell': {
-      const c = anchorPoint(k.at, j);
-      return [
-        { type: 'path', d: `M${r1(c[0] - 5)} ${r1(c[1] + 3)}A6 6 0 0 1 ${r1(c[0] + 5)} ${r1(c[1] + 3)}`, tone: 'kit', stroke: 3, fill: false },
-        circle([c[0], c[1] + 11], 9, 'kit'),
-      ];
-    }
-    case 'wheel': {
-      const c = anchorPoint(k.at, j);
-      const r = k.r ?? 8;
-      return [circle(c, r, 'kit'), circle(c, r * 0.35, 'kitDark')];
-    }
-    case 'cable': {
-      const c = anchorPoint(k.at, j);
-      return [line(k.from, c, 1.5, 'kit'), circle(k.from, 4, 'kitDark'), circle(c, 3, 'kit')];
-    }
-    case 'rope': {
-      // The rope's far point travels round an ellipse; both ends stay in the hands.
-      const h = scale(add(j.handN, j.handF), 0.5);
-      const ang = t * 360 + 90;
-      const p = add(k.center, [Math.cos(ang * RAD) * k.rx, Math.sin(ang * RAD) * k.ry]);
-      // Seen side-on, both halves of the rope overlap: one arc from the hands to p, bowing away from the body.
-      const v = sub(p, h), c = sub(k.center, h);
-      const sweep = v[0] * c[1] - v[1] * c[0] > 0 ? 1 : 0;
-      const r = r1(Math.max(dist(h, p) / 2 + 1, k.ry * 0.62));
-      return [{ type: 'path', d: `M${r1(h[0])} ${r1(h[1])}A${r} ${r} 0 0 ${sweep} ${r1(p[0])} ${r1(p[1])}`, tone: 'kit', stroke: 2, fill: false }];
-    }
-    case 'rect': {
-      const o = k.at ? anchorPoint(k.at, j) : [0, 0];
-      return [rect(o[0] + k.x + k.w / 2, o[1] + k.y + k.h / 2, k.w, k.h, k.rot ?? 0, k.tone ?? 'kitDark')];
-    }
-    case 'line': {
-      const o: Pt = k.at ? anchorPoint(k.at, j) : [0, 0];
-      return [line(add(o, k.a), add(o, k.b), k.w, k.tone ?? 'kitDark')];
-    }
-    case 'circle': {
-      const o: Pt = k.at ? anchorPoint(k.at, j) : [0, 0];
-      return [circle(add(o, k.c), k.r, k.tone ?? 'kit')];
-    }
-  }
-}
-
-/** Everything to draw at time t, back to front. */
-export function demoShapes(demo: Demo, t: number, work: Seg[]): Shape[] {
-  const view = demo.view ?? 'side';
-  const p = poseAt(demo, t);
-  const far = demo.farPhase ? poseAt(demo, t + demo.farPhase) : undefined;
-  const j = solvePose(p, view, far);
-  const W = (s: Seg, near = true): Tone => (work.includes(s) ? (near ? 'work' : 'workFar') : near ? 'body' : 'bodyFar');
-  const cap = (a: Pt, b: Pt, ra: number, rb: number, tone: Tone): Shape => ({ type: 'path', d: capsulePath(a, b, ra, rb), tone });
-  const out: Shape[] = [];
-  const kit = (layer: Layer) => {
-    for (const k of demo.kit ?? []) if ((k.layer ?? 'mid') === layer) out.push(...kitShapes(k, j, wrap(t)));
-  };
-
-  kit('back');
-  const box = demo.box ?? DEFAULT_BOX;
-  if (demo.floor !== false) out.push({ type: 'line', x1: box[0] + 12, y1: FLOOR_Y + 1.5, x2: box[0] + box[2] - 12, y2: FLOOR_Y + 1.5, w: 3, tone: 'floor' });
-
-  const leg = (hip: Pt, knee: Pt, ankle: Pt, toe: Pt, near: boolean, o: Pt = [0, 0]) => {
-    out.push(cap(add(knee, o), add(ankle, o), 5.5, 4, W('shin', near)));
-    out.push(cap(add(ankle, o), add(toe, o), 3.6, 2.6, near ? 'body' : 'bodyFar'));
-    out.push(cap(add(hip, o), add(knee, o), 8, 6, W('thigh', near)));
-  };
-  const arm = (shoulder: Pt, elbow: Pt, hand: Pt, near: boolean, o: Pt = [0, 0]) => {
-    out.push(cap(add(elbow, o), add(hand, o), 4.3, 3.3, W('forearm', near)));
-    out.push(cap(add(shoulder, o), add(elbow, o), 5.6, 4.5, W('upperArm', near)));
-    out.push({ type: 'circle', cx: r1(hand[0] + o[0]), cy: r1(hand[1] + o[1]), r: 3.8, tone: near ? 'body' : 'bodyFar' });
-  };
-  const head = () => {
-    out.push(cap(j.shoulder, j.neck, 4.6, 4.2, 'body'));
-    out.push({ type: 'circle', cx: r1(j.headC[0]), cy: r1(j.headC[1]), r: BONES.head, tone: 'body' });
-  };
-
-  if (view === 'side') {
-    leg(j.hip, j.kneeF, j.ankleF, j.toeF, false, FAR_OFFSET);
-    arm(j.shoulder, j.elbowF, j.handF, false, FAR_OFFSET);
-    // Glutes sit just behind the hip.
-    out.push({ type: 'circle', cx: r1(j.hip[0] - j.fwd[0] * 2.5), cy: r1(j.hip[1] - j.fwd[1] * 2.5), r: 9.5, tone: W('glute') });
-    out.push(cap(j.hip, j.mid, 9.5, 10, W('lowerTorso')));
-    out.push(cap(j.mid, add(j.shoulder, scale(j.up, -3)), 10.5, 10, W('upperTorso')));
-    head();
-    // A small nose shows which way the figure faces.
-    const face = dir((Math.atan2(j.headC[1] - j.neck[1], j.headC[0] - j.neck[0]) / RAD) + 90);
-    out.push({ type: 'circle', cx: r1(j.headC[0] + face[0] * 8.8), cy: r1(j.headC[1] + face[1] * 8.8), r: 2.4, tone: 'body' });
-    leg(j.hip, j.kneeN, j.ankleN, j.toeN, true);
-    kit('mid');
-    arm(j.shoulder, j.elbowN, j.handN, true);
-    if (work.includes('shoulder')) out.push({ type: 'circle', cx: r1(j.shoulder[0]), cy: r1(j.shoulder[1]), r: 6.4, tone: 'work' });
-  } else {
-    const legs = () => {
-      leg(j.hipF, j.kneeF, j.ankleF, j.toeF, true);
-      leg(j.hipN, j.kneeN, j.ankleN, j.toeN, true);
-    };
-    if (!demo.legsInFront) legs();
-    const s = j.fwd;
-    const at = (c: Pt, k: number): Pt => add(c, scale(s, k));
-    const waist = add(j.hip, scale(j.up, BONES.torso * 0.5));
-    const top = add(j.shoulder, scale(j.up, -2));
-    out.push({ type: 'path', d: polyPath([at(waist, -10.5), at(waist, 10.5), at(j.hip, 11), at(j.hip, -11)]), tone: W('lowerTorso'), stroke: 7 });
-    out.push({ type: 'path', d: polyPath([at(top, -14), at(top, 14), at(waist, 11), at(waist, -11)]), tone: W('upperTorso'), stroke: 7 });
-    head();
-    if (demo.legsInFront) legs();
-    kit('mid');
-    arm(j.shoulderF, j.elbowF, j.handF, true);
-    arm(j.shoulderN, j.elbowN, j.handN, true);
-    const sh = work.includes('shoulder') ? 'work' : 'body';
-    out.push({ type: 'circle', cx: r1(j.shoulderF[0]), cy: r1(j.shoulderF[1]), r: 6.2, tone: sh });
-    out.push({ type: 'circle', cx: r1(j.shoulderN[0]), cy: r1(j.shoulderN[1]), r: 6.2, tone: sh });
-  }
-  kit('front');
-  return out;
 }
 
 /** Every joint position at time t — used by tests to check the figure stays in frame and in one piece. */

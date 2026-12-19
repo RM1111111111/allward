@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise demonstrations redrawn (Dec 2026)
+- The animated figure is redrawn as a proper athletic body instead of a stick-and-capsule mannequin: shaped chest, back, glutes, thighs, calves, shoulders and arms; soft light and shade; a head in profile with hair, face and ear; hands; trainers with soles; a shadow on the floor. The 47 movements themselves are unchanged.
+- Muscles are painted where they really are: the front of the thigh for quads, the back for hamstrings, the chest, the lats, the calves, the front, side or back of the shoulder, and so on — instead of colouring a whole limb. Main muscles are bright green, helping muscles pale green (as on the muscle map); the far side of the body uses darker shades.
+- Front views only show muscles that face the camera; the pull-up is now seen from behind, so the lats and upper back are what light up.
+- Better equipment: plates with rims and hubs, dumbbells and barbells with collars, rounded padded benches and machine seats, lit frames and posts, pulleys and cable handles, a proper kettlebell and ab wheel.
+- A soft pool of light behind the figure in both dark and light mode. Still ALLWARD's own artwork, drawn by the app (no images or downloads), so it costs nothing and works offline.
+- Code: drawing moved from `demoRig.ts` (which now only works out the poses) to the new `demoArt.ts`.
+- Tests: 4 new unit tests (muscles on the correct side of the body, front/back visibility, main vs helping colours, smooth outlines); the shape checks now cover the new drawing.
 ### Added — Animated exercise demonstrations (Dec 2026)
 - Every one of the 47 built-in exercises now has a looping animated demonstration at the top of its How to tab (and in the info sheet during a workout): an ALLWARD figure moving through the whole rep with the right equipment — barbell, dumbbells, kettlebell, bench, cable machine, pull-up bar, leg press, rowing machine, bike, treadmill, skipping rope. The main working muscles light up in the Gym colour.
 - Side views for most lifts; front or overhead views where the movement is sideways (pull-up, lateral raise, shoulder press, cable crossover, dumbbell fly).

@@ -1,12 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, Pressable, View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Line, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useFocusEffect } from 'expo-router';
 import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ensureContrast, mix } from '@/theme/color';
 import { FEATURE_MAP } from '@/features/registry/features';
-import { DEFAULT_BOX, demoShapes, segmentsFor, stillTime, type Shape, type Tone } from './demoRig';
+import { DEFAULT_BOX, stillTime, type Tone } from './demoRig';
+import { demoShapes, visibleMuscles, type DemoMuscles, type Shape } from './demoArt';
 import { EXERCISE_DEMOS } from './demos';
 import { guideFor } from './guides';
 import type { Exercise } from './types';
@@ -22,7 +23,14 @@ export function hasDemo(id: string): boolean {
 export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
   const { colors, scheme, spacing, radius } = useTheme();
   const demo = EXERCISE_DEMOS[exercise.id];
-  const work = useMemo(() => (demo ? demo.work ?? segmentsFor(guideFor(exercise.id)?.primary ?? []) : []), [demo, exercise.id]);
+  const muscles = useMemo<DemoMuscles>(() => {
+    const g = guideFor(exercise.id);
+    return { primary: g?.primary ?? [], secondary: g?.secondary ?? [] };
+  }, [exercise.id]);
+  const shown = useMemo(() => (demo ? visibleMuscles(demo, muscles) : []), [demo, muscles]);
+  const helping = shown.some((m) => !muscles.primary.includes(m));
+  const working = shown.some((m) => muscles.primary.includes(m));
+  const spotId = `demoSpot${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [playing, setPlaying] = useState(true);
   const [slow, setSlow] = useState(false);
   const [t, setT] = useState(() => (demo ? stillTime(demo) : 0));
@@ -70,20 +78,38 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
     const bg = colors.surfaceRaised;
     const gym = ensureContrast(FEATURE_MAP.gym.color, bg, 2.2);
     const dark = scheme === 'dark';
+    const ink = colors.text;
+    const body = mix(bg, ink, dark ? 0.76 : 0.3);
+    const bodyFar = mix(bg, ink, dark ? 0.34 : 0.15);
     return {
-      body: mix(bg, colors.text, dark ? 0.78 : 0.62),
-      bodyFar: mix(bg, colors.text, dark ? 0.36 : 0.3),
+      body,
+      bodyFar,
+      // Dark mode: outlines a shade darker than the card, like a cut-out; light mode: a soft ink line.
+      bodyLine: dark ? mix(bg, '#000000', 0.5) : mix(bg, ink, 0.62),
+      hair: mix(bg, ink, dark ? 0.22 : 0.7),
+      shoe: mix(bg, ink, dark ? 0.3 : 0.6),
+      sole: mix(bg, ink, dark ? 0.86 : 0.04),
       work: gym,
-      workFar: mix(bg, gym, 0.55),
-      kit: mix(bg, colors.textTertiary, dark ? 0.9 : 0.75),
-      kitDark: mix(bg, colors.text, dark ? 0.16 : 0.14),
-      floor: mix(bg, colors.text, dark ? 0.12 : 0.1),
+      work2: mix(body, gym, dark ? 0.45 : 0.4),
+      workFar: mix(bodyFar, gym, 0.55),
+      work2Far: mix(bodyFar, gym, 0.28),
+      kit: mix(bg, colors.textTertiary, dark ? 0.9 : 0.85),
+      kitDark: mix(bg, ink, dark ? 0.17 : 0.55),
+      kitLight: mix(bg, ink, dark ? 0.62 : 0.32),
+      pad: mix(bg, ink, dark ? 0.15 : 0.6),
+      frame: mix(bg, ink, dark ? 0.3 : 0.4),
+      floor: mix(bg, ink, dark ? 0.12 : 0.1),
+      // Light and shade are applied with low opacity on top of the colours above.
+      hi: '#FFFFFF',
+      shade: '#000000',
     };
   }, [colors, scheme]);
+  // A soft pool of light behind the figure that fades into the card (no seam at the edges).
+  const spot = { inner: mix(colors.surfaceRaised, colors.text, scheme === 'dark' ? 0.05 : 0.035), outer: colors.surfaceRaised };
 
   if (!demo) return null;
   const chipBg = mix(colors.surfaceRaised, colors.text, scheme === 'dark' ? 0.08 : 0.07);
-  const shapes = demoShapes(demo, t, work);
+  const shapes = demoShapes(demo, t, muscles);
   const box = demo.box ?? DEFAULT_BOX;
 
   return (
@@ -91,15 +117,22 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`Animated demonstration of ${exercise.name.toLowerCase()}${work.length ? '. The main working muscles are highlighted' : ''}.`}
+        accessibilityLabel={`Animated demonstration of ${exercise.name.toLowerCase()}${working ? '. The main working muscles are highlighted' : ''}.`}
         style={{ width: '100%', aspectRatio: box[2] / box[3] }}
       >
         <Svg width="100%" height="100%" viewBox={box.join(' ')}>
+          <Defs>
+            <RadialGradient id={spotId} cx="50%" cy="42%" rx="62%" ry="62%">
+              <Stop offset="0" stopColor={spot.inner} />
+              <Stop offset="1" stopColor={spot.outer} />
+            </RadialGradient>
+          </Defs>
+          <Rect x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill={`url(#${spotId})`} />
           {shapes.map((s, i) => renderShape(s, i, palette))}
         </Svg>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.sm, paddingBottom: spacing.sm }}>
-        <AppText variant="caption" tone="tertiary" style={{ flex: 1 }}>{work.length ? 'Green shows the main muscles working.' : 'Watch the movement, then follow the steps below.'}</AppText>
+        <AppText variant="caption" tone="tertiary" style={{ flex: 1 }}>{working ? (helping ? 'Bright green: main muscles. Pale green: helping muscles.' : 'Green shows the main muscles working.') : 'Watch the movement, then follow the steps below.'}</AppText>
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel="Slow motion"
@@ -134,17 +167,22 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
 
 function renderShape(s: Shape, key: number, p: Record<Tone, string>) {
   const c = p[s.tone];
-  if (s.type === 'circle') return <Circle key={key} cx={s.cx} cy={s.cy} r={s.r} fill={c} />;
-  if (s.type === 'line') return <Line key={key} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={c} strokeWidth={s.w} strokeLinecap="round" />;
+  const opacity = s.opacity;
+  if (s.type === 'circle') return <Circle key={key} cx={s.cx} cy={s.cy} r={s.r} fill={c} opacity={opacity} />;
+  if (s.type === 'ellipse') {
+    return <Ellipse key={key} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={c} opacity={opacity} transform={s.rot ? `rotate(${s.rot} ${s.cx} ${s.cy})` : undefined} />;
+  }
+  if (s.type === 'line') return <Line key={key} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={c} strokeWidth={s.w} strokeLinecap="round" opacity={opacity} />;
   return (
     <Path
       key={key}
       d={s.d}
       fill={s.fill === false ? 'none' : c}
-      stroke={s.stroke ? c : undefined}
+      stroke={s.stroke ? p[s.strokeTone ?? s.tone] : undefined}
       strokeWidth={s.stroke || undefined}
       strokeLinejoin="round"
       strokeLinecap="round"
+      opacity={opacity}
     />
   );
 }

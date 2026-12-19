@@ -150,7 +150,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-pullup': {
-    view: 'front', ms: 3000, floor: false,
+    view: 'front', facing: 'back', ms: 3000, floor: false,
     kit: [{ t: 'line', a: [30, 22], b: [210, 22], w: 5, tone: 'kit', layer: 'back' }],
     keys: [
       { hip: [120, 124], torso: -90, armN: to(162, 22, -1), legN: { fk: [92, 110], fs: 0.75 }, move: 1 },
