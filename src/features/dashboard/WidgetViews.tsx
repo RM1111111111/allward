@@ -17,10 +17,10 @@ import { addDays, formatDayShort, formatDuration, formatTime, WEEKDAY_LETTER, we
 import type { WidgetId, WidgetSize } from './widgets';
 import { FeatureWidget } from './FeatureWidgets';
 
-function WidgetCard({ title, icon, onPress, children }: { title: string; icon: Parameters<typeof Icon>[0]['name']; onPress?: () => void; children: React.ReactNode }) {
+function WidgetCard({ title, icon, onPress, children, size = 'small' }: { title: string; icon: Parameters<typeof Icon>[0]['name']; onPress?: () => void; children: React.ReactNode; size?: WidgetSize }) {
   const { colors, spacing } = useTheme();
   return (
-    <Card onPress={onPress} accessibilityLabel={title} style={{ flex: 1, gap: spacing.md, minHeight: 150 }}>
+    <Card onPress={onPress} accessibilityLabel={title} style={{ flex: 1, gap: spacing.md, minHeight: size === 'small' ? 150 : undefined }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={icon} size={14} color={colors.textSecondary} />
         <AppText variant="label" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>{title}</AppText>
@@ -43,14 +43,14 @@ function TodayWidget({ size }: { size: WidgetSize }) {
 
   if (habits.filter((h) => !h.archived).length === 0)
     return (
-      <WidgetCard title="Today" icon="circleCheck" onPress={() => router.push('/habits/edit')}>
+      <WidgetCard size={size} title="Today" icon="circleCheck" onPress={() => router.push('/habits/edit')}>
         <AppText tone="secondary" variant="caption">No habits yet.</AppText>
         <AppText tone="accent" variant="bodyStrong">Create your first habit</AppText>
       </WidgetCard>
     );
 
   return (
-    <WidgetCard title="Today" icon="circleCheck" onPress={() => router.push('/habits')}>
+    <WidgetCard size={size} title="Today" icon="circleCheck" onPress={() => router.push('/habits')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
         <ProgressRing value={sum.ratio} size={size === 'large' ? 92 : 76} stroke={7} label={`${sum.done} of ${sum.due} habits done`}>
           <AppText style={{ ...typography.heading, fontFamily: 'Inter_300Light', fontSize: 22 }}>{sum.due ? Math.round(sum.ratio * 100) : 0}%</AppText>
@@ -83,7 +83,7 @@ function FreeTimeWidget({ size }: { size: WidgetSize }) {
   const next = a.free[0];
   const win = a.window;
   return (
-    <WidgetCard title="Free time" icon="hourglass" onPress={() => router.push('/planner')}>
+    <WidgetCard size={size} title="Free time" icon="hourglass" onPress={() => router.push('/planner')}>
       <AppText style={size === 'large' ? typography.stat : { ...typography.stat, fontSize: 34, lineHeight: 38 }}>{formatDuration(a.totalFreeMin)}</AppText>
       <AppText variant="caption" tone="secondary">
         {next ? (next.start <= minutes ? `Free now until ${formatTime(next.end)}` : `Next: ${formatTime(next.start)}–${formatTime(next.end)}`) : 'No free gaps left today'}
@@ -108,7 +108,7 @@ function WeekWidget() {
   const completions = useHabits((s) => s.completions);
   const enabled = usePreferences((s) => s.enabledFeatures);
   return (
-    <WidgetCard title="This week" icon="calendarDays" onPress={() => router.push('/planner')}>
+    <WidgetCard size="large" title="This week" icon="calendarDays" onPress={() => router.push('/planner')}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {weekDays(today).map((d) => {
           const isToday = d === today;
@@ -148,7 +148,7 @@ function UpcomingWidget({ size }: { size: WidgetSize }) {
     }
   }
   return (
-    <WidgetCard title="Up next" icon="clock" onPress={() => router.push('/planner')}>
+    <WidgetCard size={size} title="Up next" icon="clock" onPress={() => router.push('/planner')}>
       {items.length === 0 ? (
         <Pressable onPress={() => router.push('/planner/event')} accessibilityRole="button">
           <AppText variant="caption" tone="secondary">Nothing scheduled in the next week.</AppText>
@@ -179,7 +179,7 @@ function TasksWidget({ size }: { size: WidgetSize }) {
     .sort((a, b) => Number(a.done) - Number(b.done) || (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0));
   const done = relevant.filter((t) => t.done).length;
   return (
-    <WidgetCard title={`Tasks · ${done}/${relevant.length}`} icon="tasks" onPress={() => router.push('/planner')}>
+    <WidgetCard size={size} title={`Tasks · ${done}/${relevant.length}`} icon="tasks" onPress={() => router.push('/planner')}>
       {relevant.length === 0 ? (
         <Pressable onPress={() => router.push({ pathname: '/planner/task', params: { date: today } })} accessibilityRole="button">
           <AppText variant="caption" tone="secondary">No tasks for today.</AppText>
@@ -208,7 +208,7 @@ function HabitsWidget({ size }: { size: WidgetSize }) {
   const streaks = habits.map((h) => ({ h, s: currentStreak(h, completions[h.id], today) })).sort((a, b) => b.s - a.s);
   const top = streaks[0];
   return (
-    <WidgetCard title="Streaks" icon="flame" onPress={() => router.push('/habits')}>
+    <WidgetCard size={size} title="Streaks" icon="flame" onPress={() => router.push('/habits')}>
       {habits.length === 0 ? (
         <AppText variant="caption" tone="secondary">Streaks appear once you track a habit.</AppText>
       ) : size === 'small' ? (
@@ -238,7 +238,7 @@ function GoalsWidget({ size }: { size: WidgetSize }) {
   const withP = goals.map((g) => ({ g, p: goalProgress(g, g.measure.type === 'habit' ? completions[g.measure.habitId] : undefined) }));
   if (goals.length === 0)
     return (
-      <WidgetCard title="Goals" icon="target" onPress={() => router.push('/goals/edit')}>
+      <WidgetCard size={size} title="Goals" icon="target" onPress={() => router.push('/goals/edit')}>
         <AppText variant="caption" tone="secondary">No active goals.</AppText>
         <AppText tone="accent" variant="bodyStrong">Set a goal</AppText>
       </WidgetCard>
@@ -246,14 +246,14 @@ function GoalsWidget({ size }: { size: WidgetSize }) {
   if (size === 'small') {
     const avg = withP.reduce((s, x) => s + x.p.ratio, 0) / withP.length;
     return (
-      <WidgetCard title="Goals" icon="target" onPress={() => router.push('/goals')}>
+      <WidgetCard size={size} title="Goals" icon="target" onPress={() => router.push('/goals')}>
         <AppText style={{ ...typography.stat, fontSize: 34, lineHeight: 38 }}>{Math.round(avg * 100)}%</AppText>
         <AppText variant="caption" tone="secondary">Average across {goals.length} active</AppText>
       </WidgetCard>
     );
   }
   return (
-    <WidgetCard title="Goals" icon="target" onPress={() => router.push('/goals')}>
+    <WidgetCard size={size} title="Goals" icon="target" onPress={() => router.push('/goals')}>
       {withP.slice(0, 3).map(({ g, p }) => (
         <Pressable key={g.id} onPress={() => router.push(`/goals/${g.id}`)} accessibilityRole="button" accessibilityLabel={`${g.title}, ${Math.round(p.ratio * 100)} percent`} style={{ gap: spacing.xs + 2 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

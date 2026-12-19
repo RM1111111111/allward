@@ -100,7 +100,7 @@ export function moveWidget(layout: WidgetLayoutItem[], enabled: FeatureId[], id:
 
 /**
  * Pack visible widgets into rows: two smalls share a row; a lone small takes a
- * row by itself (rendered half-width so layout stays predictable).
+ * row by itself and stretches to the full width, so Home never has a gap.
  */
 export function packRows(items: WidgetLayoutItem[]): WidgetLayoutItem[][] {
   const rows: WidgetLayoutItem[][] = [];

@@ -58,10 +58,10 @@ export default function Home() {
             <View key={i} style={{ flexDirection: 'row', gap: spacing.md }}>
               {row.map((w) => (
                 <View key={w.id} style={{ flex: 1 }}>
-                  <WidgetView id={w.id} size={w.size} />
+                  {/* A half-width widget left on its own fills the row, so it shows its full-width view. */}
+                  <WidgetView id={w.id} size={row.length === 1 ? 'large' : w.size} />
                 </View>
               ))}
-              {row.length === 1 && row[0].size === 'small' ? <View style={{ flex: 1 }} /> : null}
             </View>
           ))
         )}

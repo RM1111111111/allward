@@ -18,7 +18,7 @@ import { workoutsBetween, workoutVolume } from '@/features/gym/logic';
 import type { SleepLog } from '@/features/sleep/types';
 import { averageDuration } from '@/features/sleep/logic';
 import type { CheckIn } from '@/features/recovery/types';
-import { readinessScore } from '@/features/recovery/logic';
+import { readinessFor } from '@/features/recovery/logic';
 import type { SportSession } from '@/features/sports/types';
 import { loadBetween } from '@/features/sports/logic';
 import type { FoodLog } from '@/features/nutrition/types';
@@ -71,6 +71,7 @@ export interface AnalyticsData {
   journal: JournalEntry[];
   workouts: Workout[];
   sleep: SleepLog[];
+  sleepTargetMin?: number;
   checkIns: CheckIn[];
   sports: SportSession[];
   food: FoodLog[];
@@ -108,7 +109,7 @@ export function buildMetrics(d: AnalyticsData, period: Period, today: DateKey): 
     add('gym', 'volume', 'Volume lifted', (r) => sum(workoutsBetween(d.workouts, r.from, r.to).map(workoutVolume)), 'number', 'higher', 'kg');
   }
   if (on('sleep') && d.sleep.length) add('sleep', 'sleep', 'Average sleep', (r) => { const a = averageDuration(d.sleep, r.from, r.to); return a === null ? null : Math.round(a); }, 'duration', 'higher');
-  if (on('recovery') && d.checkIns.length) add('recovery', 'readiness', 'Average readiness', (r) => { const a = average(d.checkIns.filter((x) => x.date >= r.from && x.date <= r.to).map((x) => readinessScore(x))); return a === null ? null : Math.round(a); }, 'score', 'higher');
+  if (on('recovery') && d.checkIns.length) add('recovery', 'readiness', 'Average readiness', (r) => { const a = average(d.checkIns.filter((x) => x.date >= r.from && x.date <= r.to).map((x) => readinessFor(x, d.sleep, d.sleepTargetMin))); return a === null ? null : Math.round(a); }, 'score', 'higher');
   if (on('sports') && d.sports.length) add('sports', 'load', 'Training load', (r) => nullIfZero(loadBetween(d.sports, r.from, r.to), true), 'number', null, 'AU');
   if (on('nutrition') && d.food.length) add('nutrition', 'calories', 'Average calories (days logged)', (r) => { const a = averageCalories(d.food, r.from, r.to); return a === null ? null : Math.round(a); }, 'number', null, 'kcal');
   if (on('finances') && d.transactions.length) {

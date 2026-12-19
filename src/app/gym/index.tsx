@@ -97,7 +97,7 @@ export default function GymOverview() {
       <SectionHeader title="Settings" />
       <SegmentedControl<WeightUnit> options={[{ value: 'kg', label: 'Kilograms' }, { value: 'lb', label: 'Pounds' }]} value={unit} onChange={setUnit} />
       <Stepper label="Rest timer" value={restSeconds} onChange={setRestSeconds} min={15} max={600} step={15} format={(s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`} />
-      <ComingLater items={['Exercise demo videos (licensed video library)', 'Plate calculator', 'Apple Health / Health Connect sync', 'AI program suggestions']} />
+      <ComingLater items={['Exercise demo videos (licensed video library)', 'Plate calculator', 'Saving workouts to Apple Health / Health Connect', 'AI program suggestions']} />
     </Screen>
   );
 }

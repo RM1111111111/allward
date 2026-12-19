@@ -2,7 +2,7 @@ import { estimate1RM, exerciseRecord, exercisesFromRoutine, fromDisplayWeight, g
 import type { Workout } from '@/features/gym/types';
 import { averageBedtime, bedtimeVariation, sleepDebt, sleepDuration, validateSleep, nightsSeries } from '@/features/sleep/logic';
 import type { SleepLog } from '@/features/sleep/types';
-import { daysSinceRest, painTrend, readinessLabel, readinessScore } from '@/features/recovery/logic';
+import { daysSinceRest, painTrend, readinessBand, readinessFor, readinessLabel, readinessScore, readinessSeries } from '@/features/recovery/logic';
 import { acwr, inferResult, loadBetween, record, sessionLoad, upcomingFixtures, validateSession } from '@/features/sports/logic';
 import type { SportSession } from '@/features/sports/types';
 import { averageCalories, caloriesFromMacros, dayTotals, loggedDayStreak, recentFoods, scaleMacros, validateFood } from '@/features/nutrition/logic';
@@ -106,6 +106,25 @@ describe('recovery', () => {
     expect(readinessScore({ soreness: 3, fatigue: 3, energy: 3, mood: null }, 480)).toBeGreaterThan(base);
     expect(readinessLabel(80)).toBe('Feeling ready');
     expect(readinessLabel(10)).toBe('Prioritise rest');
+  });
+  test('every screen gets the same readiness: ratings plus that morning’s sleep against the target', () => {
+    const check = { id: 'c', createdAt: '2026-12-19', date: '2026-12-19', soreness: 2, fatigue: 2, energy: 4, mood: 4, restDay: false };
+    const logs: SleepLog[] = [{ id: 's', createdAt: '2026-12-19', date: '2026-12-19', bedMin: 23 * 60, wakeMin: 7 * 60 + 15, quality: 4 }];
+    // 8h15m slept, target 8h → the sleep part is full marks.
+    expect(readinessFor(check, logs, 480)).toBe(readinessScore(check, 495, 480));
+    // A 10h target lowers it; no sleep logged leaves sleep out entirely.
+    expect(readinessFor(check, logs, 600)).toBeLessThan(readinessFor(check, logs, 480));
+    expect(readinessFor(check, [], 480)).toBe(readinessScore(check));
+    // The 7-day chart uses the same number as today's card.
+    const series = readinessSeries([check], '2026-12-19', 7, logs, 600);
+    expect(series[6].score).toBe(readinessFor(check, logs, 600));
+    expect(series[0].score).toBeNull();
+  });
+  test('readiness bands match the wording', () => {
+    expect([readinessBand(81), readinessLabel(81)]).toEqual(['good', 'Feeling ready']);
+    expect([readinessBand(60), readinessLabel(60)]).toEqual(['moderate', 'Moderate']);
+    expect(readinessBand(40)).toBe('low');
+    expect(readinessBand(10)).toBe('low');
   });
   test('days since rest', () => {
     const c = (date: string, restDay: boolean) => ({ id: date, createdAt: date, date, soreness: 1, fatigue: 1, energy: 1, mood: null, restDay });

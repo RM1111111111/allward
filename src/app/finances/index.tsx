@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Button, Card, ComingLater, EmptyState, IconButton, ListGroup, ListRow, MonthNav, ProgressRow, Screen, ScreenHeader, SectionHeader, StatsCard } from '@/components';
 import { useFinances } from '@/state';
@@ -64,11 +64,10 @@ export default function FinancesOverview() {
           <SectionHeader title="Budgets" actionLabel="Add" onAction={() => router.push('/finances/budget')} />
           <Card style={{ gap: spacing.lg }}>
             {budgetRows.map((b) => (
-              <View key={b.budget.id}>
+              <Pressable key={b.budget.id} onPress={() => router.push(`/finances/budget?id=${b.budget.id}`)} accessibilityRole="button" accessibilityLabel={`Edit ${b.budget.categoryId ? catName(b.budget.categoryId) : 'All spending'} budget`} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
                 <ProgressRow label={b.budget.categoryId ? catName(b.budget.categoryId) : 'All spending'} ratio={b.ratio} color={categoryById(customCategories, b.budget.categoryId)?.color ?? FEATURE_MAP.finances.color} overColor={colors.danger}
                   detail={b.leftCents >= 0 ? `${money(b.leftCents)} left of ${money(b.budget.amountCents)}` : `${money(-b.leftCents)} over ${money(b.budget.amountCents)}`} />
-                <AppText variant="caption" tone="accent" onPress={() => router.push(`/finances/budget?id=${b.budget.id}`)} accessibilityRole="button" accessibilityLabel={`Edit ${b.budget.categoryId ? catName(b.budget.categoryId) : 'All spending'} budget`} style={{ marginTop: 4 }}>Edit</AppText>
-              </View>
+              </Pressable>
             ))}
           </Card>
         </>

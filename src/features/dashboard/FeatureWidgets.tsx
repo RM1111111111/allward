@@ -18,7 +18,7 @@ import { focusMinutesOn, focusWeek } from '@/features/focus/logic';
 import { journalStreak } from '@/features/journal/logic';
 import { gymStreakWeeks, weekWorkoutDays, workoutsBetween } from '@/features/gym/logic';
 import { logFor, nightsSeries, sleepDuration } from '@/features/sleep/logic';
-import { checkInFor, readinessLabel, readinessScore, readinessSeries } from '@/features/recovery/logic';
+import { checkInFor, readinessFor, readinessLabel, readinessSeries } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures, weekLoadSeries } from '@/features/sports/logic';
 import { caloriesSeries, dayTotals } from '@/features/nutrition/logic';
 import { challengeStatus, dayNumber, isDayComplete } from '@/features/challenges/logic';
@@ -37,16 +37,19 @@ function Shell({ feature, size, data }: { feature: FeatureId; size: WidgetSize; 
   const f = FEATURE_MAP[feature];
   const { today } = useNow();
   const max = Math.max(1, ...(data.series ?? []).map((d) => d.v));
+  // Web can't auto-fit text, so long values ("2 workouts") step down in size instead of being cut off.
+  const valueSize = data.value.length <= 7 ? 30 : Math.max(20, Math.floor((30 * 7) / data.value.length) + 1);
+  const name = feature === 'customTrackers' ? 'Trackers' : f.name;
   return (
-    <Card onPress={() => router.push(f.route)} accessibilityLabel={`${f.name}: ${data.value}. ${data.caption}`} style={{ flex: 1, gap: spacing.md, minHeight: 150 }}>
+    <Card onPress={() => router.push(f.route)} accessibilityLabel={`${f.name}: ${data.value}. ${data.caption}`} style={{ flex: 1, gap: spacing.md, minHeight: size === 'small' ? 150 : undefined }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={f.icon} size={14} color={f.color} />
-        <AppText variant="label" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>{f.name}</AppText>
+        <AppText variant="label" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>{name}</AppText>
         <Icon name="chevronRight" size={14} color={colors.textTertiary} />
       </View>
       <View style={{ flexDirection: size === 'large' ? 'row' : 'column', gap: spacing.md, alignItems: size === 'large' ? 'flex-end' : 'stretch', flex: 1 }}>
         <View style={{ gap: 2, flex: size === 'large' ? 1 : undefined, justifyContent: 'flex-end' }}>
-          <AppText style={{ ...typography.stat, fontSize: 30, lineHeight: 34, letterSpacing: -0.8 }} numberOfLines={1} adjustsFontSizeToFit>{data.value}</AppText>
+          <AppText style={{ ...typography.stat, fontSize: valueSize, lineHeight: valueSize + 4, letterSpacing: -0.8 }} numberOfLines={1} adjustsFontSizeToFit>{data.value}</AppText>
           <AppText variant="caption" tone="secondary" numberOfLines={2}>{data.caption}</AppText>
         </View>
         {size === 'large' && data.series ? (
@@ -105,10 +108,10 @@ function RecoveryW({ size }: { size: WidgetSize }) {
   const { today } = useNow();
   const checkIns = useRecovery((s) => s.checkIns);
   const logs = useSleepLogs();
-  const sleepFor = (d: DateKey) => { const l = logFor(logs, d); return l ? sleepDuration(l.bedMin, l.wakeMin) : null; };
+  const target = useSleep((s) => s.targetMin);
   const c = checkInFor(checkIns, today);
-  const score = c ? readinessScore(c, sleepFor(today)) : null;
-  return <Shell feature="recovery" size={size} data={{ value: score === null ? '–' : String(score), caption: score === null ? 'Check in for today' : `readiness · ${readinessLabel(score)}`, series: readinessSeries(checkIns, today, 7, sleepFor).map((d) => ({ date: d.date, v: d.score ?? 0 })) }} />;
+  const score = c ? readinessFor(c, logs, target) : null;
+  return <Shell feature="recovery" size={size} data={{ value: score === null ? '–' : String(score), caption: score === null ? 'Check in for today' : `readiness · ${readinessLabel(score)}`, series: readinessSeries(checkIns, today, 7, logs, target).map((d) => ({ date: d.date, v: d.score ?? 0 })) }} />;
 }
 
 function SportsW({ size }: { size: WidgetSize }) {

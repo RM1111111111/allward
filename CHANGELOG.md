@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Design polish, pass 1 (Dec 2026)
+- Fixed: readiness showed different numbers on different screens (81 on Home and Recovery, 75 on Track and Analytics). Every screen now uses one calculation — your check-in plus that morning's sleep against your own sleep target (`readinessFor`).
+- Recovery: the readiness ring is coloured by how ready you are (green, amber, red) instead of always red.
+- Home: a half-width widget left on its own now fills the row (and shows its full-width view) instead of leaving a gap; full-width widgets fit their content instead of a fixed tall box; long values ("2 workouts") step down in size instead of being cut off; "Custom Trackers" widget is titled "Trackers".
+- Stat rows: labels wrap to two lines instead of being cut off ("Sessions this week", "Bedtime spread").
+- Cards and round icon buttons press down slightly when tapped.
+- Settings → Features and sign-up: selected features have a soft outline instead of a bright green border on every card.
+- Finances: each budget row opens its editor (no separate "Edit" link under every budget).
+- Smaller fixes: "1 card" (not "1 cards") in Study, Notifications section renamed "Reminders without a set time", Gym's coming-later list now says "Saving workouts to Apple Health / Health Connect" (reading them is built).
+- Tests: 2 new unit tests for the shared readiness number and bands.
 ### Added — Apple Health / Health Connect (Dec 2026)
 - Read-only connection to Apple Health (iPhone, `@kingstinct/react-native-healthkit` 16.2.0) and Health Connect (Android, `react-native-health-connect` 5.2.0; 6.x needs React Native 0.89). Config plugins set the HealthKit entitlement and read-only usage text (no write access, no background delivery), Android read permissions for sleep, steps, resting heart rate, HRV and exercise, and minimum Android 8 (`expo-build-properties`).
 - Settings → Connections → Apple Health / Health Connect: what is read and why, Connect, Sync now, counts, permissions, Disconnect and Delete. Honest notices when Health Connect is missing or needs an update, and in the browser preview.

@@ -144,7 +144,7 @@ export function StatsCard({ items }: { items: { value: string; label: string; un
             <AppText style={{ ...typography.stat, fontSize: size, lineHeight: size + 4, letterSpacing: -0.6 }} numberOfLines={1} adjustsFontSizeToFit>{it.value}</AppText>
             {it.unit ? <AppText variant="caption" tone="secondary" style={{ marginBottom: 3 }}>{it.unit}</AppText> : null}
           </View>
-          <AppText variant="caption" tone="secondary" numberOfLines={1}>{it.label}</AppText>
+          <AppText variant="caption" tone="secondary" numberOfLines={2}>{it.label}</AppText>
         </View>
       ))}
     </Card>

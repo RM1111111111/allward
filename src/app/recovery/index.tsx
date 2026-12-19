@@ -5,11 +5,10 @@ import { AppText, BarChart, Button, Card, ComingLater, IconButton, ListGroup, Li
 import { useGym, useRecovery, useSleep, useSports } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
-import { activeInjuries, averageRatings, checkInFor, daysSinceRest, readinessLabel, readinessScore, readinessSeries, restDaysBetween } from '@/features/recovery/logic';
-import { logFor, sleepDuration } from '@/features/sleep/logic';
+import { activeInjuries, averageRatings, checkInFor, daysSinceRest, readinessBand, readinessFor, readinessLabel, readinessSeries, restDaysBetween } from '@/features/recovery/logic';
 import { loadBetween } from '@/features/sports/logic';
 import { workoutsBetween } from '@/features/gym/logic';
-import { addDays, formatDayShort, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
+import { addDays, formatDayShort, startOfWeek, WEEKDAY_LETTER, weekday } from '@/utilities/dates';
 import { formatNumber } from '@/utilities/format';
 import { byDateDesc } from '@/state/helpers';
 import { FEATURE_MAP } from '@/features/registry/features';
@@ -17,17 +16,17 @@ import { useSleepLogs } from '@/hooks/useSleepLogs';
 import { PhoneHealthCard } from '@/features/health/HealthParts';
 
 export default function RecoveryOverview() {
-  const { spacing } = useTheme();
+  const { spacing, colors } = useTheme();
+  const bandColor = { good: colors.accent, moderate: colors.warning, low: colors.danger };
   const { today } = useNow();
   const { checkIns, injuries } = useRecovery();
   const sleepLogs = useSleepLogs();
   const sleepTarget = useSleep((s) => s.targetMin);
   const sportSessions = useSports((s) => s.sessions);
   const workouts = useGym((s) => s.workouts);
-  const sleepFor = (d: DateKey) => { const l = logFor(sleepLogs, d); return l ? sleepDuration(l.bedMin, l.wakeMin) : null; };
   const todayCheck = checkInFor(checkIns, today);
-  const score = todayCheck ? readinessScore(todayCheck, sleepFor(today), sleepTarget) : null;
-  const series = readinessSeries(checkIns, today, 7, sleepFor);
+  const score = todayCheck ? readinessFor(todayCheck, sleepLogs, sleepTarget) : null;
+  const series = readinessSeries(checkIns, today, 7, sleepLogs, sleepTarget);
   const ws = startOfWeek(today);
   const avg = averageRatings(checkIns, addDays(today, -6), today);
   const since = daysSinceRest(checkIns, today);
@@ -42,7 +41,7 @@ export default function RecoveryOverview() {
       <Notice icon="shield" message="ALLWARD doesn’t diagnose injuries or give medical advice. If something hurts or isn’t improving, see a doctor or physio." />
       {todayCheck && score !== null ? (
         <Card onPress={() => router.push(`/recovery/check-in?id=${todayCheck.id}`)} accessibilityLabel={`Today's readiness ${score}. Edit check-in`} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-          <ProgressRing value={score / 100} color={color} label="Readiness">
+          <ProgressRing value={score / 100} color={bandColor[readinessBand(score)]} label="Readiness">
             <AppText variant="title">{score}</AppText>
           </ProgressRing>
           <View style={{ flex: 1, gap: 2 }}>
@@ -91,7 +90,7 @@ export default function RecoveryOverview() {
           <SectionHeader title="Recent check-ins" />
           <ListGroup>
             {[...checkIns].sort(byDateDesc((c) => c.date)).slice(0, 10).map((c) => (
-              <ListRow key={c.id} title={`${readinessScore(c, sleepFor(c.date), sleepTarget)} · ${readinessLabel(readinessScore(c, sleepFor(c.date), sleepTarget))}`} subtitle={`${formatDayShort(c.date)}${c.restDay ? ' · Rest day' : ''}${c.sorePlaces?.length ? ' · ' + c.sorePlaces.join(', ') : ''}`} onPress={() => router.push(`/recovery/check-in?id=${c.id}`)} />
+              <ListRow key={c.id} title={`${readinessFor(c, sleepLogs, sleepTarget)} · ${readinessLabel(readinessFor(c, sleepLogs, sleepTarget))}`} subtitle={`${formatDayShort(c.date)}${c.restDay ? ' · Rest day' : ''}${c.sorePlaces?.length ? ' · ' + c.sorePlaces.join(', ') : ''}`} onPress={() => router.push(`/recovery/check-in?id=${c.id}`)} />
             ))}
           </ListGroup>
         </>

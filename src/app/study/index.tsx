@@ -10,7 +10,7 @@ import { averageGrade, dueCards, minutesBetween, minutesOn, studyStreak, upcomin
 import { AssessmentRow, Dot, SessionRow } from '@/features/study/parts';
 import { addDays, formatDuration, startOfWeek, WEEKDAY_LETTER, weekday } from '@/utilities/dates';
 import { elapsedMs, formatClock } from '@/utilities/timer';
-import { formatPercent } from '@/utilities/format';
+import { formatPercent, plural } from '@/utilities/format';
 import { byDateDesc } from '@/state/helpers';
 
 export default function StudyOverview() {
@@ -85,7 +85,7 @@ export default function StudyOverview() {
               {decks.map((d) => {
                 const deckCards = cards.filter((c) => c.deckId === d.id);
                 const due = dueCards(deckCards, today).length;
-                return <ListRow key={d.id} icon="cards" iconColor={subjectOf(d.subjectId)?.color} title={d.name} subtitle={`${deckCards.length} cards${due ? ` · ${due} to review` : ''}`} onPress={() => router.push(`/study/deck?id=${d.id}`)} />;
+                return <ListRow key={d.id} icon="cards" iconColor={subjectOf(d.subjectId)?.color} title={d.name} subtitle={`${plural(deckCards.length, 'card')}${due ? ` · ${due} to review` : ''}`} onPress={() => router.push(`/study/deck?id=${d.id}`)} />;
               })}
             </ListGroup>
           ) : <AppText tone="secondary" variant="caption">Make flashcard decks and review them with spaced repetition — cards you find hard come back sooner.</AppText>}

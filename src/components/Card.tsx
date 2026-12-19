@@ -27,7 +27,7 @@ export function Card({ children, onPress, accessibilityLabel, style, padding, ti
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [base, { backgroundColor: pressed ? colors.surfacePressed : base.backgroundColor }, style]}
+      style={({ pressed }) => [base, { backgroundColor: pressed ? colors.surfacePressed : base.backgroundColor, transform: [{ scale: pressed ? 0.985 : 1 }] }, style]}
     >
       {children}
     </Pressable>

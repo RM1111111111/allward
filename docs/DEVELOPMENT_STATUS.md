@@ -58,14 +58,14 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 - **Exercise demo videos** need a licensed video library (not started).
 - **Not yet run on a physical iPhone/Android.** It was verified in the web build at phone size. Apple Health and Health Connect are native code, so the phone app now needs a **development build** (EAS) rather than Expo Go.
 - Time inputs are typed HH:MM (native wheel pickers come later).
-- `npx expo lint` hasn't been run: the project has no ESLint config yet, and the automatic setup needs Expo's servers, which this build environment can't reach. Typecheck, 248 unit tests, 195 browser checks (75 feature + 23 journey + 26 accounts + 25 reminders + 29 AI + 17 health) and the SQL privacy tests are the current gates.
+- `npx expo lint` hasn't been run: the project has no ESLint config yet, and the automatic setup needs Expo's servers, which this build environment can't reach. Typecheck, 250 unit tests, 195 browser checks (75 feature + 23 journey + 26 accounts + 25 reminders + 29 AI + 17 health) and the SQL privacy tests are the current gates.
 - Editing a recurring event changes the whole series (single-occurrence edits come in Phase 2).
 - Widget reordering uses up/down arrows; drag-and-drop comes later.
 - `expo-doctor` couldn't run in the build environment (no access to Expo's servers). Dependency versions were taken from SDK 58's bundled compatibility list.
 - The 35-section Master Specification and the design images weren't available, so this milestone follows the Master Development Plan only.
 
 ## Next priority
-Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. design polish** → 6. beta testers (moved by the founder on 19 Dec 2026: do this just before launch) → 7. launch.
+Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. design polish** (pass 1 done 19 Dec: readiness consistency, Home layout, labels, press feedback) → 6. beta testers (moved by the founder on 19 Dec 2026: do this just before launch) → 7. launch.
 
 Health follow-ups: first development build and a real-phone test (iPhone needs the Apple Developer account); Health Connect declaration in the Play Console before Play release; show the privacy policy when Health Connect's "privacy policy" link opens the app; readiness that uses heart rate and HRV; founder decision on whether health summaries may go to ALLWARD AI; WHOOP direct connection.
 

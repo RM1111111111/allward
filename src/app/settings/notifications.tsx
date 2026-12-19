@@ -87,7 +87,7 @@ export default function NotificationSettings() {
           </ListGroup>
           <AppText variant="caption" tone="tertiary">Habit and event reminder times are set on each habit and event. Hiding a feature pauses its reminders; nothing is deleted.</AppText>
 
-          <SectionHeader title="Daily reminder time" />
+          <SectionHeader title="Reminders without a set time" />
           <TimeField label="Daily time" value={n.dailyMin} onChange={(v) => v !== null && set({ dailyMin: v })} />
           <AppText variant="caption" tone={inQuietHours(n.dailyMin, n.quietStart, n.quietEnd) ? 'warning' : 'tertiary'}>
             {inQuietHours(n.dailyMin, n.quietStart, n.quietEnd)

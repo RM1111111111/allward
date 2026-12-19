@@ -1,7 +1,7 @@
 import { useBusiness, useFinances, useFocus, useGoals, useGym, useHabits, useJournal, useNutrition, usePlanner, useRecovery, useSleep, useSports, useStudy, useTrackers, useChallenges, useTemplates } from '@/state';
 import { workoutsBetween } from '@/features/gym/logic';
 import { logFor, sleepDuration } from '@/features/sleep/logic';
-import { checkInFor, readinessScore } from '@/features/recovery/logic';
+import { checkInFor, readinessFor } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures } from '@/features/sports/logic';
 import { dayTotals } from '@/features/nutrition/logic';
 import { totals } from '@/features/finances/logic';
@@ -34,6 +34,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const journal = useJournal((s) => s.entries);
   const workouts = useGym((s) => s.workouts);
   const sleepLogs = useSleepLogs();
+  const sleepTarget = useSleep((s) => s.targetMin);
   const checkIns = useRecovery((s) => s.checkIns);
   const activeInjuries = useRecovery((s) => s.injuries.filter((i) => i.status !== 'resolved').length);
   const sportSessions = useSports((s) => s.sessions);
@@ -84,7 +85,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
     focus: focusActive ? (focusActive.phase === 'break' ? 'On a break' : 'Session running') : focusToday ? `${formatDuration(focusToday)} today` : 'Ready to focus',
     gym: gymActive ? 'Workout in progress' : gymWeek ? `${gymWeek} this week` : workouts.length ? 'None this week' : 'No workouts yet',
     sleep: lastNight ? `${formatDuration(sleepDuration(lastNight.bedMin, lastNight.wakeMin))} last night` : sleepLogs.length ? 'Last night not logged' : 'No sleep logged',
-    recovery: check ? `Readiness ${readinessScore(check)}${activeInjuries ? ` · ${activeInjuries} injur${activeInjuries === 1 ? 'y' : 'ies'}` : ''}` : activeInjuries ? `${activeInjuries} active injur${activeInjuries === 1 ? 'y' : 'ies'}` : 'Not checked in today',
+    recovery: check ? `Readiness ${readinessFor(check, sleepLogs, sleepTarget)}${activeInjuries ? ` · ${activeInjuries} injur${activeInjuries === 1 ? 'y' : 'ies'}` : ''}` : activeInjuries ? `${activeInjuries} active injur${activeInjuries === 1 ? 'y' : 'ies'}` : 'Not checked in today',
     sports: nextFixture && nextFixture.date === today ? `Game today vs ${nextFixture.opponent}` : sportLoad ? `${sportLoad} AU this week` : sportSessions.length ? 'No sessions this week' : 'No sessions yet',
     nutrition: food.items ? `${formatNumber(food.calories, 0)} kcal today` : foodLogs.length ? 'Nothing logged today' : 'No meals logged',
     finances: money.count ? `${formatMoney(money.expense / 100, currency, true)} spent this month` : txs.length ? 'Nothing this month' : 'No transactions yet',

@@ -23,6 +23,7 @@ function useAnalyticsData(): AnalyticsData {
     journal: useJournal((s) => s.entries),
     workouts: useGym((s) => s.workouts),
     sleep: useSleepLogs(),
+    sleepTargetMin: useSleep((s) => s.targetMin),
     checkIns: useRecovery((s) => s.checkIns),
     sports: useSports((s) => s.sessions),
     food: useNutrition((s) => s.logs),

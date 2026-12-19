@@ -1,5 +1,7 @@
 import { addDays, rangeKeys, type DateKey } from '@/utilities/dates';
 import { average, clamp } from '@/utilities/format';
+import { logFor, sleepDuration } from '@/features/sleep/logic';
+import type { SleepLog } from '@/features/sleep/types';
 import type { CheckIn, Injury } from './types';
 
 export function checkInFor(list: CheckIn[], date: DateKey): CheckIn | undefined {
@@ -30,10 +32,31 @@ export function readinessLabel(score: number): string {
   return 'Prioritise rest';
 }
 
-export function readinessSeries(list: CheckIn[], today: DateKey, days = 7, sleepFor?: (d: DateKey) => number | null) {
+/** Minutes slept on the night that ended on `date`, from the sleep log (null if none). */
+export function sleepMinutesFor(logs: SleepLog[], date: DateKey): number | null {
+  const l = logFor(logs, date);
+  return l ? sleepDuration(l.bedMin, l.wakeMin) : null;
+}
+
+/**
+ * The one readiness number every screen shows: the check-in's ratings plus
+ * that morning's sleep against the person's own sleep target.
+ */
+export function readinessFor(c: CheckIn, sleepLogs: SleepLog[], sleepTargetMin = 480): number {
+  return readinessScore(c, sleepMinutesFor(sleepLogs, c.date), sleepTargetMin);
+}
+
+/** Which band a readiness score sits in, so screens can colour it the same way. */
+export function readinessBand(score: number): 'good' | 'moderate' | 'low' {
+  if (score >= 75) return 'good';
+  if (score >= 55) return 'moderate';
+  return 'low';
+}
+
+export function readinessSeries(list: CheckIn[], today: DateKey, days = 7, sleepLogs: SleepLog[] = [], sleepTargetMin = 480) {
   return rangeKeys(addDays(today, -(days - 1)), today).map((d) => {
     const c = checkInFor(list, d);
-    return { date: d, score: c ? readinessScore(c, sleepFor?.(d)) : null };
+    return { date: d, score: c ? readinessFor(c, sleepLogs, sleepTargetMin) : null };
   });
 }
 

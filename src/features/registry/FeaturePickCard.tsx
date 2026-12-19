@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
+import { withAlpha } from '@/theme/color';
 import type { FeatureDefinition } from './features';
 
 /** Selectable feature card used in onboarding and feature management. */
@@ -21,7 +22,8 @@ export function FeaturePickCard({ feature, selected, onToggle }: { feature: Feat
         borderRadius: radius.lg,
         backgroundColor: pressed ? colors.surfacePressed : colors.surface,
         borderWidth: 1,
-        borderColor: selected ? colors.accent : colors.border,
+        // A soft accent outline marks what's on; the tick carries the clear signal.
+        borderColor: selected ? withAlpha(colors.accent, 0.35) : colors.border,
       })}
     >
       <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRaised }}>
