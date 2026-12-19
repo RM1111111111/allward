@@ -65,7 +65,7 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 - The 35-section Master Specification and the design images weren't available, so this milestone follows the Master Development Plan only.
 
 ## Next priority
-Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. beta testers** → 6. design polish → 7. launch.
+Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. design polish** → 6. beta testers (moved by the founder on 19 Dec 2026: do this just before launch) → 7. launch.
 
 Health follow-ups: first development build and a real-phone test (iPhone needs the Apple Developer account); Health Connect declaration in the Play Console before Play release; show the privacy policy when Health Connect's "privacy policy" link opens the app; readiness that uses heart rate and HRV; founder decision on whether health summaries may go to ALLWARD AI; WHOOP direct connection.
 
