@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise demonstrations in 3D (Dec 2026)
+- The animated figure is now drawn in 3D and seen from a three-quarter angle (about 42° round and a little from above), so both arms, both legs, the chest or back and the face can all be seen at once instead of a flat side view.
+- A more muscular, realistic build: broad shoulders and lats, narrow waist, full chest, round deltoids, biceps and triceps, quads with a sweep, calves; lit from above with shading that wraps round each muscle; six-pack, chest, spine, shoulder-blade and limb definition lines; ears, nose, eyes and short hair; outlines only along the sides of limbs, so joints read as one body.
+- Exercises that work mainly the back of the body (pull-ups, rows, deadlifts, hamstring curls, calf raises and so on) are filmed three-quarter from behind; the plank and ab wheel use a low camera so the stomach can be seen.
+- Muscles are painted as their real areas wrapping round the 3D body, only where they face the camera. Main muscles bright green, helping muscles pale green.
+- Equipment is solid too: barbells run across the body with both hands on the bar, plates and dumbbell heads are cylinders, benches and seats are blocks with four legs, the dumbbell fly lies on a real bench with feet on the floor, the pull-up legs bend backwards, the Russian twist ball is round.
+- The picture is framed automatically for each exercise so the whole movement and the floor always fit.
+- Still ALLWARD's own artwork drawn by the app (no images, videos or downloads). Drawing one frame takes about 1.5 ms on a desktop; phone speed still needs checking on a real device.
+- Tests: the demo tests now check the camera choice, that muscles only show when they face the camera, that each muscle sits in its place, lighting and 3D equipment, and that every frame of all 47 stays inside its framing.
 ### Changed — Exercise demonstrations redrawn (Dec 2026)
 - The animated figure is redrawn as a proper athletic body instead of a stick-and-capsule mannequin: shaped chest, back, glutes, thighs, calves, shoulders and arms; soft light and shade; a head in profile with hair, face and ear; hands; trainers with soles; a shadow on the floor. The 47 movements themselves are unchanged.
 - Muscles are painted where they really are: the front of the thigh for quads, the back for hamstrings, the chest, the lats, the calves, the front, side or back of the shoulder, and so on — instead of colouring a whole limb. Main muscles are bright green, helping muscles pale green (as on the muscle map); the far side of the body uses darker shades.

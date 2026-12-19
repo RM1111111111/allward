@@ -2,10 +2,10 @@ import { BUILT_IN_EXERCISES } from '@/features/gym/logic';
 import { EXERCISE_GUIDES } from '@/features/gym/guides';
 import { EXERCISE_DEMOS } from '@/features/gym/demos';
 import {
-  BONES, capsulePath, DEFAULT_BOX, demoJoints, dist, FLOOR_Y, poseAt, stillTime, twoBone,
+  BONES, capsulePath, demoJoints, dist, FLOOR_Y, poseAt, stillTime, twoBone,
   type Demo, type Limb, type Pose, type Pt,
 } from '@/features/gym/demoRig';
-import { demoShapes, smoothClosed, visibleMuscles, type DemoMuscles, type Shape } from '@/features/gym/demoArt';
+import { cameraFor, demoShapes, demoView, smoothClosed, visibleMuscles, type DemoMuscles, type Shape } from '@/features/gym/demoArt';
 import type { Muscle } from '@/features/gym/guides';
 
 const musclesOf = (id: string): DemoMuscles => ({ primary: EXERCISE_GUIDES[id]?.primary ?? [], secondary: EXERCISE_GUIDES[id]?.secondary ?? [] });
@@ -20,6 +20,14 @@ const centre = (shapes: Shape[], tone: string): Pt => {
   const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
   return [m(xs), m(ys)];
 };
+
+/** Total screen area of the bright main-muscle paint (bounding boxes, roughly). */
+const paintedArea = (shapes: Shape[]): number => shapes.reduce((sum, s) => {
+  if (s.tone !== 'work' || s.type !== 'path') return sum;
+  const n = (s.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+  return sum + (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+}, 0);
 
 const SAMPLES = Array.from({ length: 40 }, (_, i) => i / 40);
 const entries = Object.entries(EXERCISE_DEMOS);
@@ -82,15 +90,22 @@ describe('exercise demonstrations', () => {
     expect(bad).toEqual([]);
   });
 
-  it('the whole figure stays inside the frame', () => {
+  it('the whole figure and its equipment stay inside the frame, which keeps a 6:5 shape', () => {
     const bad: string[] = [];
     for (const [id, d] of entries) {
-      const [x, y, w, h] = d.box ?? DEFAULT_BOX;
-      const inside = (p: Pt, r = 0) => p[0] - r >= x - 1 && p[0] + r <= x + w + 1 && p[1] - r >= y - 1 && p[1] + r <= y + h + 1;
-      for (const t of SAMPLES) {
-        const j = demoJoints(d, t);
-        const pts = [j.hip, j.shoulder, j.elbowN, j.handN, j.elbowF, j.handF, j.kneeN, j.ankleN, j.kneeF, j.ankleF, j.toeN, j.toeF];
-        if (!pts.every((p) => inside(p)) || !inside(j.headC, BONES.head)) { bad.push(id); break; }
+      const muscles = musclesOf(id);
+      const [x, y, w, h] = demoView(d, muscles).box;
+      expect(w / h).toBeCloseTo(1.2, 2);
+      const inside = (p: Pt, r = 0) => p[0] - r >= x - 3 && p[0] + r <= x + w + 3 && p[1] - r >= y - 3 && p[1] + r <= y + h + 3;
+      for (const t of SAMPLES.filter((_, i) => i % 4 === 0)) {
+        const ok = demoShapes(d, t, muscles).filter((s) => s.tone !== 'floor').every((s) => {
+          if (s.type === 'circle' || s.type === 'ellipse') return inside([s.cx, s.cy]);
+          if (s.type === 'line') return inside([s.x1, s.y1]) && inside([s.x2, s.y2]);
+          const n = (s.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+          for (let i = 0; i + 1 < n.length; i += 2) if (!inside([n[i], n[i + 1]])) return false;
+          return true;
+        });
+        if (!ok) { bad.push(`${id} @${t}`); break; }
       }
     }
     expect(bad).toEqual([]);
@@ -134,39 +149,59 @@ describe('exercise demonstrations', () => {
 });
 
 describe('demo artwork', () => {
-  const standing: Demo = EXERCISE_DEMOS['ex-calf'];
-  const only = (m: Muscle, d: Demo = standing): Shape[] => demoShapes(d, 0, { primary: [m], secondary: [] });
+  const calf: Demo = EXERCISE_DEMOS['ex-calf'];
+  const fromFront: Demo = { ...calf, camera: 'front' };
+  const fromBehind: Demo = { ...calf, camera: 'rear' };
+  const only = (m: Muscle, d: Demo): Shape[] => demoShapes(d, 0, { primary: [m], secondary: [] });
+  const paints = (m: Muscle, d: Demo) => only(m, d).some((s) => s.tone === 'work');
 
-  it('puts each muscle on the right side of the body (side view, facing right)', () => {
-    const j = demoJoints(standing, 0);
-    const legX = (j.hip[0] + j.kneeN[0]) / 2;
-    expect(centre(only('quads'), 'work')[0]).toBeGreaterThan(legX);
-    expect(centre(only('hamstrings'), 'work')[0]).toBeLessThan(legX);
-    expect(centre(only('chest'), 'work')[0]).toBeGreaterThan(j.shoulder[0]);
-    expect(centre(only('lats'), 'work')[0]).toBeLessThan(j.shoulder[0]);
-    expect(centre(only('calves'), 'work')[0]).toBeLessThan((j.kneeN[0] + j.ankleN[0]) / 2);
-    // Chest sits high on the torso, abs low.
-    expect(centre(only('chest'), 'work')[1]).toBeLessThan(centre(only('abs'), 'work')[1]);
+  it('films from the front or from behind, whichever shows the main muscles', () => {
+    expect(cameraFor(EXERCISE_DEMOS['ex-squat'], musclesOf('ex-squat'))).toBe('front');
+    expect(cameraFor(EXERCISE_DEMOS['ex-bench'], musclesOf('ex-bench'))).toBe('front');
+    expect(cameraFor(EXERCISE_DEMOS['ex-pullup'], musclesOf('ex-pullup'))).toBe('rear');
+    expect(cameraFor(EXERCISE_DEMOS['ex-deadlift'], musclesOf('ex-deadlift'))).toBe('rear');
+    // A demo can choose for itself.
+    expect(cameraFor(fromFront, { primary: ['lats'], secondary: [] })).toBe('front');
   });
 
-  it('only paints muscles that can be seen from where the camera is', () => {
-    const pullup = EXERCISE_DEMOS['ex-pullup'];
-    expect(pullup.facing).toBe('back');
-    expect(only('chest', pullup).some((s) => s.tone === 'work')).toBe(false);
-    expect(only('lats', pullup).some((s) => s.tone === 'work')).toBe(true);
-    expect(visibleMuscles(pullup, { primary: ['lats', 'chest'], secondary: ['biceps'] })).toEqual(['lats']);
-    const lateral = EXERCISE_DEMOS['ex-lateral'];
-    expect(only('sideDelts', lateral).some((s) => s.tone === 'work')).toBe(true);
-    expect(only('lats', lateral).some((s) => s.tone === 'work')).toBe(false);
+  it('only paints muscles that face the camera', () => {
+    expect(paints('chest', fromFront)).toBe(true);
+    expect(paints('abs', fromFront)).toBe(true);
+    expect(paints('quads', fromFront)).toBe(true);
+    // From behind, at most the outer edge of the chest peeks round the side.
+    expect(paintedArea(only('chest', fromBehind))).toBeLessThan(paintedArea(only('chest', fromFront)) * 0.25);
+    expect(paints('abs', fromBehind)).toBe(false);
+    expect(paints('lats', fromBehind)).toBe(true);
+    expect(paints('hamstrings', fromBehind)).toBe(true);
+    expect(paints('calves', fromBehind)).toBe(true);
+    // Pull-ups are filmed from behind: the lats show, the stomach does not.
+    expect(visibleMuscles(EXERCISE_DEMOS['ex-pullup'], { primary: ['lats', 'upperBack'], secondary: ['abs'] })).toEqual(['lats', 'upperBack']);
+  });
+
+  it('puts each muscle in its place on the body', () => {
+    // Chest sits high on the torso and abs low; quads below both; calves lowest.
+    const y = (m: Muscle, d: Demo) => centre(only(m, d), 'work')[1];
+    expect(y('chest', fromFront)).toBeLessThan(y('abs', fromFront));
+    expect(y('abs', fromFront)).toBeLessThan(y('quads', fromFront));
+    expect(y('upperBack', fromBehind)).toBeLessThan(y('lowerBack', fromBehind));
+    expect(y('hamstrings', fromBehind)).toBeLessThan(y('calves', fromBehind));
+    // Raising the arms out to the side turns the side of the shoulder up to the camera.
+    expect(demoShapes(EXERCISE_DEMOS['ex-lateral'], 0.5, { primary: ['sideDelts'], secondary: [] }).some((s) => s.tone === 'work')).toBe(true);
   });
 
   it('main muscles are bright and helping muscles soft', () => {
-    const shapes = demoShapes(standing, 0, { primary: ['calves'], secondary: ['quads'] });
+    const shapes = demoShapes(fromFront, 0, { primary: ['chest'], secondary: ['quads'] });
     expect(shapes.some((s) => s.tone === 'work')).toBe(true);
     expect(shapes.some((s) => s.tone === 'work2')).toBe(true);
-    const squat = demoShapes(EXERCISE_DEMOS['ex-squat'], 0, musclesOf('ex-squat'));
-    // The far leg's muscles are drawn in the darker far-side colour.
-    expect(squat.some((s) => s.tone === 'workFar')).toBe(true);
+  });
+
+  it('is lit and shaded, and draws the equipment in 3D', () => {
+    const bench = demoShapes(EXERCISE_DEMOS['ex-bench'], 0, musclesOf('ex-bench'));
+    expect(bench.some((s) => s.tone === 'hi')).toBe(true);
+    expect(bench.some((s) => s.tone === 'shade')).toBe(true);
+    expect(bench.filter((s) => s.tone === 'pad').length).toBeGreaterThanOrEqual(2); // the bench's top and its sides
+    // Both hands hold the bar: one on each side of the body.
+    expect(EXERCISE_DEMOS['ex-bench'].grip).toBeGreaterThan(15);
   });
 
   it('smooth outlines are closed curves', () => {

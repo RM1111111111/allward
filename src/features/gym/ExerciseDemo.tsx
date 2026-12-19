@@ -6,8 +6,8 @@ import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ensureContrast, mix } from '@/theme/color';
 import { FEATURE_MAP } from '@/features/registry/features';
-import { DEFAULT_BOX, stillTime, type Tone } from './demoRig';
-import { demoShapes, visibleMuscles, type DemoMuscles, type Shape } from './demoArt';
+import { stillTime, type Tone } from './demoRig';
+import { demoShapes, demoView, type DemoMuscles, type Shape } from './demoArt';
 import { EXERCISE_DEMOS } from './demos';
 import { guideFor } from './guides';
 import type { Exercise } from './types';
@@ -27,7 +27,9 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
     const g = guideFor(exercise.id);
     return { primary: g?.primary ?? [], secondary: g?.secondary ?? [] };
   }, [exercise.id]);
-  const shown = useMemo(() => (demo ? visibleMuscles(demo, muscles) : []), [demo, muscles]);
+  // The framing and which muscles get painted, worked out once per exercise.
+  const view = useMemo(() => (demo ? demoView(demo, muscles) : undefined), [demo, muscles]);
+  const shown = view?.painted ?? [];
   const helping = shown.some((m) => !muscles.primary.includes(m));
   const working = shown.some((m) => muscles.primary.includes(m));
   const spotId = `demoSpot${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -107,10 +109,10 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
   // A soft pool of light behind the figure that fades into the card (no seam at the edges).
   const spot = { inner: mix(colors.surfaceRaised, colors.text, scheme === 'dark' ? 0.05 : 0.035), outer: colors.surfaceRaised };
 
-  if (!demo) return null;
+  if (!demo || !view) return null;
   const chipBg = mix(colors.surfaceRaised, colors.text, scheme === 'dark' ? 0.08 : 0.07);
   const shapes = demoShapes(demo, t, muscles);
-  const box = demo.box ?? DEFAULT_BOX;
+  const box = view.box;
 
   return (
     <View style={{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surfaceRaised }}>

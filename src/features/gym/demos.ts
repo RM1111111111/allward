@@ -21,9 +21,9 @@ const stand = (over: Partial<Pose> = {}): Pose => ({
 
 /** A flat bench seen side-on, top surface at y. */
 const flatBench = (x: number, w: number, y: number): Kit[] => [
-  { t: 'rect', x, y, w, h: 8, layer: 'back' },
-  { t: 'line', a: [x + 10, y + 8], b: [x + 10, FLOOR_Y], w: 5, layer: 'back' },
-  { t: 'line', a: [x + w - 10, y + 8], b: [x + w - 10, FLOOR_Y], w: 5, layer: 'back' },
+  { t: 'rect', x, y, w, h: 8, depth: 12, layer: 'back' },
+  { t: 'line', a: [x + 10, y + 8], b: [x + 10, FLOOR_Y], w: 4, z: [-8, 8], layer: 'back' },
+  { t: 'line', a: [x + w - 10, y + 8], b: [x + w - 10, FLOOR_Y], w: 4, z: [-8, 8], layer: 'back' },
 ];
 
 /** Bench-lying position: hips at x, head to the left, feet flat on the floor. */
@@ -31,14 +31,12 @@ const lyingOnBench = (over: Partial<Pose>): Pose => ({
   hip: [146, 120], torso: 180, armN: fk(-86, -90), legN: to(186, AY, -1), footN: 0, ...over,
 });
 
-/** A taller view for lifts that go overhead. */
-const OVERHEAD: [number, number, number, number] = [-10, -34, 264, 220];
-
 // ── Demos ───────────────────────────────────────────────────────────────────
 
 export const EXERCISE_DEMOS: Record<string, Demo> = {
   // Chest
   'ex-bench': {
+    grip: 24,
     ms: 2800,
     kit: [...flatBench(62, 100, 129), { t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -47,6 +45,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-incline-db': {
+    grip: 20,
     ms: 2800,
     kit: [
       { t: 'rect', x: 88, y: 110, w: 74, h: 8, rot: 35, layer: 'back' },
@@ -61,19 +60,25 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-db-fly': {
-    // Seen from above: the arms open out wide and close back over the chest.
-    view: 'front', ms: 3200, floor: false,
+    // Lying on a flat bench, drawn from above: the arms open out wide and close back over the chest.
+    view: 'front', top: 115, ms: 3200,
     kit: [
       { t: 'rect', x: 48, y: 85, w: 112, h: 32, layer: 'back' },
+      { t: 'tube3', a: [60, 133, -10], b: [60, FLOOR_Y, -10], r: 2, layer: 'back' },
+      { t: 'tube3', a: [60, 133, 10], b: [60, FLOOR_Y, 10], r: 2, layer: 'back' },
+      { t: 'tube3', a: [148, 133, -10], b: [148, FLOOR_Y, -10], r: 2, layer: 'back' },
+      { t: 'tube3', a: [148, 133, 10], b: [148, FLOOR_Y, 10], r: 2, layer: 'back' },
       { t: 'dumbbellSide', at: 'handN', rot: 0, layer: 'front' },
       { t: 'dumbbellSide', at: 'handF', rot: 0, layer: 'front' },
     ],
     keys: [
-      { hip: [134, 101], torso: 180, armN: fk(-90, -84, 0.15), legN: fk(4, 2), move: 1.2 },
-      { hip: [134, 101], torso: 180, armN: fk(-93, -78), legN: fk(4, 2), hold: 0.2, move: 0.95 },
+      { hip: [134, 101], torso: 180, armN: fk(-90, -84, 0.15), legN: { fk: [4, 2], fs: 0.86, fs2: 0.49 }, move: 1.2 },
+      { hip: [134, 101], torso: 180, armN: fk(-93, -78), legN: { fk: [4, 2], fs: 0.86, fs2: 0.49 }, hold: 0.2, move: 0.95 },
     ],
   },
   'ex-pushup': {
+    elbow: [-0.6, -1],
+    grip: 20,
     ms: 2400,
     keys: [
       { hip: [118.2, 133.3], torso: -21.45, armN: to(164, 170, -1), legN: to(40, 164, 1), footN: 100, move: 1.1 },
@@ -81,10 +86,11 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-dips': {
+    grip: 19,
     ms: 2600, floor: false,
     kit: [
-      { t: 'line', a: [124, 96], b: [124, VIEW_H], w: 5, layer: 'back' },
-      { t: 'circle', c: [124, 96], r: 4.5, tone: 'kit', layer: 'mid' },
+      { t: 'line', a: [124, 96], b: [124, VIEW_H], w: 5, z: [-21, 21], layer: 'back' },
+      { t: 'circle', c: [124, 96], r: 3, tone: 'kit', axis: 'x', len: 26, z: [-19, 19], layer: 'mid' },
     ],
     keys: [
       { hip: [118, 98], torso: -82, armN: to(124, 96, 1), legN: fk(100, 150), footN: 120, move: 1.1 },
@@ -107,6 +113,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Legs
   'ex-squat': {
+    grip: 30,
     ms: 3000,
     kit: [{ t: 'plate', at: { from: 'shoulder', rel: [-9, -1] }, layer: 'back' }],
     keys: [
@@ -117,6 +124,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Arms
   'ex-db-curl': {
+    grip: 18,
     ms: 2600,
     kit: [{ t: 'dumbbell', at: 'handN', layer: 'front' }],
     keys: [
@@ -126,6 +134,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
   },
   // Back
   'ex-deadlift': {
+    grip: 22,
     ms: 3200,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -134,6 +143,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-row': {
+    grip: 22,
     ms: 2600,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -143,14 +153,14 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
   },
   'ex-db-row': {
     ms: 2600,
-    kit: [...flatBench(40, 130, 133), { t: 'dumbbell', at: 'handN', layer: 'front' }],
+    kit: [...flatBench(40, 130, 133), { t: 'dumbbell', at: 'handN', one: true, layer: 'front' }],
     keys: [
       { hip: [100, 92], torso: -3, armN: to(151, 145, 1), armF: to(150, 131, -1), legN: to(84, AY, -1), legF: to(58, 128, 1), footN: 0, footF: 180, move: 0.85 },
       { hip: [100, 92], torso: -3, armN: to(120, 104, 1), armF: to(150, 131, -1), legN: to(84, AY, -1), legF: to(58, 128, 1), footN: 0, footF: 180, hold: 0.2, move: 1.15 },
     ],
   },
   'ex-pullup': {
-    view: 'front', facing: 'back', ms: 3000, floor: false,
+    view: 'front', facing: 'back', shinBack: true, ms: 3000, floor: false,
     kit: [{ t: 'line', a: [30, 22], b: [210, 22], w: 5, tone: 'kit', layer: 'back' }],
     keys: [
       { hip: [120, 124], torso: -90, armN: to(162, 22, -1), legN: { fk: [92, 110], fs: 0.75 }, move: 1 },
@@ -158,14 +168,16 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-chinup': {
+    grip: 16,
     ms: 3000, floor: false,
-    kit: [{ t: 'circle', c: [130, 14], r: 4.5, tone: 'kit', layer: 'mid' }, { t: 'line', a: [60, 14], b: [130, 14], w: 2, tone: 'kitDark', layer: 'back' }],
+    kit: [{ t: 'circle', c: [130, 14], r: 2.6, tone: 'kit', len: 44, layer: 'mid' }, { t: 'line', a: [60, 14], b: [130, 14], w: 3, tone: 'kitDark', z: [-44, 44], layer: 'back' }],
     keys: [
       { hip: [120, 120], torso: -92, armN: to(130, 14, 1), legN: fk(100, 140), footN: 150, move: 1 },
       { hip: [116, 90], torso: -88, armN: to(130, 14, 1), legN: fk(100, 140), footN: 150, hold: 0.2, move: 1.2 },
     ],
   },
   'ex-lat-pulldown': {
+    grip: 30,
     ms: 2800,
     kit: [
       { t: 'line', a: [62, 6], b: [62, FLOOR_Y], w: 6, layer: 'back' },
@@ -181,6 +193,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-seated-row': {
+    grip: 6,
     ms: 2800,
     kit: [
       { t: 'rect', x: 70, y: 146, w: 48, h: 7, layer: 'back' },
@@ -197,7 +210,9 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Shoulders
   'ex-ohp': {
-    ms: 2800, box: OVERHEAD,
+    elbow: [0.35, -1],
+    grip: 22,
+    ms: 2800,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
       stand({ armN: to(131, 44, -1), move: 1 }),
@@ -205,7 +220,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-db-shoulder': {
-    view: 'front', ms: 2800, box: OVERHEAD,
+    view: 'front', ms: 2800,
     kit: [{ t: 'dumbbellSide', at: 'handN', layer: 'front' }, { t: 'dumbbellSide', at: 'handF', layer: 'front' }],
     keys: [
       stand({ hip: [120, 89], armN: to(150, 30, 1), legN: to(130, AY, 1), move: 1 }),
@@ -221,6 +236,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-face-pull': {
+    grip: 8,
     ms: 2800,
     kit: [
       { t: 'line', a: [222, 10], b: [222, FLOOR_Y], w: 6, layer: 'back' },
@@ -233,7 +249,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
   },
   'ex-rear-delt': {
     ms: 2800,
-    kit: [{ t: 'dumbbellSide', at: 'handN', rot: 90, layer: 'front' }],
+    kit: [{ t: 'dumbbellSide', at: 'handN', rot: 0, layer: 'front' }],
     keys: [
       { hip: [90, 98], torso: -24, armN: { fk: [92, 90], fs: 1, fs2: 1 }, legN: to(120, AY, -1), footN: 0, move: 1 },
       { hip: [90, 98], torso: -24, armN: { fk: [92, 90], fs: 0.1, fs2: 0.12 }, legN: to(120, AY, -1), footN: 0, hold: 0.2, move: 1.2 },
@@ -242,6 +258,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Arms
   'ex-curl': {
+    grip: 18,
     ms: 2600,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -250,6 +267,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-hammer': {
+    grip: 17,
     ms: 2600,
     kit: [{ t: 'dumbbellSide', at: 'handN', align: 'forearmN', layer: 'front' }],
     keys: [
@@ -258,6 +276,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-pushdown': {
+    grip: 9,
     ms: 2400,
     kit: [
       { t: 'line', a: [176, 4], b: [176, FLOOR_Y], w: 6, layer: 'back' },
@@ -269,6 +288,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-skull': {
+    grip: 12,
     ms: 2800,
     kit: [...flatBench(62, 100, 129), { t: 'plate', at: 'handN', r: 13, layer: 'back' }],
     keys: [
@@ -277,6 +297,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-cgbp': {
+    grip: 15,
     ms: 2800,
     kit: [...flatBench(62, 100, 129), { t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -287,6 +308,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Legs
   'ex-front-squat': {
+    grip: 20,
     ms: 3000,
     kit: [{ t: 'plate', at: { from: 'shoulder', rel: [8, -2] }, layer: 'back' }],
     keys: [
@@ -295,6 +317,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-leg-press': {
+    grip: 20,
     ms: 3000,
     kit: [
       { t: 'line', a: [96, 150], b: [206, 40], w: 5, layer: 'back' },
@@ -309,6 +332,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-rdl': {
+    grip: 22,
     ms: 3200,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -332,6 +356,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-leg-ext': {
+    grip: 20,
     ms: 2600,
     kit: [
       { t: 'rect', x: 84, y: 127, w: 56, h: 8, layer: 'back' },
@@ -345,6 +370,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-leg-curl': {
+    grip: 18,
     ms: 2600,
     kit: [
       ...flatBench(54, 140, 128),
@@ -365,6 +391,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Glutes
   'ex-hip-thrust': {
+    grip: 26,
     ms: 2800,
     kit: [...flatBench(14, 64, 112), { t: 'plate', at: { from: 'hip', rel: [13, 1] }, layer: 'back' }],
     keys: [
@@ -382,6 +409,8 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Core
   'ex-plank': {
+    pitch: -10,
+    grip: 12,
     ms: 3200, loop: 'smooth',
     keys: [
       { hip: [108.8, 152.9], torso: -10.3, armN: fk(90, 0), legN: to(26, 165, 1), footN: 100 },
@@ -389,6 +418,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-crunch': {
+    grip: 10,
     ms: 2400,
     keys: [
       { hip: [120, 166], torso: 180, armN: rel(10, -14, 1), legN: to(160, AY, -1), footN: 0, move: 0.9 },
@@ -396,17 +426,19 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-hlr': {
-    ms: 3000, floor: false, box: [-10, -6, 264, 220],
-    kit: [{ t: 'circle', c: [120, 10], r: 4.5, tone: 'kit', layer: 'mid' }, { t: 'line', a: [50, 10], b: [120, 10], w: 2, tone: 'kitDark', layer: 'back' }],
+    grip: 20,
+    ms: 3000, floor: false,
+    kit: [{ t: 'circle', c: [120, 10], r: 2.6, tone: 'kit', len: 44, layer: 'mid' }, { t: 'line', a: [50, 10], b: [120, 10], w: 3, tone: 'kitDark', z: [-44, 44], layer: 'back' }],
     keys: [
       { hip: [118, 114], torso: -90, armN: to(120, 10, 1), legN: fk(92, 92), footN: 60, move: 1.1 },
       { hip: [114, 112], torso: -96, armN: to(120, 10, 1), legN: fk(-2, -4), footN: -60, hold: 0.2, move: 1.2 },
     ],
   },
   'ex-russian': {
+    grip: 5,
     // V-sit seen side-on: the ball crosses the body and taps the floor beside one hip, then the other.
     ms: 3000,
-    kit: [{ t: 'circle', c: [0, 0], r: 8, at: 'hands', tone: 'kit', layer: 'front' }],
+    kit: [{ t: 'circle', c: [0, 0], r: 8, at: 'hands', len: 0, tone: 'kit', layer: 'front' }],
     keys: [
       { hip: [110, 168], torso: -115, armN: to(114, 140, 1), legN: to(152, 156, -1), footN: 10, hold: 0.05, move: 0.6 },
       { hip: [110, 168], torso: -108, armN: to(108, 168, 1), legN: to(152, 156, -1), footN: 10, hold: 0.15, move: 0.6 },
@@ -415,6 +447,9 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-ab-wheel': {
+    // A low camera, so the stomach can be seen while the body stretches out over the floor.
+    pitch: -10,
+    grip: 10,
     ms: 3200,
     kit: [{ t: 'wheel', at: 'handN', r: 8, layer: 'mid' }],
     keys: [
@@ -425,6 +460,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
 
   // Full body
   'ex-clean': {
+    grip: 22,
     ms: 3600,
     kit: [{ t: 'plate', at: 'handN', layer: 'back' }],
     keys: [
@@ -436,6 +472,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-kb-swing': {
+    grip: 4,
     ms: 2000,
     kit: [{ t: 'kettlebell', at: 'handN', layer: 'mid' }],
     keys: [
@@ -453,14 +490,13 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
       stand({ armN: to(117, 95, -1), hold: 0, move: 0.35 }),
       stand({ hip: [118, 70], armN: to(113, -35, -1), legN: to(120, 156, -1), footN: 50, hold: 0, move: 0.4 }),
     ],
-    box: [-20, -42, 280, 233.3],
   },
 
   // Cardio
   'ex-run': {
     ms: 900, loop: 'smooth', farPhase: 0.5,
     kit: [
-      { t: 'rect', x: 26, y: 177, w: 176, h: 6, layer: 'back' },
+      { t: 'rect', x: 26, y: 177, w: 176, h: 6, depth: 20, layer: 'back' },
       { t: 'line', a: [200, 176], b: [212, 96], w: 5, layer: 'back' },
       { t: 'line', a: [212, 96], b: [188, 90], w: 4, layer: 'back' },
     ],
@@ -474,6 +510,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-bike': {
+    grip: 18,
     ms: 1000, loop: 'smooth', farPhase: 0.5,
     kit: [
       { t: 'line', a: [70, FLOOR_Y - 2], b: [178, FLOOR_Y - 2], w: 6, layer: 'back' },
@@ -492,6 +529,7 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     ],
   },
   'ex-row-erg': {
+    grip: 10,
     ms: 2600,
     kit: [
       { t: 'line', a: [16, 168], b: [206, 168], w: 5, layer: 'back' },
@@ -513,7 +551,6 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
       stand({ hip: [118, 88], armN: fk(100, 40), legN: to(120, 170, -1), footN: 30 }),
       stand({ hip: [118, 82], armN: fk(100, 40), legN: to(120, 163, -1), footN: 44 }),
     ],
-    box: [-8, -10, 256, 213.3],
   },
 };
 

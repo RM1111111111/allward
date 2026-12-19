@@ -1,12 +1,12 @@
 /**
  * Animated exercise demonstrations — the figure "rig".
  *
- * An original, flat-shaded mannequin drawn in ALLWARD's style (not traced or
- * copied from any app, video or photo). A pose is a handful of numbers (hip
+ * ALLWARD's own figure (not traced or copied from any app, video or photo).
+ * A pose is a handful of numbers (hip
  * position, torso angle, where each hand and foot goes); the rig works out the
  * elbows and knees with two-bone inverse kinematics so hands stay on the bar and
- * feet stay planted while the body moves. How the figure is drawn (body shape,
- * shading, muscles, equipment) lives in demoArt.ts.
+ * feet stay planted while the body moves. Poses are written in one flat plane;
+ * demoArt.ts lifts them into 3D and draws the body, muscles and equipment.
  *
  * Coordinates: a 240 × 200 box, y pointing down, angles in degrees where 0° is
  * "to the right" and 90° is "down". The floor sits at y = FLOOR_Y.
@@ -64,30 +64,44 @@ export type Tone =
   /** Used with opacity for light and shadow. */
   | 'hi' | 'shade';
 
+/** A point in the 3D scene: x forward (the way the figure faces), y down, z across the body (towards the camera). */
+export type V3 = [number, number, number];
+
+/**
+ * Equipment. Positions are in the same 2D plane as the pose; the artwork lifts
+ * them into 3D. `z` (lines, circles) and `depth` (rectangles) say where they sit
+ * across the body: lines and circles at each listed z, rectangles extruded ±depth.
+ */
 export type Kit =
-  /** A barbell seen end-on (side view): a plate. */
+  /** A barbell across the body through this point (plates at both ends). */
   | { t: 'plate'; at: Anchor; r?: number; layer?: Layer }
-  /** A barbell seen from the front: bar with plates at both ends. */
+  /** A barbell seen from the front: same as 'plate', with the plates `half` from the middle. */
   | { t: 'barFront'; at: Anchor; half?: number; layer?: Layer }
-  /** A dumbbell seen end-on. */
-  | { t: 'dumbbell'; at: Anchor; layer?: Layer }
-  /** A dumbbell seen along its side (handle visible), turned to `rot` degrees. */
-  | { t: 'dumbbellSide'; at: Anchor; rot?: number; align?: 'forearmN' | 'forearmF'; layer?: Layer }
+  /** A dumbbell held with the handle across the body (one in each hand unless `one`). */
+  | { t: 'dumbbell'; at: Anchor; one?: boolean; layer?: Layer }
+  /** A dumbbell with the handle along `rot` degrees in the pose plane (or square to the forearm). */
+  | { t: 'dumbbellSide'; at: Anchor; rot?: number; align?: 'forearmN' | 'forearmF'; one?: boolean; layer?: Layer }
   | { t: 'kettlebell'; at: Anchor; layer?: Layer }
   | { t: 'wheel'; at: Anchor; r?: number; layer?: Layer }
   /** A cable from a fixed pulley to a moving handle. */
   | { t: 'cable'; from: Pt; at: Anchor; layer?: Layer }
   /** A skipping rope swung around the body by the hands. */
   | { t: 'rope'; center: Pt; rx: number; ry: number; layer?: Layer }
-  /** A rectangle (optionally attached to an anchor and rotated about its centre). */
-  | { t: 'rect'; x: number; y: number; w: number; h: number; r?: number; rot?: number; at?: Anchor; tone?: Tone; layer?: Layer }
-  | { t: 'line'; a: Pt; b: Pt; w: number; at?: Anchor; tone?: Tone; layer?: Layer }
-  | { t: 'circle'; c: Pt; r: number; at?: Anchor; tone?: Tone; layer?: Layer };
+  /** A block (bench pad, seat, plate): a rectangle in the pose plane, optionally attached to an anchor and rotated about its centre. */
+  | { t: 'rect'; x: number; y: number; w: number; h: number; r?: number; rot?: number; at?: Anchor; tone?: Tone; depth?: number; layer?: Layer }
+  /** A post, rail or frame tube. */
+  | { t: 'line'; a: Pt; b: Pt; w: number; at?: Anchor; tone?: Tone; z?: number[]; layer?: Layer }
+  /** A roller, bar end, pulley or flywheel: a cylinder across the body (or along `axis`), `len` either side of its centre. `len: 0`: a ball. */
+  | { t: 'circle'; c: Pt; r: number; at?: Anchor; tone?: Tone; z?: number[]; len?: number; axis?: 'x' | 'z'; layer?: Layer }
+  /** A block placed directly in 3D. */
+  | { t: 'box3'; a: V3; b: V3; tone?: Tone; layer?: Layer }
+  /** A tube placed directly in 3D. */
+  | { t: 'tube3'; a: V3; b: V3; r: number; tone?: Tone; layer?: Layer };
 
 export type Layer = 'back' | 'mid' | 'front';
 
 export interface Demo {
-  /** Side view (default) shows depth with a darker far side; front view is symmetric. */
+  /** The plane the pose is written in: side (default) or front. The drawing then lifts it into 3D. */
   view?: 'side' | 'front';
   keys: Pose[];
   /** ease: pause on each key and ease between them; smooth: one continuous loop. */
@@ -98,15 +112,23 @@ export interface Demo {
   farPhase?: number;
   kit?: Kit[];
   floor?: boolean;
-  /** Front view: which side of the body faces the camera (decides which muscles can be seen). Default 'front'. */
+  /** Front view: which side of the body faced the camera in the flat drawing. */
   facing?: 'front' | 'back';
+  /** Front view drawn from above (a figure lying face up): the body's height in 3D. */
+  top?: number;
+  /** Front views: the lower legs angle backwards (knees bent behind the body, as when hanging). */
+  shinBack?: boolean;
+  /** Hands hold a bar this far either side of the middle (side views). */
+  grip?: number;
+  /** Side views: which way the elbows point, as [forward, up] in the body's own frame (they also turn a little outwards). Default: as drawn. */
+  elbow?: Pt;
+  /** Camera: three-quarter front or three-quarter rear. Default: whichever shows the main muscles. */
+  camera?: 'front' | 'rear';
+  /** Camera height in degrees above level. Default 16. */
+  pitch?: number;
   /** Front view: draw the legs over the body (knees pulled up towards the camera). */
   legsInFront?: boolean;
-  /** The visible area [x, y, w, h]; keep the 6:5 shape. Default DEFAULT_BOX. */
-  box?: [number, number, number, number];
 }
-
-export const DEFAULT_BOX: [number, number, number, number] = [0, 0, VIEW_W, VIEW_H];
 
 // ── Geometry ────────────────────────────────────────────────────────────────
 
