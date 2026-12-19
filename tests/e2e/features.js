@@ -274,7 +274,8 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     check('guides: muscle map drawn', (await page.getByRole('img', { name: /Muscles worked/ }).count()) > 0);
     const demo = page.getByRole('img', { name: /Animated demonstration of back squat/ });
     check('demos: animated figure shown for the exercise', (await demo.count()) === 1);
-    const frame = async () => demo.locator('svg').first().innerHTML();
+    check('demos: realistic 3D figure drawn', (await demo.locator('canvas').count()) === 1);
+    const frame = async () => (await demo.screenshot()).toString('base64');
     const f1 = await frame(); await page.waitForTimeout(450);
     check('demos: the figure moves', (await frame()) !== f1);
     await shot('exercise-demo');

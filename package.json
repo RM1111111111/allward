@@ -13,6 +13,7 @@
     "expo-constants": "~58.0.16",
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
+    "expo-gl": "~58.0.4",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
@@ -31,11 +32,13 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
+    "three": "^0.187.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "@types/three": "^0.187.0",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "typescript": "~6.0.3"
@@ -57,11 +60,15 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^three$": "<rootDir>/node_modules/three/build/three.module.js"
     },
     "testMatch": [
       "<rootDir>/tests/**/*.test.ts",
       "<rootDir>/tests/**/*.test.tsx"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|three)"
     ]
   }
 }

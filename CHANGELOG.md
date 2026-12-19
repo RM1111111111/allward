@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise demonstrations use a realistic 3D human (Dec 2026)
+- The drawn figure is replaced by a real 3D human body (about 13,000 points, 27,000 triangles) with true anatomy: collarbones, chest, abs, back, glutes, knees, hands with fingers and feet with toes. It is shown as a smooth white mannequin with a plain head and dark shorts, in the same white-and-green style.
+- Muscles are painted straight onto the body's surface with crisp, smooth edges. Main muscles bright green, helping muscles pale green; a soft line separates them from the white skin.
+- The body is posed from the same 47 movements: arms and legs bend at the real joints, hands close round bars, dumbbells and handles, hands lie flat on the floor in push-ups and planks, and feet stay on the floor.
+- Soft studio lighting, gentle shading in creases and a soft shadow on the floor. Equipment (bars, plates, dumbbells, benches, cables, rope) is solid 3D and follows the hands.
+- Drawn on the phone's graphics chip with `expo-gl` (included in Expo Go) and three.js. If 3D can't run on a device or browser, the demo falls back to the drawn figure automatically.
+- Body source: the MakeHuman base body and skeleton, released as CC0 (public domain); see `docs/THIRD_PARTY.md`. `scripts/human/build_human.py` rebuilds the model file.
+- Tests: 10 new unit tests (model data, muscle placement, pose solver, grips on the bar, feet on the floor, framing). The browser check now confirms the 3D figure is drawn and moves, pauses and resumes.
+- Not yet checked on a real phone; the web download is about 1.5 MB larger (three.js plus the body: 3.0 MB → 4.5 MB).
 ### Changed — Exercise demonstrations restyled: clean white figure, green muscles (Dec 2026)
 - A clean, smooth look: a pale white mannequin with soft 3D shading (light from above, gently darker towards the edges of each limb) instead of black outlines; dark shorts; a plain mannequin head; bare feet; dark grey equipment.
 - Muscles are clearer, solid green areas, and muscles with several parts show each part: six-pack blocks, the three front-thigh muscles, both calf heads, both hamstrings, both triceps heads, the two strips of the lower back. Helping muscles stay pale green.

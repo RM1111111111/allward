@@ -67,7 +67,7 @@ const pt = (p: Pt) => `${r1(p[0])} ${r1(p[1])}`;
 
 // ── Camera ──────────────────────────────────────────────────────────────────
 
-interface Cam {
+export interface Cam {
   /** Screen right, screen down and towards the camera, as 3D unit vectors. */
   R: V3; D: V3; V: V3;
   /** Towards the light. */
@@ -487,8 +487,8 @@ export function cameraFor(demo: Demo, muscles: DemoMuscles): 'front' | 'rear' {
 
 // ── Lifting the pose into 3D ────────────────────────────────────────────────
 
-interface Limb3 { root: V3; mid: V3; end: V3; tip: V3; side: 1 | -1 }
-interface Skel {
+export interface Limb3 { root: V3; mid: V3; end: V3; tip: V3; side: 1 | -1 }
+export interface Skel {
   hip: V3; top: V3;
   /** Body forward (chest direction) and across (to +z). */
   fwd: V3; across: V3;
@@ -893,11 +893,25 @@ function dumbbell(c: Cam, centre: V3, axis: V3): Item {
   return { depth: depthOf(c, centre), shapes };
 }
 
-function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): Item[] {
+/**
+ * Equipment as simple 3D solids, shared by the drawn (SVG) figure and the
+ * rendered 3D figure. Positions are in the demo's 3D space (x forward, y down, z across).
+ */
+export type Prim =
+  | { k: 'tube'; a: V3; b: V3; r: number; tone: Tone }
+  | { k: 'cyl'; c: V3; axis: V3; r: number; half: number; tone: Tone; detail?: 'plate' | 'plain' | 'wheel' }
+  | { k: 'block'; corners: V3[]; tone: Tone }
+  | { k: 'barbell'; c: V3; axis: V3; plateR: number; plateAt: number }
+  | { k: 'dumbbell'; c: V3; axis: V3 }
+  | { k: 'bell'; hand: V3; fore: V3 }
+  | { k: 'rope'; pts: V3[] }
+  | { k: 'ball'; c: V3; r: number; tone: Tone };
+
+export function kitPrims(k: Kit, j: Joints, s: Skel, t: number, demo: Demo): Prim[] {
   const view = demo.view ?? 'side';
   const across: V3 = view === 'side' ? [0, 0, 1] : s.out;
-  // Across the body for bars and handles: z in side views; the body's own side-to-side in front views.
-  const bodyAcross: V3 = view === 'side' ? [0, 0, 1] : [0, 0, 1];
+  // Across the body for bars and handles.
+  const bodyAcross: V3 = [0, 0, 1];
   switch (k.t) {
     case 'plate':
     case 'barFront': {
@@ -905,12 +919,12 @@ function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): It
         ? (view === 'side' ? [s.arms[0].end[0], s.arms[0].end[1], 0] as V3 : mul3(add3(s.arms[0].end, s.arms[1].end), 0.5))
         : anchor3(k.at, j, s);
       const r = k.t === 'plate' ? (k.r ?? 16) : 15;
-      return barbell(c, centre, bodyAcross, r, k.t === 'barFront' ? (k.half ?? 46) + 4 : 46);
+      return [{ k: 'barbell', c: centre, axis: bodyAcross, plateR: r, plateAt: k.t === 'barFront' ? (k.half ?? 46) + 4 : 46 }];
     }
     case 'dumbbell':
     case 'dumbbellSide': {
       const hands = k.at === 'handN' ? (k.one || view !== 'side' ? [0] : [0, 1]) : k.at === 'handF' ? [1] : [0];
-      return hands.map((h) => {
+      return hands.map((h): Prim => {
         const centre = s.arms[h].end;
         let axis: V3;
         if (k.t === 'dumbbell') axis = view === 'side' ? [0, 0, 1] : view === 'front' && demo.top === undefined ? [1, 0, 0] : [0, -1, 0];
@@ -919,59 +933,46 @@ function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): It
           const fore = nrm3(sub3(a.end, a.mid));
           axis = nrm3(cross3(fore, [0, 0, 1]), [1, 0, 0]);
         } else axis = s.dirOf(dir(k.rot ?? 0));
-        return dumbbell(c, centre, axis);
+        return { k: 'dumbbell', c: centre, axis };
       });
     }
     case 'kettlebell': {
       const h = mul3(add3(s.arms[0].end, s.arms[1].end), 0.5);
       const hand = view === 'side' ? [s.arms[0].end[0], s.arms[0].end[1], 0] as V3 : h;
-      const fore = nrm3(sub3(s.arms[0].end, s.arms[0].mid));
-      const body = add3(hand, mul3(fore, 11));
-      const ring: Pt[] = Array.from({ length: 20 }, (_, i) => {
-        const a = (i / 20) * 2 * Math.PI;
-        return project(c, add3(add3(hand, mul3(fore, 3)), add3(mul3(fore, Math.cos(a) * -4.5), mul3([0, 0, 1], Math.sin(a) * 5.5))));
-      });
-      const B = project(c, body);
-      return [{
-        depth: depthOf(c, body),
-        shapes: [
-          path(smoothClosed(ring), 'kit', { stroke: 2.6, fill: false }),
-          circle(B, 9.5, 'kit'),
-          circle(add2(B, [2.4, 2.6]), 8, 'shade', 0.25),
-          ellipse(add2(B, [-3, -3.4]), 3.4, 2.2, -30, 'hi', 0.25),
-        ],
-      }];
+      return [{ k: 'bell', hand, fore: nrm3(sub3(s.arms[0].end, s.arms[0].mid)) }];
     }
     case 'wheel': {
       const centre: V3 = view === 'side' ? [s.arms[0].end[0], s.arms[0].end[1], 0] : anchor3(k.at, j, s);
       const r = k.r ?? 8;
-      return [tube(c, add3(centre, [0, 0, -15]), add3(centre, [0, 0, 15]), 1.5, 'kitLight'), cylinder(c, centre, [0, 0, 1], r, 3.2, 'kitDark', 'wheel')];
+      return [
+        { k: 'tube', a: add3(centre, [0, 0, -15]), b: add3(centre, [0, 0, 15]), r: 1.5, tone: 'kitLight' },
+        { k: 'cyl', c: centre, axis: [0, 0, 1], r, half: 3.2, tone: 'kitDark', detail: 'wheel' },
+      ];
     }
     case 'cable': {
       const from = s.at(k.from);
       const hN = s.arms[0].end, hF = s.arms[1].end;
       const single = view !== 'side' || k.at === 'handF';
       const to = single ? anchor3(k.at, j, s) : mul3(add3(hN, hF), 0.5);
-      const pulleyAt: V3 = view === 'side' ? from : from;
-      const items: Item[] = [tube(c, pulleyAt, to, 0.6, 'kitLight'), cylinder(c, pulleyAt, view === 'side' ? [0, 0, 1] : [1, 0, 0], 4.2, 1.6, 'frame', 'wheel')];
-      if (!single && len3(sub3(hN, hF)) > 8) items.push(tube(c, hN, hF, 1.5, 'kit'));
-      else items.push(cylinder(c, to, [0, 0, 1], 2.4, 3, 'kit'));
-      return items;
+      const out: Prim[] = [
+        { k: 'tube', a: from, b: to, r: 0.6, tone: 'kitLight' },
+        { k: 'cyl', c: from, axis: view === 'side' ? [0, 0, 1] : [1, 0, 0], r: 4.2, half: 1.6, tone: 'frame', detail: 'wheel' },
+      ];
+      if (!single && len3(sub3(hN, hF)) > 8) out.push({ k: 'tube', a: hN, b: hF, r: 1.5, tone: 'kit' });
+      else out.push({ k: 'cyl', c: to, axis: [0, 0, 1], r: 2.4, half: 3, tone: 'kit' });
+      return out;
     }
     case 'rope': {
       const hN = s.arms[0].end, hF = s.arms[1].end;
       const ang = t * 360 + 90;
-      const p2: Pt = add2(k.center, [Math.cos(ang * RAD) * k.rx, Math.sin(ang * RAD) * k.ry]);
-      const p = s.at(p2);
+      const p = s.at(add2(k.center, [Math.cos(ang * RAD) * k.rx, Math.sin(ang * RAD) * k.ry]));
       // The rope hangs from both hands through the swing point: a smooth curve of points along it.
-      const A = project(c, hN), B = project(c, hF), P = project(c, p);
-      const ctrl = sub2(mul2(P, 2), mul2(add2(A, B), 0.5));
-      const pts: Pt[] = Array.from({ length: 13 }, (_, i) => {
+      const ctrl = sub3(mul3(p, 2), mul3(add3(hN, hF), 0.5));
+      const pts = Array.from({ length: 13 }, (_, i): V3 => {
         const u = i / 12;
-        return add2(add2(mul2(A, (1 - u) * (1 - u)), mul2(ctrl, 2 * u * (1 - u))), mul2(B, u * u));
+        return add3(add3(mul3(hN, (1 - u) * (1 - u)), mul3(ctrl, 2 * u * (1 - u))), mul3(hF, u * u));
       });
-      if (boundsSink) boundsSink.push(...pts);
-      return [{ depth: depthOf(c, p), shapes: [path(smoothOpen(pts), 'kitLight', { stroke: 1.6, fill: false })] }];
+      return [{ k: 'rope', pts }];
     }
     case 'rect': {
       const o: Pt = k.at ? anchor2(k.at, j) : [0, 0];
@@ -979,43 +980,84 @@ function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): It
       const u = dir(k.rot ?? 0), v = dir((k.rot ?? 0) + 90);
       const corners2: Pt[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => add2([cx, cy], add2(mul2(u, (a * k.w) / 2), mul2(v, (b * k.h) / 2))));
       const depth = k.depth ?? (demo.top !== undefined ? 8 : 13);
+      const pts = corners2.map((q) => s.at(q));
       if (demo.top !== undefined) {
         // Seen from above: the rectangle is the top of a block under the body.
         const y0 = demo.top + 10;
-        const pts = corners2.map((q) => s.at(q));
-        return [block(c, [...pts.map((p) => [p[0], y0, p[2]] as V3), ...pts.map((p) => [p[0], y0 + depth, p[2]] as V3)], k.tone ?? 'pad')];
+        return [{ k: 'block', corners: [...pts.map((p) => [p[0], y0, p[2]] as V3), ...pts.map((p) => [p[0], y0 + depth, p[2]] as V3)], tone: k.tone ?? 'pad' }];
       }
-      const pts = corners2.map((q) => s.at(q));
-      return [block(c, [...pts.map((p) => add3(p, mul3(across, -depth))), ...pts.map((p) => add3(p, mul3(across, depth)))], k.tone ?? 'pad')];
+      return [{ k: 'block', corners: [...pts.map((p) => add3(p, mul3(across, -depth))), ...pts.map((p) => add3(p, mul3(across, depth)))], tone: k.tone ?? 'pad' }];
     }
     case 'line': {
       const o: Pt = k.at ? anchor2(k.at, j) : [0, 0];
       const a = s.at(add2(o, k.a)), b = s.at(add2(o, k.b));
-      return (k.z ?? [0]).map((z) => tube(c, add3(a, mul3(across, z)), add3(b, mul3(across, z)), k.w / 2, k.tone ?? 'frame'));
+      return (k.z ?? [0]).map((z): Prim => ({ k: 'tube', a: add3(a, mul3(across, z)), b: add3(b, mul3(across, z)), r: k.w / 2, tone: k.tone ?? 'frame' }));
     }
     case 'circle': {
       const base = k.at === 'kneeN' || k.at === 'ankleN' ? anchor3(k.at, j, s) : k.at ? s.at(anchor2(k.at, j)) : [0, 0, 0] as V3;
       const centre0 = k.at === 'kneeN' || k.at === 'ankleN' ? add3([base[0], base[1], 0], s.dirOf(k.c)) : s.at(add2(k.at ? anchor2(k.at, j) : [0, 0], k.c));
-      if (k.len === 0) {
-        const centre = k.at === 'hands' ? anchor3('hands', j, s) : centre0;
-        const C = project(c, centre);
-        return [{
-          depth: depthOf(c, centre) + 6,
-          shapes: [circle(C, k.r, k.tone ?? 'kit'), circle(add2(C, [k.r * 0.22, k.r * 0.26]), k.r * 0.82, 'shade', 0.25), ellipse(add2(C, [-k.r * 0.32, -k.r * 0.36]), k.r * 0.36, k.r * 0.24, -30, 'hi', 0.25)],
-        }];
-      }
+      if (k.len === 0) return [{ k: 'ball', c: k.at === 'hands' ? anchor3('hands', j, s) : centre0, r: k.r, tone: k.tone ?? 'kit' }];
       const axis: V3 = k.axis === 'x' ? [1, 0, 0] : across;
       const big = k.r >= 12;
       const half = k.len ?? (big ? 3 : 10);
-      return (k.z ?? [0]).map((z) => cylinder(c, add3(centre0, mul3(across, z)), axis, k.r, half, k.tone ?? 'kit', big ? 'wheel' : 'plain'));
+      return (k.z ?? [0]).map((z): Prim => ({ k: 'cyl', c: add3(centre0, mul3(across, z)), axis, r: k.r, half, tone: k.tone ?? 'kit', detail: big ? 'wheel' : 'plain' }));
     }
     case 'box3': {
       const [a, b] = [k.a, k.b];
       const corners: V3[] = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
-      return [block(c, corners, k.tone ?? 'pad')];
+      return [{ k: 'block', corners, tone: k.tone ?? 'pad' }];
     }
-    case 'tube3': return [tube(c, k.a, k.b, k.r, k.tone ?? 'frame')];
+    case 'tube3': return [{ k: 'tube', a: k.a, b: k.b, r: k.r, tone: k.tone ?? 'frame' }];
   }
+}
+
+/** Equipment that stays put behind the body (frames, benches, floor items). */
+export function kitIsFixed(k: Kit): boolean {
+  return (k.t === 'rect' || k.t === 'line' || k.t === 'circle' || k.t === 'box3' || k.t === 'tube3') && (k.layer ?? 'mid') === 'back';
+}
+
+function kettlebellItem(c: Cam, hand: V3, fore: V3): Item {
+  const body = add3(hand, mul3(fore, 11));
+  const ring: Pt[] = Array.from({ length: 20 }, (_, i) => {
+    const a = (i / 20) * 2 * Math.PI;
+    return project(c, add3(add3(hand, mul3(fore, 3)), add3(mul3(fore, Math.cos(a) * -4.5), mul3([0, 0, 1], Math.sin(a) * 5.5))));
+  });
+  const B = project(c, body);
+  return {
+    depth: depthOf(c, body),
+    shapes: [
+      path(smoothClosed(ring), 'kit', { stroke: 2.6, fill: false }),
+      circle(B, 9.5, 'kit'),
+      circle(add2(B, [2.4, 2.6]), 8, 'shade', 0.25),
+      ellipse(add2(B, [-3, -3.4]), 3.4, 2.2, -30, 'hi', 0.25),
+    ],
+  };
+}
+
+function primItems(c: Cam, p: Prim): Item[] {
+  switch (p.k) {
+    case 'tube': return [tube(c, p.a, p.b, p.r, p.tone)];
+    case 'cyl': return [cylinder(c, p.c, p.axis, p.r, p.half, p.tone, p.detail)];
+    case 'block': return [block(c, p.corners, p.tone)];
+    case 'barbell': return barbell(c, p.c, p.axis, p.plateR, p.plateAt);
+    case 'dumbbell': return [dumbbell(c, p.c, p.axis)];
+    case 'bell': return [kettlebellItem(c, p.hand, p.fore)];
+    case 'rope': {
+      const pts = p.pts.map((q) => project(c, q));
+      return [{ depth: depthOf(c, p.pts[6]), shapes: [path(smoothOpen(pts), 'kitLight', { stroke: 1.6, fill: false })] }];
+    }
+    case 'ball': {
+      const C = project(c, p.c), r = p.r;
+      return [{
+        depth: depthOf(c, p.c) + 6,
+        shapes: [circle(C, r, p.tone), circle(add2(C, [r * 0.22, r * 0.26]), r * 0.82, 'shade', 0.25), ellipse(add2(C, [-r * 0.32, -r * 0.36]), r * 0.36, r * 0.24, -30, 'hi', 0.25)],
+      }];
+    }
+  }
+}
+
+function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): Item[] {
+  return kitPrims(k, j, s, t, demo).flatMap((p) => primItems(c, p));
 }
 
 // ── Putting it together ─────────────────────────────────────────────────────
@@ -1037,7 +1079,7 @@ function render(demo: Demo, t: number, muscles: DemoMuscles, painted?: Set<Muscl
   for (const k of demo.kit ?? []) {
     const items = kitItems(cam, k, j, s, wrap(t), demo);
     if (k.layer === 'front') for (const i of items) i.depth += 4;
-    const fixed = (k.t === 'rect' || k.t === 'line' || k.t === 'circle' || k.t === 'box3' || k.t === 'tube3') && (k.layer ?? 'mid') === 'back';
+    const fixed = kitIsFixed(k);
     (fixed ? back : sorted).push(...items);
   }
   if (demo.floor !== false) {
@@ -1056,6 +1098,22 @@ function render(demo: Demo, t: number, muscles: DemoMuscles, painted?: Set<Muscl
   for (const i of sorted) out.push(...i.shapes);
   return out.filter((x) => x.type !== 'path' || x.d);
 }
+
+/** The posed body in 3D at time t, and the 2D joints it was lifted from. */
+export function demoBody(demo: Demo, t: number): { j: Joints; s: Skel } {
+  const p = poseAt(demo, t);
+  const far = demo.farPhase ? poseAt(demo, t + demo.farPhase) : undefined;
+  const j = solvePose(p, demo.view ?? 'side', far);
+  return { j, s: liftPose(demo, j) };
+}
+
+/** The camera a demo is seen through (screen right, down, towards the viewer, and the light). */
+export function demoCamera(demo: Demo, muscles: DemoMuscles): Cam {
+  return makeCam(cameraFor(demo, muscles) === 'rear', demo.pitch ?? 14);
+}
+
+/** The point that stays fixed on screen; screen = PIVOT + (p − PIVOT)·(R, D). */
+export const CAMERA_PIVOT = PIVOT;
 
 /** Everything to draw at time t, back to front. */
 export function demoShapes(demo: Demo, t: number, muscles: DemoMuscles): Shape[] {

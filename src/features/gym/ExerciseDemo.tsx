@@ -10,6 +10,7 @@ import { stillTime, type Tone } from './demoRig';
 import { demoShapes, demoView, type DemoMuscles, type Shape } from './demoArt';
 import { EXERCISE_DEMOS } from './demos';
 import { guideFor } from './guides';
+import { canRender3D, HumanDemo } from './human/HumanDemo';
 import type { Exercise } from './types';
 
 /** Frames drawn per second. Plenty for these movements and kind to the battery. */
@@ -37,6 +38,8 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
   const [slow, setSlow] = useState(false);
   const [t, setT] = useState(() => (demo ? stillTime(demo) : 0));
   const [focused, setFocused] = useState(true);
+  // The realistic 3D figure where the device can draw it; the drawn figure otherwise.
+  const [use3D, setUse3D] = useState(() => canRender3D());
   const [active, setActive] = useState(AppState.currentState === 'active');
   const clock = useRef({ t: 0, last: 0 });
 
@@ -113,7 +116,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
 
   if (!demo || !view) return null;
   const chipBg = mix(colors.surfaceRaised, colors.text, scheme === 'dark' ? 0.08 : 0.07);
-  const shapes = demoShapes(demo, t, muscles);
+  const shapes = use3D ? [] : demoShapes(demo, t, muscles);
   const box = view.box;
 
   return (
@@ -124,6 +127,17 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
         accessibilityLabel={`Animated demonstration of ${exercise.name.toLowerCase()}${working ? '. The main working muscles are highlighted' : ''}.`}
         style={{ width: '100%', aspectRatio: box[2] / box[3] }}
       >
+        {use3D ? (
+          <HumanDemo
+            key={`${exercise.id}-${scheme}`}
+            demo={demo}
+            muscles={muscles}
+            t={t}
+            palette={palette}
+            background={colors.surfaceRaised}
+            onFail={() => setUse3D(false)}
+          />
+        ) : (
         <Svg width="100%" height="100%" viewBox={box.join(' ')}>
           <Defs>
             <RadialGradient id={spotId} cx="50%" cy="42%" rx="62%" ry="62%">
@@ -134,6 +148,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
           <Rect x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill={`url(#${spotId})`} />
           {shapes.map((s, i) => renderShape(s, i, palette, spotId))}
         </Svg>
+        )}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.sm, paddingBottom: spacing.sm }}>
         <AppText variant="caption" tone="tertiary" style={{ flex: 1 }}>{working ? (helping ? 'Bright green: main muscles. Pale green: helping muscles.' : 'Green shows the main muscles working.') : 'Watch the movement, then follow the steps below.'}</AppText>
