@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise demonstrations restyled: clean white figure, green muscles (Dec 2026)
+- A clean, smooth look: a pale white mannequin with soft 3D shading (light from above, gently darker towards the edges of each limb) instead of black outlines; dark shorts; a plain mannequin head; bare feet; dark grey equipment.
+- Muscles are clearer, solid green areas, and muscles with several parts show each part: six-pack blocks, the three front-thigh muscles, both calf heads, both hamstrings, both triceps heads, the two strips of the lower back. Helping muscles stay pale green.
+- Smoother movement: each rep now speeds up and slows down gently (sine easing) instead of a sudden burst in the middle.
+- The camera turns 34° instead of 42°, so more of the front (or back) of the body faces you.
+- Original ALLWARD artwork drawn by the app, in this style; no images are copied from other apps.
+- Tests: checks for the shading ramps and the shorts; the floor check allows toes to touch the floor.
 ### Changed — Exercise demonstrations in 3D (Dec 2026)
 - The animated figure is now drawn in 3D and seen from a three-quarter angle (about 42° round and a little from above), so both arms, both legs, the chest or back and the face can all be seen at once instead of a flat side view.
 - A more muscular, realistic build: broad shoulders and lats, narrow waist, full chest, round deltoids, biceps and triceps, quads with a sweep, calves; lit from above with shading that wraps round each muscle; six-pack, chest, spine, shoulder-blade and limb definition lines; ears, nose, eyes and short hair; outlines only along the sides of limbs, so joints read as one body.

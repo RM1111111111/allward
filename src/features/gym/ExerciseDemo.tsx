@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, Pressable, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, Line, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Ellipse, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useFocusEffect } from 'expo-router';
 import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -81,21 +81,23 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
     const gym = ensureContrast(FEATURE_MAP.gym.color, bg, 2.2);
     const dark = scheme === 'dark';
     const ink = colors.text;
-    const body = mix(bg, ink, dark ? 0.76 : 0.3);
+    // A clean pale mannequin: near-white on the dark card, light grey on the light one.
+    const body = dark ? mix(ink, '#FFFFFF', 0.4) : mix(bg, ink, 0.16);
     const bodyFar = mix(bg, ink, dark ? 0.34 : 0.15);
     return {
       body,
       bodyFar,
       // Dark mode: outlines a shade darker than the card, like a cut-out; light mode: a soft ink line.
-      bodyLine: dark ? mix(bg, '#000000', 0.5) : mix(bg, ink, 0.62),
+      bodyLine: dark ? mix(bg, '#000000', 0.5) : mix(bg, ink, 0.45),
       hair: mix(bg, ink, dark ? 0.22 : 0.7),
+      shorts: mix(bg, ink, dark ? 0.2 : 0.62),
       shoe: mix(bg, ink, dark ? 0.3 : 0.6),
       sole: mix(bg, ink, dark ? 0.86 : 0.04),
       work: gym,
       work2: mix(body, gym, dark ? 0.45 : 0.4),
       workFar: mix(bodyFar, gym, 0.55),
       work2Far: mix(bodyFar, gym, 0.28),
-      kit: mix(bg, colors.textTertiary, dark ? 0.9 : 0.85),
+      kit: mix(bg, ink, dark ? 0.32 : 0.5),
       kitDark: mix(bg, ink, dark ? 0.17 : 0.55),
       kitLight: mix(bg, ink, dark ? 0.62 : 0.32),
       pad: mix(bg, ink, dark ? 0.15 : 0.6),
@@ -130,7 +132,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
             </RadialGradient>
           </Defs>
           <Rect x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill={`url(#${spotId})`} />
-          {shapes.map((s, i) => renderShape(s, i, palette))}
+          {shapes.map((s, i) => renderShape(s, i, palette, spotId))}
         </Svg>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.sm, paddingBottom: spacing.sm }}>
@@ -167,7 +169,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
   );
 }
 
-function renderShape(s: Shape, key: number, p: Record<Tone, string>) {
+function renderShape(s: Shape, key: number, p: Record<Tone, string>, prefix: string) {
   const c = p[s.tone];
   const opacity = s.opacity;
   if (s.type === 'circle') return <Circle key={key} cx={s.cx} cy={s.cy} r={s.r} fill={c} opacity={opacity} />;
@@ -175,16 +177,31 @@ function renderShape(s: Shape, key: number, p: Record<Tone, string>) {
     return <Ellipse key={key} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={c} opacity={opacity} transform={s.rot ? `rotate(${s.rot} ${s.cx} ${s.cy})` : undefined} />;
   }
   if (s.type === 'line') return <Line key={key} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={c} strokeWidth={s.w} strokeLinecap="round" opacity={opacity} />;
+  // Shading ramps and clipping outlines get their own ids, one per shape.
+  const gradId = s.grad ? `${prefix}g${key}` : undefined;
+  const clipId = s.clip ? `${prefix}c${key}` : undefined;
   return (
-    <Path
-      key={key}
-      d={s.d}
-      fill={s.fill === false ? 'none' : c}
-      stroke={s.stroke ? p[s.strokeTone ?? s.tone] : undefined}
-      strokeWidth={s.stroke || undefined}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      opacity={opacity}
-    />
+    <React.Fragment key={key}>
+      {(s.grad || s.clip) && (
+        <Defs>
+          {s.grad && (
+            <LinearGradient id={gradId} gradientUnits="userSpaceOnUse" x1={s.grad.x1} y1={s.grad.y1} x2={s.grad.x2} y2={s.grad.y2}>
+              {s.grad.stops.map((g, i) => <Stop key={i} offset={g.o} stopColor={p[g.tone]} stopOpacity={g.a} />)}
+            </LinearGradient>
+          )}
+          {s.clip && <ClipPath id={clipId}><Path d={s.clip} /></ClipPath>}
+        </Defs>
+      )}
+      <Path
+        d={s.d}
+        fill={s.fill === false ? 'none' : gradId ? `url(#${gradId})` : c}
+        stroke={s.stroke ? p[s.strokeTone ?? s.tone] : undefined}
+        strokeWidth={s.stroke || undefined}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity={opacity}
+        clipPath={clipId ? `url(#${clipId})` : undefined}
+      />
+    </React.Fragment>
   );
 }

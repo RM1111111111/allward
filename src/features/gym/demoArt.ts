@@ -24,8 +24,12 @@ import {
 } from './demoRig';
 import type { Muscle } from './guides';
 
+/** A straight colour ramp from (x1, y1) to (x2, y2): stops at 0–1 along it, each a tone at an opacity. */
+export interface Grad { x1: number; y1: number; x2: number; y2: number; stops: { o: number; tone: Tone; a: number }[] }
+
 export type Shape =
-  | { type: 'path'; d: string; tone: Tone; stroke?: number; strokeTone?: Tone; fill?: boolean; opacity?: number }
+  /** `grad`: filled with that ramp instead of the flat tone. `clip`: drawn only inside this outline. */
+  | { type: 'path'; d: string; tone: Tone; stroke?: number; strokeTone?: Tone; fill?: boolean; opacity?: number; grad?: Grad; clip?: string }
   | { type: 'circle'; cx: number; cy: number; r: number; tone: Tone; opacity?: number }
   | { type: 'ellipse'; cx: number; cy: number; rx: number; ry: number; rot: number; tone: Tone; opacity?: number }
   | { type: 'line'; x1: number; y1: number; x2: number; y2: number; w: number; tone: Tone; opacity?: number };
@@ -74,7 +78,7 @@ interface Cam {
 /** The point of the scene that stays at the same place on screen whatever the camera. */
 const PIVOT: V3 = [120, 100, 0];
 /** How far round from a pure side view the camera turns (degrees). */
-const YAW = 42;
+const YAW = 34;
 
 function makeCam(rear: boolean, pitch: number): Cam {
   const f = (rear ? -YAW : YAW) * RAD;
@@ -156,9 +160,8 @@ const circle = (c: Pt, r: number, tone: Tone, opacity?: number): Shape => ({ typ
 const ellipse = (c: Pt, rx: number, ry: number, rot: number, tone: Tone, opacity?: number): Shape => ({ type: 'ellipse', cx: r1(c[0]), cy: r1(c[1]), rx: r1(rx), ry: r1(ry), rot: r1(rot), tone, ...(opacity !== undefined ? { opacity } : {}) });
 const line = (a: Pt, b: Pt, w: number, tone: Tone, opacity?: number): Shape => ({ type: 'line', x1: r1(a[0]), y1: r1(a[1]), x2: r1(b[0]), y2: r1(b[1]), w: r1(w), tone, ...(opacity !== undefined ? { opacity } : {}) });
 
-const HI_OPACITY = 0.2;
-const SHADE_OPACITY = 0.24;
-const LINE_OPACITY = 0.32;
+const HI_OPACITY = 0.22;
+const LINE_OPACITY = 0.16;
 
 // ── Body parts ──────────────────────────────────────────────────────────────
 
@@ -169,7 +172,7 @@ const LINE_OPACITY = 0.32;
  */
 interface Profile { t: number[]; f: number[]; b: number[]; w: number[] }
 
-type PartName = 'torso' | 'upperArm' | 'forearm' | 'thigh' | 'shin' | 'head' | 'neck' | 'hand' | 'shoe';
+type PartName = 'torso' | 'upperArm' | 'forearm' | 'thigh' | 'shin' | 'head' | 'neck' | 'hand' | 'foot';
 
 const PROFILES: Record<PartName, Profile> = {
   // Hips (0) to the shoulder line (1): glutes, narrow waist, ribcage, lats and chest, then traps.
@@ -191,8 +194,8 @@ const PROFILES: Record<PartName, Profile> = {
   neck: { t: [0, 1], f: [6.2, 5.2], b: [7.4, 5.6], w: [8.6, 5.8] },
   // Wrist to fingertips.
   hand: { t: [0, 0.3, 0.7, 1], f: [3.2, 3.8, 3.2, 2], b: [3, 3.4, 2.8, 1.8], w: [4, 4.6, 4.3, 3] },
-  // Heel to toe; "front" is the top of the foot.
-  shoe: { t: [0, 0.22, 0.55, 0.85, 1], f: [4.4, 4.6, 3.4, 2.5, 1.8], b: [3.4, 3.4, 3.2, 3, 2.2], w: [3.8, 4.2, 4.6, 4.4, 3.4] },
+  // Heel to toe, bare; "front" is the top of the foot.
+  foot: { t: [0, 0.22, 0.55, 0.85, 1], f: [3.6, 3.9, 2.9, 2.1, 1.5], b: [3, 3, 2.6, 2.4, 1.8], w: [3.2, 3.6, 4.2, 4.3, 3.3] },
 };
 
 function sampleProfile(p: Profile, t: number): { f: number; b: number; w: number } {
@@ -279,7 +282,7 @@ function makePart(name: PartName, a: V3, b: V3, front: V3, side: V3 | 1 | -1, fi
     v = nrm3(cross3(d, u), [0, 0, 1]);
     if (dot3(v, side) < 0) v = mul3(v, -1);
   }
-  return { name, a, b, u, v, prof: PROFILES[name], fill, openFrom, shade: !['hand', 'shoe', 'neck'].includes(name), bias };
+  return { name, a, b, u, v, prof: PROFILES[name], fill, openFrom, shade: name !== 'hand', bias };
 }
 
 /** A point on a part's surface at `t` along the bone and angle `th` round it (0° front, 90° across/outwards, 180° back). */
@@ -353,7 +356,7 @@ const partOutline = (c: Cam, p: Part) => smoothClosed(outlinePoints(c, p).pts);
  * whose angle lies within [th - tw, th + tw] (shrinking towards the ends so the
  * band reads as a muscle belly) and that pass `keep`. Returns '' if nothing shows.
  */
-function band(c: Cam, p: Part, t0: number, t1: number, th: number, tw: number | ((t: number) => number), keep?: (toLight: number) => boolean, pinch: boolean | 'none' = false): string {
+function band(c: Cam, p: Part, t0: number, t1: number, th: number, tw: number | ((t: number) => number), keep?: (toLight: number) => boolean, pinch: boolean | 'none' = false, all = false): string {
   const N = 7;
   const { across } = screenAxes(c, p);
   const ax = axesOf(c, p);
@@ -370,7 +373,7 @@ function band(c: Cam, p: Part, t0: number, t1: number, th: number, tw: number | 
     for (let k = 0; k <= steps; k++) {
       const a = th - w + (2 * w * k) / steps;
       const s = surfacePoint(ax, sec, a);
-      if (s.toCam < 0.14) continue;
+      if (s.toCam < (all ? -1 : 0.14)) continue;
       if (keep && !keep(s.toLight)) continue;
       const q = s.q;
       const x = dot2(q, across);
@@ -417,29 +420,40 @@ function surfaceLine(c: Cam, p: Part, from: [number, number], to: [number, numbe
 
 // ── Muscles ─────────────────────────────────────────────────────────────────
 
-/** A muscle's area: along part `part` from t[0] to t[1], centred on angle `th` (± `tw`). `mirror`: also at −th (both sides of the torso). */
-interface Area { part: PartName; t: [number, number]; th: number; tw: number; mirror?: boolean }
+/**
+ * A muscle's area: along part `part` from t[0] to t[1], centred on angle `th`
+ * (± `tw`). `mirror`: also at −th (both sides of the torso). `block`: square-ended
+ * (a six-pack segment) instead of tapering to a point like a muscle belly.
+ * Muscles with several heads list each head, so the gaps between them show.
+ */
+interface Area { part: PartName; t: [number, number]; th: number; tw: number; mirror?: boolean; block?: boolean }
+
+const ab = (t0: number, t1: number): Area => ({ part: 'torso', t: [t0, t1], th: 12.5, tw: 11, mirror: true, block: true });
 
 const AREAS: Record<Muscle, Area[]> = {
-  chest: [{ part: 'torso', t: [0.6, 0.95], th: 36, tw: 30, mirror: true }],
-  abs: [{ part: 'torso', t: [0.1, 0.62], th: 0, tw: 24 }],
-  obliques: [{ part: 'torso', t: [0.12, 0.58], th: 66, tw: 24, mirror: true }],
-  hipFlexors: [{ part: 'torso', t: [-0.06, 0.14], th: 28, tw: 20, mirror: true }, { part: 'thigh', t: [0, 0.24], th: -15, tw: 40 }],
-  lowerBack: [{ part: 'torso', t: [0.05, 0.46], th: 180, tw: 28 }],
-  lats: [{ part: 'torso', t: [0.38, 0.86], th: 128, tw: 34, mirror: true }],
-  upperBack: [{ part: 'torso', t: [0.6, 0.96], th: 180, tw: 46 }],
-  traps: [{ part: 'torso', t: [0.82, 1.04], th: 180, tw: 70 }],
-  glutes: [{ part: 'torso', t: [-0.2, 0.16], th: 146, tw: 34, mirror: true }, { part: 'thigh', t: [-0.1, 0.18], th: 160, tw: 60 }],
-  quads: [{ part: 'thigh', t: [0.05, 0.95], th: 10, tw: 75 }],
-  hamstrings: [{ part: 'thigh', t: [0.1, 0.93], th: 180, tw: 62 }],
-  adductors: [{ part: 'thigh', t: [0.02, 0.58], th: -100, tw: 38 }],
-  calves: [{ part: 'shin', t: [0.05, 0.64], th: 180, tw: 80 }],
-  frontDelts: [{ part: 'upperArm', t: [-0.18, 0.38], th: 25, tw: 45 }],
-  sideDelts: [{ part: 'upperArm', t: [-0.18, 0.4], th: 90, tw: 42 }],
-  rearDelts: [{ part: 'upperArm', t: [-0.18, 0.38], th: 155, tw: 45 }],
-  biceps: [{ part: 'upperArm', t: [0.24, 0.92], th: 0, tw: 62 }],
-  triceps: [{ part: 'upperArm', t: [0.14, 0.92], th: 180, tw: 72 }],
-  forearms: [{ part: 'forearm', t: [0.04, 0.76], th: 0, tw: 180 }],
+  chest: [{ part: 'torso', t: [0.6, 0.93], th: 33, tw: 29, mirror: true }],
+  abs: [ab(0.12, 0.26), ab(0.28, 0.42), ab(0.44, 0.58)],
+  obliques: [{ part: 'torso', t: [0.12, 0.58], th: 64, tw: 22, mirror: true }],
+  hipFlexors: [{ part: 'torso', t: [-0.06, 0.12], th: 30, tw: 18, mirror: true }, { part: 'thigh', t: [0, 0.24], th: -15, tw: 36 }],
+  lowerBack: [{ part: 'torso', t: [0.05, 0.5], th: 166, tw: 13, mirror: true }],
+  lats: [{ part: 'torso', t: [0.38, 0.86], th: 128, tw: 32, mirror: true }],
+  upperBack: [{ part: 'torso', t: [0.6, 0.95], th: 160, tw: 18, mirror: true }],
+  traps: [{ part: 'torso', t: [0.82, 1.04], th: 180, tw: 64 }],
+  glutes: [{ part: 'torso', t: [-0.2, 0.14], th: 146, tw: 32, mirror: true }, { part: 'thigh', t: [-0.1, 0.16], th: 160, tw: 56 }],
+  quads: [
+    { part: 'thigh', t: [0.04, 0.9], th: 10, tw: 31 }, // rectus femoris, down the middle
+    { part: 'thigh', t: [0.1, 0.92], th: 64, tw: 30 }, // vastus lateralis, the outer sweep
+    { part: 'thigh', t: [0.5, 0.96], th: -38, tw: 26 }, // vastus medialis, the teardrop
+  ],
+  hamstrings: [{ part: 'thigh', t: [0.1, 0.92], th: 148, tw: 30 }, { part: 'thigh', t: [0.12, 0.93], th: -150, tw: 28 }],
+  adductors: [{ part: 'thigh', t: [0.02, 0.56], th: -100, tw: 34 }],
+  calves: [{ part: 'shin', t: [0.05, 0.6], th: 142, tw: 37 }, { part: 'shin', t: [0.05, 0.64], th: -142, tw: 37 }],
+  frontDelts: [{ part: 'upperArm', t: [-0.18, 0.38], th: 30, tw: 38 }],
+  sideDelts: [{ part: 'upperArm', t: [-0.18, 0.4], th: 90, tw: 36 }],
+  rearDelts: [{ part: 'upperArm', t: [-0.18, 0.38], th: 150, tw: 38 }],
+  biceps: [{ part: 'upperArm', t: [0.24, 0.9], th: 0, tw: 54 }],
+  triceps: [{ part: 'upperArm', t: [0.12, 0.88], th: 158, tw: 30 }, { part: 'upperArm', t: [0.16, 0.9], th: -158, tw: 30 }],
+  forearms: [{ part: 'forearm', t: [0.04, 0.72], th: 16, tw: 78 }],
   heart: [],
 };
 
@@ -593,7 +607,7 @@ function bodyParts(s: Skel): Part[] {
     // The shoe sits a little below the ankle joint, from behind the heel to past the toes.
     const heel = add3(sub3(l.end, mul3(dF, 4)), mul3(top, -1.4));
     const toe = add3(add3(l.tip, mul3(dF, 1.6)), mul3(top, -1.2));
-    parts.push(makePart('shoe', heel, toe, top, lat, 'shoe'));
+    parts.push(makePart('foot', heel, toe, top, lat));
   }
   for (const a of s.arms) {
     const lat = a.side;
@@ -616,22 +630,55 @@ interface Item { depth: number; shapes: Shape[] }
 
 type Level = 0 | 1 | 2;
 
+/**
+ * Soft 3D shading for a part: a ramp across it from one edge to the other,
+ * darker where the surface turns away from the light and towards the edges
+ * (as a rounded form does), clear where it faces the light.
+ */
+function shading(c: Cam, p: Part): Grad | undefined {
+  const ts = p.prof.t;
+  const t = (ts[0] + ts[ts.length - 1]) / 2;
+  const { across } = screenAxes(c, p);
+  const ax = axesOf(c, p), sec = sectionAt(c, p, t);
+  const seen: { k: number; q: Pt; b: number }[] = [];
+  for (let th = 0; th < 360; th += 12) {
+    const sp = surfacePoint(ax, sec, th);
+    if (sp.toCam <= 0.02) continue;
+    // Light: soft wrap-around key light plus ambient; edges fall off as the form turns away.
+    const light = 0.32 + 0.68 * Math.max(0, (sp.toLight + 0.25) / 1.25);
+    seen.push({ k: dot2(sp.q, across), q: sp.q, b: light * (0.62 + 0.38 * Math.sqrt(sp.toCam)) });
+  }
+  if (seen.length < 3) return undefined;
+  seen.sort((x, y) => x.k - y.k);
+  const lo = seen[0], hi = seen[seen.length - 1];
+  const span = hi.k - lo.k;
+  if (span < 0.5) return undefined;
+  const stops: Grad['stops'] = [];
+  const N = 7;
+  for (let i = 0; i <= N; i++) {
+    const target = lo.k + (span * i) / N;
+    let best = seen[0];
+    for (const x of seen) if (Math.abs(x.k - target) < Math.abs(best.k - target)) best = x;
+    stops.push({ o: i / N, tone: 'shade', a: r1(Math.min(0.62, Math.max(0, 0.95 - best.b) * 0.78) * 100) / 100 });
+  }
+  return { x1: r1(lo.q[0]), y1: r1(lo.q[1]), x2: r1(hi.q[0]), y2: r1(hi.q[1]), stops };
+}
+
+/** Shorts: over the hips and the top of each thigh. */
+const SHORTS: Partial<Record<PartName, [number, number]>> = { torso: [-0.6, 0.15], thigh: [-0.4, 0.36] };
+
 function partShapes(c: Cam, p: Part, level: (m: Muscle) => Level, ordered: Muscle[], painted?: Set<Muscle>): Shape[] {
   const out: Shape[] = [];
+  const outline = partOutline(c, p);
   const contour = outlinePoints(c, p, p.openFrom);
-  // Limbs are outlined along their sides only, so joints read as one continuous body rather than a jointed doll.
+  // A faint edge only along the sides of limbs, so joints read as one smooth body.
   const stroke = contour.closed ? smoothClosed(contour.pts) : contour.sides.map(smoothOpen).join('');
-  out.push(path(stroke, 'bodyLine', { stroke: 1.5, fill: false }));
-  out.push(path(partOutline(c, p), p.fill));
-  if (p.name === 'shoe') {
-    const sole = band(c, p, 0.02, 0.98, 180, 70, undefined, true);
-    if (sole) out.push(path(sole, 'sole'));
-    return out;
-  }
-  if (p.name === 'head') {
-    // Short hair: round the back of the head from ear height, over the whole crown.
-    const hair = band(c, p, 0.42, 1, 180, (t) => (t < 0.7 ? 104 : t < 0.8 ? 104 + (t - 0.7) * 760 : 180), undefined, 'none');
-    if (hair) out.push(path(hair, 'hair'));
+  out.push(path(stroke, 'bodyLine', { stroke: 0.9, fill: false, opacity: 0.45 }));
+  out.push(path(outline, p.fill));
+  const shorts = SHORTS[p.name];
+  if (shorts) {
+    const d = band(c, p, shorts[0], shorts[1], 0, 180, undefined, 'none', true);
+    if (d) out.push(path(d, 'shorts', { clip: outline }));
   }
   // Muscles: helping first so main muscles sit on top where they meet.
   for (const m of ordered) {
@@ -640,7 +687,7 @@ function partShapes(c: Cam, p: Part, level: (m: Muscle) => Level, ordered: Muscl
     for (const a of AREAS[m]) {
       if (a.part !== p.name) continue;
       for (const th of a.mirror ? [a.th, -a.th] : [a.th]) {
-        const d = band(c, p, a.t[0], a.t[1], th, a.tw);
+        const d = band(c, p, a.t[0], a.t[1], th, a.tw, undefined, a.block ? 'none' : false);
         if (d) {
           out.push(path(d, lv === 2 ? 'work' : 'work2'));
           painted?.add(m);
@@ -652,20 +699,21 @@ function partShapes(c: Cam, p: Part, level: (m: Muscle) => Level, ordered: Muscl
     if (name !== p.name) continue;
     for (const k of mirror ? [1, -1] : [1]) {
       const d = surfaceLine(c, p, [a[0], a[1] * k], [b[0], b[1] * k]);
-      if (d) out.push(path(d, 'bodyLine', { stroke: 0.7, fill: false, opacity: LINE_OPACITY }));
+      if (d) out.push(path(d, 'shade', { stroke: 0.8, fill: false, opacity: LINE_OPACITY }));
     }
   }
   if (p.shade) {
-    const t0 = p.prof.t[0] + 0.02, t1 = p.prof.t[p.prof.t.length - 1] - 0.02;
-    const lit = band(c, p, t0, t1, 0, 180, (l) => l > 0.58, true);
+    const g = shading(c, p);
+    if (g) out.push(path(outline, 'shade', { grad: g }));
+    const t0 = p.prof.t[0] + 0.04, t1 = p.prof.t[p.prof.t.length - 1] - 0.04;
+    const lit = band(c, p, t0, t1, 0, 180, (l) => l > 0.8, true);
     if (lit) out.push(path(lit, 'hi', { opacity: HI_OPACITY }));
-    const dark = band(c, p, t0, t1, 0, 180, (l) => l < -0.02, true);
-    if (dark) out.push(path(dark, 'shade', { opacity: SHADE_OPACITY }));
   }
   if (p.name === 'head') out.push(...faceDetail(c, p));
   return out;
 }
 
+/** A plain mannequin head: just the ears and a soft nose. */
 function faceDetail(c: Cam, p: Part): Shape[] {
   const out: Shape[] = [];
   const upAngle = (() => {
@@ -674,15 +722,11 @@ function faceDetail(c: Cam, p: Part): Shape[] {
   })();
   for (const side of [1, -1]) {
     const ear = surface(p, 0.46, 90 * side);
-    if (dot3(ear.n, c.V) > 0.05) {
-      const q = project(c, ear.p);
-      out.push(ellipse(q, 1.8, 2.7, upAngle + 90, 'body'), ellipse(q, 1.1, 1.8, upAngle + 90, 'shade', 0.25));
-    }
-    const eye = surface(p, 0.56, 30 * side);
-    if (dot3(eye.n, c.V) > 0.25) out.push(ellipse(project(c, eye.p), 1.4, 0.9, upAngle + 90, 'shade', 0.35));
+    if (dot3(ear.n, c.V) > 0.1) out.push(ellipse(project(c, ear.p), 1.4, 2.4, upAngle + 90, 'shade', 0.16));
   }
-  const nose = surface(p, 0.42, 0);
-  if (dot3(nose.n, c.V) > -0.35) out.push(circle(project(c, add3(nose.p, mul3(p.u, 0.9))), 1.7, 'body'));
+  // A soft shadow under the brow and nose, only when the face is turned towards us.
+  const nose = surface(p, 0.36, 0);
+  if (dot3(nose.n, c.V) > 0.45) out.push(ellipse(project(c, nose.p), 1.1, 2, upAngle, 'shade', 0.12));
   return out;
 }
 
@@ -692,11 +736,10 @@ function floorShapes(c: Cam, centreX: number, parts: Part[]): Shape[] {
   const out: Shape[] = [];
   const ring = (cx: number, cz: number, rx: number, rz: number, n = 40): Pt[] =>
     Array.from({ length: n }, (_, i) => project(c, [cx + Math.cos((i / n) * 2 * Math.PI) * rx, FLOOR_Y, cz + Math.sin((i / n) * 2 * Math.PI) * rz]));
-  // The floor mat counts towards the framing, so it is never cut off at the edge.
-  out.push(path(smoothClosed(ring(centreX, 0, 74, 54)), 'floor', { opacity: 0.55 }));
   const sink = boundsSink;
   boundsSink = null;
-  out.push(path(smoothClosed(ring(centreX, 0, 46, 34)), 'floor', { opacity: 0.5 }));
+  // A faint pool where the figure stands; no hard edge.
+  out.push(path(smoothClosed(ring(centreX, 0, 52, 38)), 'floor', { opacity: 0.35 }));
   // Contact shadow: every part near the floor, dropped straight down, merged into one soft shape.
   const blobs: string[] = [];
   for (const p of parts) {
@@ -719,7 +762,7 @@ function floorShapes(c: Cam, centreX: number, parts: Part[]): Shape[] {
     }
     blobs.push(polygon(pts));
   }
-  if (blobs.length) out.push(path(blobs.join(''), 'shade', { opacity: 0.28 }));
+  if (blobs.length) out.push(path(blobs.join(''), 'shade', { opacity: 0.3 }));
   boundsSink = sink;
   return out;
 }
@@ -920,10 +963,15 @@ function kitItems(c: Cam, k: Kit, j: Joints, s: Skel, t: number, demo: Demo): It
       const ang = t * 360 + 90;
       const p2: Pt = add2(k.center, [Math.cos(ang * RAD) * k.rx, Math.sin(ang * RAD) * k.ry]);
       const p = s.at(p2);
+      // The rope hangs from both hands through the swing point: a smooth curve of points along it.
       const A = project(c, hN), B = project(c, hF), P = project(c, p);
       const ctrl = sub2(mul2(P, 2), mul2(add2(A, B), 0.5));
-      if (boundsSink) boundsSink.push(ctrl);
-      return [{ depth: depthOf(c, p), shapes: [path(`M${pt(A)}Q${pt(ctrl)} ${pt(B)}`, 'kitLight', { stroke: 1.6, fill: false })] }];
+      const pts: Pt[] = Array.from({ length: 13 }, (_, i) => {
+        const u = i / 12;
+        return add2(add2(mul2(A, (1 - u) * (1 - u)), mul2(ctrl, 2 * u * (1 - u))), mul2(B, u * u));
+      });
+      if (boundsSink) boundsSink.push(...pts);
+      return [{ depth: depthOf(c, p), shapes: [path(smoothOpen(pts), 'kitLight', { stroke: 1.6, fill: false })] }];
     }
     case 'rect': {
       const o: Pt = k.at ? anchor2(k.at, j) : [0, 0];
@@ -978,7 +1026,7 @@ function render(demo: Demo, t: number, muscles: DemoMuscles, painted?: Set<Muscl
   const far = demo.farPhase ? poseAt(demo, t + demo.farPhase) : undefined;
   const j = solvePose(p, view, far);
   const s = liftPose(demo, j);
-  const cam = makeCam(cameraFor(demo, muscles) === 'rear', demo.pitch ?? 16);
+  const cam = makeCam(cameraFor(demo, muscles) === 'rear', demo.pitch ?? 14);
   const parts = bodyParts(s);
   const all = [...muscles.primary, ...muscles.secondary.filter((m) => !muscles.primary.includes(m))];
   const level = (m: Muscle): Level => (muscles.primary.includes(m) ? 2 : muscles.secondary.includes(m) ? 1 : 0);
@@ -999,7 +1047,7 @@ function render(demo: Demo, t: number, muscles: DemoMuscles, painted?: Set<Muscl
   back.sort((a, b) => a.depth - b.depth);
   for (const i of back) out.push(...i.shapes);
   // One silhouette under the whole figure, so it reads as a single body against the background.
-  out.push(path(parts.map((q) => partOutline(cam, q)).join(''), 'bodyLine', { stroke: 1.6, strokeTone: 'bodyLine' }));
+  out.push(path(parts.map((q) => partOutline(cam, q)).join(''), 'bodyLine', { stroke: 1.1, strokeTone: 'bodyLine' }));
   for (const q of parts) {
     const mid = mul3(add3(q.a, q.b), 0.5);
     sorted.push({ depth: depthOf(cam, mid) + q.bias, shapes: partShapes(cam, q, level, ordered, painted) });
@@ -1043,7 +1091,7 @@ export function demoView(demo: Demo, muscles: DemoMuscles): { box: [number, numb
     if (y > y1) y1 = y;
   }
   const m = 7;
-  x0 -= m; y0 -= m; x1 += m; y1 += m;
+  x0 -= m; y0 -= m; x1 += m; y1 += m + (demo.floor === false ? 0 : 6);
   let w = Math.max(x1 - x0, 180), h = Math.max(y1 - y0, 150);
   if (w / h > 1.2) h = w / 1.2;
   else w = h * 1.2;

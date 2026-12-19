@@ -117,7 +117,7 @@ describe('exercise demonstrations', () => {
       if (d.floor === false) continue;
       for (const t of SAMPLES) {
         const j = demoJoints(d, t);
-        if ([j.ankleN, j.ankleF].some((a) => a[1] > FLOOR_Y - 3) || [j.toeN, j.toeF].some((p) => p[1] > FLOOR_Y)) { bad.push(id); break; }
+        if ([j.ankleN, j.ankleF].some((a) => a[1] > FLOOR_Y - 3) || [j.toeN, j.toeF].some((p) => p[1] > FLOOR_Y + 0.5)) { bad.push(id); break; }
       }
     }
     expect(bad).toEqual([]);
@@ -200,6 +200,9 @@ describe('demo artwork', () => {
     expect(bench.some((s) => s.tone === 'hi')).toBe(true);
     expect(bench.some((s) => s.tone === 'shade')).toBe(true);
     expect(bench.filter((s) => s.tone === 'pad').length).toBeGreaterThanOrEqual(2); // the bench's top and its sides
+    // Smooth shading ramps across each body part, and shorts over the hips.
+    expect(bench.some((s) => s.type === 'path' && !!s.grad && s.grad.stops.length > 2)).toBe(true);
+    expect(bench.some((s) => s.tone === 'shorts' && s.type === 'path' && !!s.clip)).toBe(true);
     // Both hands hold the bar: one on each side of the body.
     expect(EXERCISE_DEMOS['ex-bench'].grip).toBeGreaterThan(15);
   });

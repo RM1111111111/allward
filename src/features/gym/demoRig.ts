@@ -58,7 +58,7 @@ export type Anchor = 'handN' | 'handF' | 'hands' | 'hip' | 'shoulder' | 'ankleN'
 
 /** Named colours; the screen maps them to the theme. */
 export type Tone =
-  | 'body' | 'bodyFar' | 'bodyLine' | 'hair' | 'shoe' | 'sole'
+  | 'body' | 'bodyFar' | 'bodyLine' | 'hair' | 'shoe' | 'sole' | 'shorts'
   | 'work' | 'work2' | 'workFar' | 'work2Far'
   | 'kit' | 'kitDark' | 'kitLight' | 'pad' | 'frame' | 'floor'
   /** Used with opacity for light and shadow. */
@@ -201,7 +201,8 @@ function blend(values: unknown[], weights: number[], pick: number): unknown {
   return v0;
 }
 
-export const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+/** Sine ease in and out: starts and stops gently with no sudden burst of speed mid-rep, like a controlled lift. */
+export const easeInOut = (u: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
 export const wrap = (t: number) => ((t % 1) + 1) % 1;
 
 /** The pose at time t (0–1, wrapping) of a demo's loop. */

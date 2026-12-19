@@ -33,7 +33,7 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 | Study, Focus, Journal | ✅ | Home widgets, Track, Analytics | E2E + unit |
 | Gym, Sleep, Recovery, Sports, Nutrition | ✅ | Recovery uses Sleep; Sports fixtures → Planner; widgets; Analytics | E2E + unit |
 | Money, Business | ✅ | widgets, Analytics, budget templates | E2E + unit |
-| Gym exercise guides (47) + muscle map, animated demos, progress photos + compare | ✅ | animated demonstration for every built-in exercise, drawn in 3D from a three-quarter angle as a muscular, shaded figure with the real muscle areas lit (How to tab and workout info sheet; pause, 0.5× slow motion, still frame when Reduce Motion is on); muscle pictures on every exercise (library, picker, routines, workouts); workout logger info sheet; photos private on device; export includes details but not images | E2E + unit |
+| Gym exercise guides (47) + muscle map, animated demos, progress photos + compare | ✅ | animated demonstration for every built-in exercise, drawn in 3D from a three-quarter angle as a clean white, smoothly shaded muscular figure with the real muscle areas (and their separate heads) in green (How to tab and workout info sheet; pause, 0.5× slow motion, still frame when Reduce Motion is on); muscle pictures on every exercise (library, picker, routines, workouts); workout logger info sheet; photos private on device; export includes details but not images | E2E + unit |
 | Custom trackers, Challenges, Templates, Analytics | ✅ | templates create habits/routines/budgets/trackers/challenges; analytics reads every enabled feature | E2E + unit |
 
 ## Prototype-only / partial (clearly labelled in the app)
@@ -65,7 +65,7 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 - The 35-section Master Specification and the design images weren't available, so this milestone follows the Master Development Plan only.
 
 ## Next priority
-Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. design polish** (pass 1 done 19 Dec: readiness consistency, Home layout, labels, press feedback; gym exercise pictures and animated exercise demos done, demo figures redrawn, then redrawn in 3D from a three-quarter angle) → 6. beta testers (moved by the founder on 19 Dec 2026: do this just before launch) → 7. launch.
+Agreed order (Dec 2026): ~~1. accounts & backup~~ ✅ → ~~2. working reminders~~ ✅ → ~~3. ALLWARD AI on Claude Haiku 5.5~~ ✅ → ~~4. Apple Health / Health Connect~~ ✅ (phone test pending) → **5. design polish** (pass 1 done 19 Dec: readiness consistency, Home layout, labels, press feedback; gym exercise pictures and animated exercise demos done, demo figures redrawn, then redrawn in 3D from a three-quarter angle and restyled white and green) → 6. beta testers (moved by the founder on 19 Dec 2026: do this just before launch) → 7. launch.
 
 Health follow-ups: first development build and a real-phone test (iPhone needs the Apple Developer account); Health Connect declaration in the Play Console before Play release; show the privacy policy when Health Connect's "privacy policy" link opens the app; readiness that uses heart rate and HRV; founder decision on whether health summaries may go to ALLWARD AI; WHOOP direct connection.
 
