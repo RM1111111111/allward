@@ -26,6 +26,7 @@ import { dayValue } from '@/features/trackers/logic';
 import { addDays, endOfMonth, formatDayShort, formatDuration, formatMonthShort, startOfMonth, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
 import type { WidgetSize } from './widgets';
+import { useSleepLogs } from '@/hooks/useSleepLogs';
 
 export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business' | 'challenges' | 'trackers';
 
@@ -94,7 +95,7 @@ function GymW({ size }: { size: WidgetSize }) {
 
 function SleepW({ size }: { size: WidgetSize }) {
   const { today } = useNow();
-  const logs = useSleep((s) => s.logs);
+  const logs = useSleepLogs();
   const target = useSleep((s) => s.targetMin);
   const l = logFor(logs, today);
   return <Shell feature="sleep" size={size} data={{ value: l ? formatDuration(sleepDuration(l.bedMin, l.wakeMin)) : '–', caption: l ? `last night · target ${formatDuration(target)}` : 'Log last night', series: nightsSeries(logs, today, 7).map((d) => ({ date: d.date, v: d.minutes ?? 0 })) }} />;
@@ -103,7 +104,7 @@ function SleepW({ size }: { size: WidgetSize }) {
 function RecoveryW({ size }: { size: WidgetSize }) {
   const { today } = useNow();
   const checkIns = useRecovery((s) => s.checkIns);
-  const logs = useSleep((s) => s.logs);
+  const logs = useSleepLogs();
   const sleepFor = (d: DateKey) => { const l = logFor(logs, d); return l ? sleepDuration(l.bedMin, l.wakeMin) : null; };
   const c = checkInFor(checkIns, today);
   const score = c ? readinessScore(c, sleepFor(today)) : null;

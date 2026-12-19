@@ -9,19 +9,20 @@ npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs 
 ```
 `test:e2e` needs Playwright (`npm i -D playwright && npx playwright install chromium`). `test:db` needs PostgreSQL installed locally.
 
-## Latest results (2026-12-18, development container)
+## Latest results (2026-12-19, development container)
 | Suite | Result |
 |---|---|
 | Typecheck | ✅ 0 errors (app + tests; `ai-chat` also type-checked against `@anthropic-ai/sdk` 1.22.0) |
-| Unit (Jest) | ✅ 223 / 223 passed (17 suites), incl. AI server rules (validation, history trimming, data tag, refusals), privacy of AI summaries (only allowed features, never notes or journal, size cap) and the AI service |
+| Unit (Jest) | ✅ 248 / 248 passed (18 suites), incl. phone health (sleep merging across watch and phone, baselines, 30-day sync window, connect / permission refused / read failure with a fake phone, never backed up or sent to AI), and AI server rules (validation, history trimming, data tag, refusals), privacy of AI summaries (only allowed features, never notes or journal, size cap) and the AI service |
 | ALLWARD AI (`tests/e2e/ai.js`, fake server) | ✅ 29 / 29 — explain-first consent, sign-in required, only allowed data sent, reply and allowance shown, not-switched-on / retry / daily-limit messages, chat stays on the phone and out of backup, new chat, turn off |
+| Apple Health / Health Connect (`tests/e2e/health.js`, web) | ✅ 17 / 17 — honest web notice, what is read and privacy explained, phone nights fill in Sleep with the person's log winning, Recovery shows resting HR and HRV against their normal, steps and workouts |
 | Reminders (`tests/e2e/reminders.js`) | ✅ 25 / 25 — old settings upgraded, honest web notice, habit/event reminder times and quiet-hours warnings, category switches, workout and bedtime reminders, live "Coming up" list, master switch |
 | Feature browser checks (`tests/e2e/features.js`) | ✅ 75 / 75, 0 console errors |
-| Journey (`tests/e2e/journey.js`) | ✅ 23 / 23 |
+| Journey (`tests/e2e/journey.js`) | ✅ 23 / 23 (now runs on a fixed weekday: on a Saturday two weekday-only checks failed with or without this change) |
 | Accounts & backup (`tests/e2e/accounts.js`, fake Supabase server) | ✅ 26 / 26 — sign-up, sign-in errors, first backup, photos never uploaded, automatic backup sends only changed data, sign out keeps data, restore on a new phone, keep-this-phone choice, delete account |
 | Database RLS + permissions (PostgreSQL 16) | ✅ all assertions passed, incl. backups owner-only, size and store limits, anon has no access, delete cascades, AI daily limit (11th free message refused, failed calls refunded, expired premium counts as free), users can't change usage or call server-only functions |
-| Live Supabase project | ✅ 5 migrations applied, security advisor clean, privileges on the AI functions checked live. `delete-account` and `ai-chat` are deployed but haven't been called against the live server from the build environment (and `ai-chat` needs the founder's key). |
-| Native device | ⚠️ Not yet run — notifications appearing on a real phone still needs the founder's check |
+| Live Supabase project | ✅ 5 migrations applied, security advisor clean, privileges on the AI functions checked live. `ai-chat` called live on 19 Dec with the founder's key and a temporary test account: real reply, allowance counted 1 of 10, failed calls refunded; the test account was then deleted. `delete-account` hasn't been called live. |
+| Native device | ⚠️ Not yet run — needs a development build; notifications and Apple Health / Health Connect on a real phone still need checking. `expo prebuild` (throwaway copy) confirmed the HealthKit entitlement, read-only usage text, Android health read permissions, Health Connect permission-rationale entries and minSdk 26 |
 
 ## First results (2026-12-14)
 | Suite | Result |

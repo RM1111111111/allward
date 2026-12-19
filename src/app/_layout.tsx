@@ -16,6 +16,7 @@ import { ErrorState, LoadingState } from '@/components';
 import { initSession } from '@/services/auth';
 import { startAutoBackup } from '@/services/backup';
 import { startReminders } from '@/services/reminders';
+import { startHealthAutoSync } from '@/services/health';
 import { onNotificationTap, setupNotificationDisplay } from '@/services/notifier';
 
 /** Screens that already show a running timer, so its "time's up" banner isn't needed there. */
@@ -43,9 +44,11 @@ function ReminderBridge() {
     setupNotificationDisplay(() => TIMER_SCREENS.some((p) => path.current.startsWith(p)));
     const stopTaps = onNotificationTap((url) => router.push(url as never));
     const stopReminders = startReminders();
+    const stopHealth = startHealthAutoSync();
     return () => {
       stopTaps();
       stopReminders();
+      stopHealth();
     };
   }, []);
   return null;

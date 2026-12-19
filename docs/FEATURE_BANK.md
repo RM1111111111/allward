@@ -38,10 +38,10 @@ The selectable features live in `src/features/registry/features.ts`. That regist
 ✅ Multiple sports · ✅ Training and match sessions with RPE · ✅ Training load (min × RPE) and acute:chronic ratio · ✅ Fixtures (optionally added to the Planner) · ✅ Results and win/loss record · ⬜ Athlete profiles · ⬜ Season planning · ⬜ Teams · ⬜ Sport-specific statistics · ⬜ Wearables 🔒
 
 ## Recovery — ✅ built (local)
-✅ Daily soreness/fatigue/energy check-in · ✅ Readiness score (uses sleep if logged) · ✅ Rest days · ✅ Injury journal with pain trend, rehab exercises and notes of professional advice · ✅ No AI diagnosis or medical clearance (shown in app) · ⬜ Wearable HRV 🔒
+✅ Daily soreness/fatigue/energy check-in · ✅ Readiness score (uses sleep if logged) · ✅ Rest days · ✅ Injury journal with pain trend, rehab exercises and notes of professional advice · ✅ No AI diagnosis or medical clearance (shown in app) · ✅ Resting heart rate and HRV from Apple Health / Health Connect, against your own normal 🔒 · ✅ Steps and recent workouts from the phone · ⬜ Readiness that uses HRV and resting heart rate · ⬜ WHOOP direct
 
 ## Sleep — ✅ built (local) / later
-✅ Sleep logging (bed/wake, across midnight) · ✅ Duration and quality · ✅ Bedtime consistency · ✅ Sleep debt against your target · ✅ History · ✅ Offer to update the Planner sleep window from your averages · ✅ Sleep window protected in the planner · ⬜ HealthKit / Health Connect import (P7) 🔒
+✅ Sleep logging (bed/wake, across midnight) · ✅ Duration and quality · ✅ Bedtime consistency · ✅ Sleep debt against your target · ✅ History · ✅ Offer to update the Planner sleep window from your averages · ✅ Sleep window protected in the planner · ✅ Apple Health / Health Connect sleep import (read-only; your own log wins) 🔒
 
 ## Personal finances — ✅ built (local) / later
 ✅ Income & expenses · ✅ Transactions with search · ✅ Default + custom categories · ✅ Recurring payments & subscriptions (log when due, skip) · ✅ Category and overall budgets · ✅ Savings goals with contributions and monthly-needed · ✅ Cash-flow summary and 6-month chart · ✅ Currency choice · ⬜ Bank connections 🔒 · ⬜ Receipt scanning · ⬜ Spreadsheet export · ⬜ AI spending insights (P5)

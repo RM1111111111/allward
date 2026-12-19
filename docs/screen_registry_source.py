@@ -125,13 +125,13 @@ add("Sports, recovery & sleep", [
  ("SPT-03","Training / match session (RPE)","/sports/session?id=","Stepper, RatingPicker","session","—",I,"E2E + Unit"),
  ("SPT-04","Fixture editor (adds to Planner)","/sports/fixture?id=","DateField, TimeField, Toggle","fixture","Planner",I,"E2E"),
  ("SPT-05","Season planner / teams","/sports/season","Timeline","season","—",P+" (later)","—"),
- ("REC-01","Recovery overview (readiness, trend, injuries)","/recovery","StatsCard, BarChart","check-ins, injuries, sleep","Sleep",I,"E2E + Unit"),
+ ("REC-01","Recovery overview (readiness, trend, injuries, phone health)","/recovery","StatsCard, BarChart, PhoneHealthCard","check-ins, injuries, sleep, phone health","Sleep, Apple Health / Health Connect",I,"E2E + Unit"),
  ("REC-02","Daily check-in","/recovery/check-in","RatingPicker ×3","check-in","—",I,"E2E"),
  ("REC-03","Injury editor","/recovery/injury-edit?id=","Chip, DateField","injury (private)","—",I,"E2E"),
  ("REC-04","Injury detail (pain trend, rehab, notes)","/recovery/injury?id=","BarChart, ListGroup","injury","—",I,"Manual"),
  ("SLP-01","Sleep overview (consistency, debt, history)","/sleep","Card, StatsCard, BarChart","sleep logs","Planner sleep window",I,"E2E + Unit"),
  ("SLP-02","Log / edit night","/sleep/log?id=","TimeField, RatingPicker","sleep log","—",I,"E2E"),
- ("SLP-03","Health app sleep import","/settings/integrations","ListRow","—","HealthKit / Health Connect",P+" (P7) 🔒","—"),
+ ("SLP-03","Apple Health / Health Connect (sleep, heart rate, HRV, steps, workouts)","/settings/health","ListGroup, Button, ConfirmDialog","phone health (device-only)","HealthKit / Health Connect (read-only)",I+" 🔒","Unit + E2E (web); not yet on a phone"),
 ])
 add("Finances & business", [
  ("FIN-01","Money overview (month in/out/left, budgets, due recurring)","/finances","StatsCard, BarChart, ProgressRow","transactions, budgets, recurring","—",I,"E2E + Unit"),
@@ -193,7 +193,7 @@ add("Settings & account", [
  ("SET-07","Account, backup & subscription","/settings/account","TextField, ListGroup, Toggle, ConfirmDialog","profile, session, backup status, entitlement","Supabase (backups); RevenueCat (P8)",I+" (purchases P8)","E2E"),
  ("SET-08","Paywall / plans","/paywall","Plan cards","offerings","RevenueCat, StoreKit, Play Billing",P+" (P8)","—"),
  ("SET-09","Restore purchases","/settings/account (action)","Button","entitlement","RevenueCat",P+" (P8)","—"),
- ("SET-10","Integrations (calendar, health, wearables)","/settings/integrations","ListGroup","connections","Google, Apple, Health",P+" (P7)","—"),
+ ("SET-10","Integrations (calendar, WHOOP and other wearables)","/settings/integrations","ListGroup","connections","Google, Apple calendars, WHOOP",P+" (P7)","—"),
  ("SET-11","Delete account","/settings/delete-account","Toggle, ConfirmDialog","account, backup, device data","Supabase Edge Function delete-account",I,"E2E"),
 ])
 

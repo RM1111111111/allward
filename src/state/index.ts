@@ -20,6 +20,7 @@ import { usePhotos } from './photos';
 import { useCloud } from './cloud';
 import { useSession } from './session';
 import { useAi } from './ai';
+import { useHealth } from './health';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -57,7 +58,7 @@ type AnyStore = {
 /** Every store whose data the user created (each persists under its own key). */
 const DATA_STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
 /** Device-only stores: loaded and erased with the rest, but never backed up. */
-const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi];
+const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi, useHealth];
 
 /** The data store saved under a storage key (e.g. 'allward.gym'), for backup and restore. */
 export function storeForKey(key: string): AnyStore | undefined {
@@ -117,6 +118,11 @@ export function exportAllData() {
     progressPhotos: usePhotos.getState().photos.map(({ file: _file, ...meta }) => meta),
     // ALLWARD AI chat (kept on this phone only).
     aiChat: useAi.getState().messages.map(({ role, text, at }) => ({ role, text, at })),
+    // Read from Apple Health / Health Connect (kept on this phone only).
+    phoneHealth: (() => {
+      const h = useHealth.getState();
+      return { source: h.platform, lastSyncAt: h.lastSyncAt, nights: h.nights, days: h.days, workouts: h.workouts };
+    })(),
   };
 }
 
@@ -129,7 +135,8 @@ export async function eraseAllData() {
   Object.values(FEATURE_STORES).forEach((store) => store.getState().resetAll());
   useCloud.getState().resetAll();
   useAi.getState().resetAll();
+  useHealth.getState().resetAll();
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { useAi, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
+export { useAi, useHealth, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };

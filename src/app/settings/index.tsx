@@ -4,7 +4,9 @@ import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { AppText, Card, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader } from '@/components';
 import { FEATURES } from '@/features/registry/features';
-import { usePreferences } from '@/state';
+import { useHealth, usePreferences } from '@/state';
+import { HEALTH_PLATFORM } from '@/services/health';
+import { PLATFORM_NAME } from '@/features/health/logic';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function Settings() {
@@ -12,6 +14,7 @@ export default function Settings() {
   const profile = usePreferences((s) => s.profile);
   const enabled = usePreferences((s) => s.enabledFeatures);
   const mode = usePreferences((s) => s.appearance.mode);
+  const healthOn = useHealth((s) => !!s.platform);
   return (
     <Screen header={<ScreenHeader largeTitle="Settings" />}>
       <Card onPress={() => router.push('/settings/account')} accessibilityLabel="Account" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
@@ -33,6 +36,10 @@ export default function Settings() {
       <ListGroup>
         <ListRow icon="hourglass" title="Availability & sleep" subtitle="Used to calculate your real free time" onPress={() => router.push('/settings/schedule')} />
         <ListRow icon="bell" title="Notifications" onPress={() => router.push('/settings/notifications')} />
+      </ListGroup>
+      <SectionHeader title="Connections" />
+      <ListGroup>
+        <ListRow icon="heart" title={HEALTH_PLATFORM ? PLATFORM_NAME[HEALTH_PLATFORM] : 'Apple Health & Health Connect'} subtitle="Sleep, heart rate, steps and workouts" value={healthOn ? 'On' : HEALTH_PLATFORM ? 'Off' : 'Phone app'} onPress={() => router.push('/settings/health')} />
       </ListGroup>
       <SectionHeader title="Privacy" />
       <ListGroup>

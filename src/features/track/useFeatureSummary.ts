@@ -17,6 +17,7 @@ import { challengeStatus, dayNumber } from '@/features/challenges/logic';
 import type { FeatureId } from '@/features/registry/features';
 import { addDays, endOfMonth, formatDuration, startOfMonth, startOfWeek } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
+import { useSleepLogs } from '@/hooks/useSleepLogs';
 
 /** One-line live summary for a feature tile in the Track library (real data only). */
 export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
@@ -32,7 +33,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const focusActive = useFocus((s) => s.active);
   const journal = useJournal((s) => s.entries);
   const workouts = useGym((s) => s.workouts);
-  const sleepLogs = useSleep((s) => s.logs);
+  const sleepLogs = useSleepLogs();
   const checkIns = useRecovery((s) => s.checkIns);
   const activeInjuries = useRecovery((s) => s.injuries.filter((i) => i.status !== 'resolved').length);
   const sportSessions = useSports((s) => s.sessions);

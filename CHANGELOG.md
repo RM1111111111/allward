@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Apple Health / Health Connect (Dec 2026)
+- Read-only connection to Apple Health (iPhone, `@kingstinct/react-native-healthkit` 16.2.0) and Health Connect (Android, `react-native-health-connect` 5.2.0; 6.x needs React Native 0.89). Config plugins set the HealthKit entitlement and read-only usage text (no write access, no background delivery), Android read permissions for sleep, steps, resting heart rate, HRV and exercise, and minimum Android 8 (`expo-build-properties`).
+- Settings → Connections → Apple Health / Health Connect: what is read and why, Connect, Sync now, counts, permissions, Disconnect and Delete. Honest notices when Health Connect is missing or needs an update, and in the browser preview.
+- Syncs the last 30 days when connected, when the app opens (at most hourly) and on Sync now; keeps 90 days. Data from two different health apps is never mixed.
+- Sleep: nights from the phone fill in mornings you didn't log (your own log always wins), shown with time asleep and their source; used by averages, sleep debt, readiness, Home widgets, Track and Analytics. Overlapping watch and phone records are merged.
+- Recovery: resting heart rate and HRV compared with your own 28-day normal (after a week of readings), 7-day steps and recent workouts, in plain wording with no diagnosis.
+- Health data stays on the phone: not in cloud backup, not sent to ALLWARD AI; included in Export my data and removed by Erase all data. Data & privacy wording updated (it now also describes ALLWARD AI correctly).
+- Tests: 25 unit tests (`tests/phone-health.test.ts`), 17 browser checks (`tests/e2e/health.js`). The journey browser test now runs on a fixed weekday so weekday-only checks don't fail at weekends.
 ### Added — ALLWARD AI (Dec 2026)
 - ALLWARD AI chat in the AI tab, answered by Claude Haiku 5.5 through the new `ai-chat` Supabase Edge Function (official Anthropic SDK). The key is only a Supabase secret; without it the app says AI isn't switched on yet and no message is used.
 - First visit explains how it works (what is sent, to whom, what is kept) and asks before turning AI on. An account is needed.

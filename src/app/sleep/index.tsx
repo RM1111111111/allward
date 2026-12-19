@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { AppText, BarChart, Button, Card, ComingLater, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, StatsCard, Stepper } from '@/components';
+import { AppText, BarChart, Button, Card, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, StatsCard, Stepper } from '@/components';
 import { usePreferences, useSleep } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -9,11 +9,20 @@ import { averageBedtime, averageDuration, averageWake, bedtimeVariation, logFor,
 import { addDays, formatDayShort, formatDuration, formatTime, WEEKDAY_LETTER, weekday } from '@/utilities/dates';
 import { byDateDesc } from '@/state/helpers';
 import { FEATURE_MAP } from '@/features/registry/features';
+import { useSleepLogs } from '@/hooks/useSleepLogs';
+import { HEALTH_PLATFORM } from '@/services/health';
+import { useHealth } from '@/state';
+import { PLATFORM_NAME, syncedLabel } from '@/features/health/logic';
+import type { SleepLog } from '@/features/sleep/types';
 
 export default function SleepOverview() {
   const { colors, spacing } = useTheme();
   const { today } = useNow();
-  const { logs, targetMin, setTarget } = useSleep();
+  const { targetMin, setTarget } = useSleep();
+  const logs = useSleepLogs();
+  const healthFrom = useHealth((s) => s.dataFrom);
+  const healthConnected = useHealth((s) => s.platform);
+  const lastSyncAt = useHealth((s) => s.lastSyncAt);
   const schedule = usePreferences((s) => s.schedule);
   const setSchedule = usePreferences((s) => s.setSchedule);
   const notif = usePreferences((s) => s.notifications);
@@ -30,10 +39,11 @@ export default function SleepOverview() {
   return (
     <Screen header={<ScreenHeader largeTitle="Sleep" right={<IconButton icon="plus" label="Log sleep" variant="accent" onPress={() => router.push('/sleep/log')} />} />}>
       {last ? (
-        <Card onPress={() => router.push(`/sleep/log?id=${last.id}`)} accessibilityLabel="Edit last night" style={{ gap: spacing.xs }}>
+        <Card onPress={() => router.push(last.source ? '/sleep/log' : `/sleep/log?id=${last.id}`)} accessibilityLabel={last.source ? 'Log last night yourself' : 'Edit last night'} style={{ gap: spacing.xs }}>
           <AppText variant="label" tone="secondary">Last night</AppText>
           <AppText style={{ fontSize: 40, lineHeight: 46, fontFamily: 'Inter_300Light', color: colors.text }}>{formatDuration(sleepDuration(last.bedMin, last.wakeMin))}</AppText>
           <AppText tone="secondary">{formatTime(last.bedMin)} → {formatTime(last.wakeMin)}{last.quality ? ` · quality ${last.quality}/5` : ''}</AppText>
+          {last.source ? <AppText variant="caption" tone="tertiary">{sourceLine(last)} · tap to log it yourself instead</AppText> : null}
         </Card>
       ) : (
         <Button label="Log last night" icon="moon" onPress={() => router.push('/sleep/log')} />
@@ -65,7 +75,9 @@ export default function SleepOverview() {
           <SectionHeader title="History" />
           <ListGroup>
             {history.map((l) => (
-              <ListRow key={l.id} title={formatDuration(sleepDuration(l.bedMin, l.wakeMin))} subtitle={`${formatDayShort(l.date)} · ${formatTime(l.bedMin)} → ${formatTime(l.wakeMin)}`} value={l.quality ? `${l.quality}/5` : undefined} onPress={() => router.push(`/sleep/log?id=${l.id}`)} />
+              l.source
+                ? <ListRow key={l.id} title={formatDuration(sleepDuration(l.bedMin, l.wakeMin))} subtitle={`${formatDayShort(l.date)} · ${formatTime(l.bedMin)} → ${formatTime(l.wakeMin)} · ${sourceLine(l)}`} />
+                : <ListRow key={l.id} title={formatDuration(sleepDuration(l.bedMin, l.wakeMin))} subtitle={`${formatDayShort(l.date)} · ${formatTime(l.bedMin)} → ${formatTime(l.wakeMin)}`} value={l.quality ? `${l.quality}/5` : undefined} onPress={() => router.push(`/sleep/log?id=${l.id}`)} />
             ))}
           </ListGroup>
         </>
@@ -78,9 +90,16 @@ export default function SleepOverview() {
       </View>
       <AppText variant="caption" tone="tertiary">Sleep data is private to this device. ALLWARD gives general information, not medical advice.</AppText>
       <ListGroup>
+        {HEALTH_PLATFORM || healthFrom ? (
+          <ListRow icon="heart" title={PLATFORM_NAME[healthConnected ?? healthFrom ?? HEALTH_PLATFORM!]} subtitle={healthConnected ? `Fills in nights you don’t log · ${syncedLabel(lastSyncAt, new Date())}` : 'Not connected · fill in nights automatically'} onPress={() => router.push('/settings/health')} />
+        ) : null}
         <ListRow icon="bell" title="Bedtime reminder" subtitle={notif.enabled && notif.categories.sleep && notif.bedtimeLeadMin !== null ? `${notif.bedtimeLeadMin} min before ${formatTime(schedule.sleepStart)}` : 'Off'} onPress={() => router.push('/settings/notifications')} />
       </ListGroup>
-      <ComingLater items={['Automatic sleep from Apple Health / Health Connect']} />
     </Screen>
   );
+}
+
+function sourceLine(l: SleepLog): string {
+  const name = l.source ? PLATFORM_NAME[l.source] : '';
+  return l.asleepMin ? `${formatDuration(l.asleepMin)} asleep · from ${name}` : `from ${name}`;
 }

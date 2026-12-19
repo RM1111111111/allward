@@ -1,6 +1,6 @@
 # ALLWARD — Integrations Plan (AI, food photos, wearables, banks)
 
-> **Status: none of these integrations is connected yet.** This document explains how each one would work, what the founder has to set up, and the order we recommend. Nothing here is a working integration until it is built, tested and listed in `DEVELOPMENT_STATUS.md`.
+> **Status (19 Dec 2026): ALLWARD AI and Apple Health / Health Connect are connected** (see `DEVELOPMENT_STATUS.md`). The rest are plans. This document explains how each one would work, what the founder has to set up, and the order we recommend. Nothing here is a working integration until it is built, tested and listed in `DEVELOPMENT_STATUS.md`.
 
 Every integration follows the same rule: **the phone never holds a secret key.**
 
@@ -66,11 +66,12 @@ How it would work for the user:
 
 ALLWARD already has Sleep and Recovery features that work from manual entries. Wearables would fill those in automatically. There are three routes.
 
-### A. Phone health stores (best first step)
+### A. Phone health stores (best first step) — ✅ built Dec 2026, read-only
 - **Apple Health (HealthKit)** on iPhone and **Health Connect** on Android.
 - Many devices and apps already write sleep, heart rate, HRV, steps and workouts there, including Apple Watch, Oura, Garmin (via its app), Withings and others. One connection therefore covers a lot of devices.
 - **No server or partner approval needed.** The data stays on the phone and the user grants permission per data type.
-- **Needs a development build**, not Expo Go, because HealthKit is native code. We would use a maintained React Native HealthKit library and a Health Connect library, each with a config plugin.
+- **Needs a development build**, not Expo Go, because HealthKit is native code. Built with `@kingstinct/react-native-healthkit` and `react-native-health-connect`, each with its config plugin. Reads sleep, resting heart rate, HRV, steps and workouts (last 30 days). Kept on the phone only.
+- **Google Play:** apps that read Health Connect must complete the health apps declaration in the Play Console before release (approval can take about a week, then a few more days to take effect).
 - Apple requires a clear privacy explanation and reviews health apps carefully. Health data must never be used for advertising.
 
 ### B. Direct cloud APIs (for devices that don't share fully with the phone)

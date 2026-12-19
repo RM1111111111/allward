@@ -11,3 +11,4 @@ node tests/e2e/features.js
 node tests/e2e/accounts.js
 node tests/e2e/reminders.js
 node tests/e2e/ai.js
+node tests/e2e/health.js

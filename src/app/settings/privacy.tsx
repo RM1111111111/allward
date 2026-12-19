@@ -35,8 +35,8 @@ export default function Privacy() {
     <Screen header={<ScreenHeader largeTitle="Data & privacy" />}>
       <SectionHeader title="Where your data lives" />
       <Notice icon="lock" message={signedIn
-        ? 'Your data is stored on this phone and backed up to your private ALLWARD account, which only you can read. Progress photos stay only on this phone. Nothing is shared with groups or sent to AI.'
-        : 'Everything is stored only on this phone. Nothing is uploaded, shared with groups, or sent to AI. If you sign in, your data is backed up to your private account.'} />
+        ? 'Your data is stored on this phone and backed up to your private ALLWARD account, which only you can read. Progress photos, the AI chat and data read from Apple Health / Health Connect stay only on this phone. Nothing is shared with groups. ALLWARD AI only sees what you allow in AI data permissions, and only if you turn it on.'
+        : 'Everything is stored only on this phone. Nothing is uploaded or shared with groups. ALLWARD AI only sees what you allow in AI data permissions, and only if you turn it on. If you sign in, your data is backed up to your private account.'} />
       <SectionHeader title="Your data" />
       <ListGroup>
         <ListRow icon="download" title="Export my data" subtitle="All your entries in JSON format. Progress photo images are not included; save those from the Photos app." onPress={doExport} />

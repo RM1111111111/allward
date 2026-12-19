@@ -13,12 +13,14 @@ import { addDays, formatDayShort, startOfWeek, WEEKDAY_LETTER, weekday, type Dat
 import { formatNumber } from '@/utilities/format';
 import { byDateDesc } from '@/state/helpers';
 import { FEATURE_MAP } from '@/features/registry/features';
+import { useSleepLogs } from '@/hooks/useSleepLogs';
+import { PhoneHealthCard } from '@/features/health/HealthParts';
 
 export default function RecoveryOverview() {
   const { spacing } = useTheme();
   const { today } = useNow();
   const { checkIns, injuries } = useRecovery();
-  const sleepLogs = useSleep((s) => s.logs);
+  const sleepLogs = useSleepLogs();
   const sleepTarget = useSleep((s) => s.targetMin);
   const sportSessions = useSports((s) => s.sessions);
   const workouts = useGym((s) => s.workouts);
@@ -69,6 +71,7 @@ export default function RecoveryOverview() {
       {load || gymCount ? (
         <AppText variant="caption" tone="secondary">Last 7 days: {gymCount ? `${gymCount} gym workout${gymCount === 1 ? '' : 's'}` : ''}{gymCount && load ? ' · ' : ''}{load ? `${load} AU sports load` : ''}.</AppText>
       ) : null}
+      <PhoneHealthCard today={today} color={color} />
       <AppText variant="caption" tone="tertiary">Readiness is a simple score from your own ratings{sleepLogs.length ? ' and last night’s sleep' : ''}. It’s a guide to how you feel, not a medical measure.</AppText>
 
       <SectionHeader title="Injuries & rehab" actionLabel="Add" onAction={() => router.push('/recovery/injury-edit')} />
@@ -93,7 +96,7 @@ export default function RecoveryOverview() {
           </ListGroup>
         </>
       ) : null}
-      <ComingLater items={['Heart-rate variability & resting heart rate from wearables', 'Workload warnings linked to your training plan']} />
+      <ComingLater items={['Readiness that uses heart rate and HRV', 'Workload warnings linked to your training plan']} />
     </Screen>
   );
 }

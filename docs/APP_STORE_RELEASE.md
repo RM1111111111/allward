@@ -81,5 +81,8 @@ After the first setup, new builds can be started from the expo.dev website by co
 - ⏳ Age rating questionnaires.
 - ⏳ No live payments until subscriptions are set up and tested (RevenueCat/StoreKit/Play Billing — later phase).
 - 🟡 Real-device testing on at least one iPhone and one Android phone.
+- ⏳ Apple Health: the App Store listing and review notes must explain the health features; HealthKit data can't be used for advertising (already the case). App Review checks that the app clearly uses the data.
+- ⏳ Health Connect: complete the health apps declaration in the Play Console (about a week to approve, then a few days to take effect), and show the privacy policy when Health Connect's "privacy policy" link opens ALLWARD.
+- ℹ️ The app now contains native health code, so testing needs a **development build** made with EAS, not Expo Go.
 
 ALLWARD is **not** claimed to be legally compliant with any store or privacy law until reviewed.

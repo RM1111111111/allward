@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { buildMetrics, buildReport, change, formatMetric, periodRanges, verdict, type AnalyticsData, type MetricRow, type Period } from '@/features/analytics/logic';
 import { FEATURE_MAP } from '@/features/registry/features';
 import { formatDayShort } from '@/utilities/dates';
+import { useSleepLogs } from '@/hooks/useSleepLogs';
 
 function useAnalyticsData(): AnalyticsData {
   return {
@@ -21,7 +22,7 @@ function useAnalyticsData(): AnalyticsData {
     focus: useFocus((s) => s.sessions),
     journal: useJournal((s) => s.entries),
     workouts: useGym((s) => s.workouts),
-    sleep: useSleep((s) => s.logs),
+    sleep: useSleepLogs(),
     checkIns: useRecovery((s) => s.checkIns),
     sports: useSports((s) => s.sessions),
     food: useNutrition((s) => s.logs),

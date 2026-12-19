@@ -18,6 +18,12 @@ const check = (name, cond, detail = '') => { results.push(`${cond ? 'PASS' : 'FA
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true });
+  // Run on a school day (the most recent Wednesday, 10 am): several checks
+  // expect weekday-only habits and school blocks, which correctly don't
+  // appear on weekends.
+  const wed = new Date(); wed.setDate(wed.getDate() - ((wed.getDay() + 4) % 7)); wed.setHours(10, 0, 0, 0);
+  await ctx.clock.install({ time: wed });
+  await ctx.clock.resume();
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });

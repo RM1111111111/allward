@@ -12,4 +12,11 @@ export interface SleepLog {
   quality: number | null;
   awakenings?: number | null;
   notes?: string;
+  /**
+   * Only on nights read from Apple Health / Health Connect. These are never
+   * saved in the Sleep store: they are shown alongside the user's own logs.
+   */
+  source?: 'apple_health' | 'health_connect';
+  /** Time actually asleep, when the phone recorded it. */
+  asleepMin?: number;
 }

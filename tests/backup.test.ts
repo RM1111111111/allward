@@ -16,7 +16,7 @@ describe('backup store list', () => {
     expect(inDb).toEqual([...BACKUP_STORES].sort());
   });
 
-  it('covers every persisted data store except photos, device settings and AI chats', () => {
+  it('covers every persisted data store except photos, device settings, AI chats and phone health data', () => {
     const dir = path.join(ROOT, 'src/state');
     const names = new Set<string>();
     for (const f of fs.readdirSync(dir)) {
@@ -27,8 +27,10 @@ describe('backup store list', () => {
     names.delete('allward.photos'); // never leaves the phone
     names.delete('allward.cloud'); // this device's backup settings
     names.delete('allward.ai'); // AI chats stay on the phone
+    names.delete('allward.health'); // read from Apple Health / Health Connect; stays on the phone
     expect([...names].sort()).toEqual([...BACKUP_STORES].sort());
     expect(BACKUP_STORES).not.toContain('allward.photos');
+    expect(BACKUP_STORES).not.toContain('allward.health');
   });
 });
 

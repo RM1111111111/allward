@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**153 screens and detailed views** · **100 implemented** · **53 planned**
+**153 screens and detailed views** · **101 implemented** · **52 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -161,13 +161,13 @@ A feature counts as complete only when all of its screens are Implemented and te
 | SPT-03 | Training / match session (RPE) | /sports/session?id= | Stepper, RatingPicker | session | — | Implemented | E2E + Unit |
 | SPT-04 | Fixture editor (adds to Planner) | /sports/fixture?id= | DateField, TimeField, Toggle | fixture | Planner | Implemented | E2E |
 | SPT-05 | Season planner / teams | /sports/season | Timeline | season | — | Planned (later) | — |
-| REC-01 | Recovery overview (readiness, trend, injuries) | /recovery | StatsCard, BarChart | check-ins, injuries, sleep | Sleep | Implemented | E2E + Unit |
+| REC-01 | Recovery overview (readiness, trend, injuries, phone health) | /recovery | StatsCard, BarChart, PhoneHealthCard | check-ins, injuries, sleep, phone health | Sleep, Apple Health / Health Connect | Implemented | E2E + Unit |
 | REC-02 | Daily check-in | /recovery/check-in | RatingPicker ×3 | check-in | — | Implemented | E2E |
 | REC-03 | Injury editor | /recovery/injury-edit?id= | Chip, DateField | injury (private) | — | Implemented | E2E |
 | REC-04 | Injury detail (pain trend, rehab, notes) | /recovery/injury?id= | BarChart, ListGroup | injury | — | Implemented | Manual |
 | SLP-01 | Sleep overview (consistency, debt, history) | /sleep | Card, StatsCard, BarChart | sleep logs | Planner sleep window | Implemented | E2E + Unit |
 | SLP-02 | Log / edit night | /sleep/log?id= | TimeField, RatingPicker | sleep log | — | Implemented | E2E |
-| SLP-03 | Health app sleep import | /settings/integrations | ListRow | — | HealthKit / Health Connect | Planned (P7) 🔒 | — |
+| SLP-03 | Apple Health / Health Connect (sleep, heart rate, HRV, steps, workouts) | /settings/health | ListGroup, Button, ConfirmDialog | phone health (device-only) | HealthKit / Health Connect (read-only) | Implemented 🔒 | Unit + E2E (web); not yet on a phone |
 
 ## Finances & business
 
@@ -244,5 +244,5 @@ A feature counts as complete only when all of its screens are Implemented and te
 | SET-07 | Account, backup & subscription | /settings/account | TextField, ListGroup, Toggle, ConfirmDialog | profile, session, backup status, entitlement | Supabase (backups); RevenueCat (P8) | Implemented (purchases P8) | E2E |
 | SET-08 | Paywall / plans | /paywall | Plan cards | offerings | RevenueCat, StoreKit, Play Billing | Planned (P8) | — |
 | SET-09 | Restore purchases | /settings/account (action) | Button | entitlement | RevenueCat | Planned (P8) | — |
-| SET-10 | Integrations (calendar, health, wearables) | /settings/integrations | ListGroup | connections | Google, Apple, Health | Planned (P7) | — |
+| SET-10 | Integrations (calendar, WHOOP and other wearables) | /settings/integrations | ListGroup | connections | Google, Apple calendars, WHOOP | Planned (P7) | — |
 | SET-11 | Delete account | /settings/delete-account | Toggle, ConfirmDialog | account, backup, device data | Supabase Edge Function delete-account | Implemented | E2E |
