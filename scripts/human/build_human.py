@@ -6,12 +6,14 @@ released under CC0 1.0 (public domain) by the MakeHuman project
 (https://github.com/makehumancommunity/makehuman, commit pinned below).
 
 What it does:
-  1. Shapes the neutral base mesh into a young, athletic man (MakeHuman targets).
-  2. Smooths the face into a clean mannequin head and the shorts area into fabric.
-  3. Reduces the 163-bone skeleton to 30 bones the demos drive.
-  4. Bakes soft crevice shading (definition between muscles) per vertex.
+  1. Shapes the neutral base mesh into a young, muscular man (MakeHuman targets).
+  2. Reduces the 163-bone skeleton to 30 bones the demos drive.
+  3. Gives the torso and limbs a finer surface (curved midpoints, averaged weights).
+  4. Smooths the face into a clean mannequin head and the shorts area into fabric.
   5. Marks the shorts and every muscle group as soft per-vertex regions.
-  6. Packs it all into src/features/gym/human/humanModel.ts (base64, ~0.6 MB).
+  6. Carves shallow grooves where muscles meet (six-pack, chest, shoulders, thighs...).
+  7. Bakes soft crevice shading per vertex.
+  8. Packs it all into src/features/gym/human/humanModel.ts (base64, ~1.1 MB).
 
 Run: python3 scripts/human/build_human.py [cache_dir]
 (downloads the assets into cache_dir on first run; needs numpy).
@@ -29,7 +31,34 @@ FILES = {
     'muscle-lean.target': 'targets/macrodetails/universal-male-young-maxmuscle-minweight.target',
     'muscle-avg.target': 'targets/macrodetails/universal-male-young-maxmuscle-averageweight.target',
     'height.target': 'targets/macrodetails/height/male-young-maxmuscle-minweight-maxheight.target',
+    'muscle-heavy.target': 'targets/macrodetails/universal-male-young-maxmuscle-maxweight.target',
+    'ideal.target': 'targets/macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions.target',
 }
+# Shape details that build a strong, muscular (not bulky-fat) physique.
+# name -> weight; each file is targets/<group>/<name>.target
+SHAPE = {
+    'measure/measure-shoulder-dist-incr': 0.6,
+    'measure/measure-bust-circ-incr': 0.5,
+    'measure/measure-frontchest-dist-incr': 0.3,
+    'measure/measure-upperarm-circ-incr': 0.9,
+    'measure/measure-thigh-circ-incr': 0.2,
+    'measure/measure-calf-circ-incr': 0.4,
+    'measure/measure-waist-circ-decr': 0.5,
+    'measure/measure-neck-circ-incr': 0.45,
+    'torso/torso-vshape-incr': 0.7,
+    'torso/torso-muscle-dorsi-incr': 0.8,
+    'torso/torso-muscle-pectoral-incr': 0.8,
+    'stomach/stomach-pregnant-decr': 0.5,
+    'buttocks/buttocks-volume-incr': 0.3,
+}
+for side in ('l', 'r'):
+    SHAPE.update({
+        f'armslegs/{side}-upperarm-muscle-incr': 0.9, f'armslegs/{side}-lowerarm-muscle-incr': 0.8,
+        f'armslegs/{side}-upperleg-muscle-incr': 0.5, f'armslegs/{side}-lowerleg-muscle-incr': 0.6,
+        f'armslegs/{side}-upperarm-fat-decr': 0.6, f'armslegs/{side}-upperleg-fat-decr': 0.5,
+    })
+for k in SHAPE:
+    FILES[k.replace('/', '__') + '.target'] = f'targets/{k}.target'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '.cache')
@@ -63,6 +92,11 @@ target('male.target', 1.0)
 target('muscle-lean.target', 1.0)
 target('muscle-avg.target', 0.7)
 target('height.target', 0.25)
+target('muscle-heavy.target', float(os.environ.get('HUMAN_HEAVY', '0.1')))
+target('ideal.target', 0.6)
+SHAPE_GAIN = float(os.environ.get('HUMAN_SHAPE', '1'))
+for k, w in SHAPE.items():
+    target(k.replace('/', '__') + '.target', w * SHAPE_GAIN)
 
 sk = json.load(open(path('default.mhskel')))
 JOINT = {k: V[v].mean(axis=0) for k, v in sk['joints'].items()}
@@ -145,6 +179,63 @@ def wsum(*names):
     for n in names:
         if n in boneW: out += boneW[n]
     return out
+# ── Finer surface on the torso and limbs ─────────────────────────────────────
+# The base mesh is about 2 cm per triangle on the torso: too coarse to carve a
+# six-pack. Split those triangles in four, placing each new point on a smooth
+# curve between its two neighbours (so the surface stays round), and give it
+# the average of their skin weights. Neighbouring triangles split in two so
+# there are no cracks.
+def vnormals(X, TT):
+    fn = np.cross(X[TT[:, 1]] - X[TT[:, 0]], X[TT[:, 2]] - X[TT[:, 0]])
+    Nn = np.zeros_like(X)
+    for k in range(3): np.add.at(Nn, TT[:, k], fn)
+    return Nn / (np.linalg.norm(Nn, axis=1)[:, None] + 1e-9)
+if os.environ.get('HUMAN_SUBDIV', '1') == '1':
+    trunk = ('hips', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'neck')
+    limbs = ('clavicle', 'shoulder', 'upperArm', 'forearm', 'thigh', 'shin')
+    fineW = wsum(*[b for b in boneW if drive_of(b) in trunk or drive_of(b).startswith(limbs)])
+    pick = (fineW > 0.5)[T].all(axis=1)
+    def ek(a, b): return (a, b) if a < b else (b, a)
+    def edges(t): return [ek(t[0], t[1]), ek(t[1], t[2]), ek(t[2], t[0])]
+    split = set()
+    for t in T[pick]: split.update(edges(t))
+    changed = True
+    while changed:  # a triangle with two split edges gets its third split too
+        changed = False
+        for t in T:
+            es = edges(t)
+            if sum(e in split for e in es) == 2: split.update(es); changed = True
+    N0 = vnormals(P, T)
+    keys = sorted(split)
+    EA = np.array([k[0] for k in keys]); EB = np.array([k[1] for k in keys])
+    d = P[EB] - P[EA]
+    proj = lambda nrm: np.einsum('ij,ij->i', d, nrm)[:, None] * nrm
+    newP = (P[EA] + P[EB]) / 2 + (proj(N0[EB]) - proj(N0[EA])) / 8
+    mid = {k: nv + i for i, k in enumerate(keys)}
+    for a, b in keys:
+        acc.append({k: (acc[a].get(k, 0) + acc[b].get(k, 0)) / 2 for k in set(acc[a]) | set(acc[b])})
+    for bn in boneW: boneW[bn] = np.concatenate([boneW[bn], (boneW[bn][EA] + boneW[bn][EB]) / 2])
+    P = np.concatenate([P, newP])
+    out_t = []
+    for t in T:
+        es = edges(t); c = [e in split for e in es]
+        if not any(c): out_t.append(t); continue
+        if all(c):
+            a, b, cc = t; mab, mbc, mca = mid[es[0]], mid[es[1]], mid[es[2]]
+            out_t += [[a, mab, mca], [mab, b, mbc], [mca, mbc, cc], [mab, mbc, mca]]
+            continue
+        r = c.index(True)  # one split edge: rotate it to (t0, t1)
+        t0, t1, t2 = t[r], t[(r + 1) % 3], t[(r + 2) % 3]
+        m = mid[ek(t0, t1)]
+        out_t += [[t0, m, t2], [m, t1, t2]]
+    T = np.array(out_t)
+    nv = len(P)
+    nb = [set() for _ in range(nv)]
+    for t in T:
+        for k in range(3): nb[t[k]].update((t[k - 1], t[(k + 1) % 3]))
+    NB = [np.array(sorted(n)) for n in nb]
+    print('finer surface:', len(keys), 'new points')
+
 skin_i = np.zeros((nv, 4), dtype=np.uint8); skin_w = np.zeros((nv, 4), dtype=np.uint8)
 for i, a in enumerate(acc):
     top = sorted(a.items(), key=lambda kv: -kv[1])[:4]
@@ -209,15 +300,6 @@ x, y, z = P[:, 0], P[:, 1], P[:, 2]
 ax = np.abs(x)
 nz = N[:, 2]; ny = N[:, 1]; nxo = N[:, 0] * np.sign(x + 1e-9)  # outward
 
-# ── Crevice shading ──────────────────────────────────────────────────────────
-cav = np.zeros(nv)
-for R in (1, 2, 3):
-    Q = P.copy()
-    for _ in range(R * 3): Q = neighbour_mean(Q)
-    cav += np.einsum('ij,ij->i', Q - P, N)
-ao = np.clip(1 - np.maximum(cav, 0) * 3.5, 0.62, 1) * np.clip(1 + np.maximum(-cav, 0), 1, 1.08)
-for _ in range(2): ao = (ao + np.array([ao[n].mean() for n in NB])) / 2
-
 # ── Muscle regions ───────────────────────────────────────────────────────────
 M = {}
 def put(name, val):
@@ -270,6 +352,54 @@ for n in M:
     for _ in range(3): m = (m + np.array([m[k].mean() for k in NB])) / 2
     M[n] = m
 names = sorted(M)
+
+# ── Muscle definition (sculpted grooves) ─────────────────────────────────────
+# Shallow grooves where muscles meet, carved into the surface so the lighting
+# shows them: six-pack, chest line, sternum, shoulder caps, arm and thigh
+# separations, calf split, spine. Depths are in model units (1 unit ≈ 9 cm).
+DEF = float(os.environ.get('HUMAN_DEFINITION', '1'))
+def gauss(d, w): return np.exp(-(d / w) ** 2)
+def edge_of(m, w=0.17): return gauss(m - 0.5, w) * sm(0.02, 0.12, m)
+D = np.zeros(nv)
+def carve(v, depth): D[:] = np.maximum(D, np.clip(v, 0, 1) * depth)
+A = sm(0.25, 0.6, M['abs'])
+carve(A * gauss(x, 0.11), 0.095)                                   # linea alba
+for yk, k in ((4.05, 0.7), (4.62, 1.0), (5.2, 1.0)):              # tendinous intersections
+    carve(sm(0.1, 0.45, M['abs']) * gauss(y - yk, 0.1) * (1 - sm(0.55, 0.78, ax)), 0.11 * k)
+carve(torso * front * gauss(ax - 0.8, 0.12) * band(y, 3.6, 5.75, 0.25), 0.085)  # outer abs edge
+carve(torso * front * gauss(y - (5.79 + 0.45 * u * u), 0.14) * band(ax, 0.12, 1.85, 0.12), 0.09)  # lower pec
+carve(torso * front * gauss(x, 0.12) * band(y, 5.75, 7.35, 0.15), 0.06)  # sternum
+carve(torso * back * gauss(x, 0.14) * band(y, 3.5, 7.4, 0.25), 0.075)   # spine
+caps = np.maximum.reduce([M['frontDelts'], M['sideDelts'], M['rearDelts']])
+carve(edge_of(caps) * (y < 8.0), 0.07)                             # deltoid outline
+carve(edge_of(M['biceps']), 0.05); carve(edge_of(M['triceps']), 0.045)
+carve(edge_of(M['lats']) * (ax > 0.9), 0.04)
+carve(edge_of(M['calves']), 0.05)
+for s in ('.L', '.R'):
+    g = 1 if s == '.L' else -1
+    side = (x * g) > 0
+    t, th, _ = thigh_coords(s)
+    lw = sm(0.3, 0.6, legW[s]) * side * band(t, 0.2, 0.86, 0.06)
+    carve(lw * gauss(th - 42, 11), 0.065)       # vastus lateralis / rectus femoris
+    carve(lw * gauss(th + 32, 11), 0.055)       # rectus femoris / vastus medialis
+    carve(lw * gauss(np.abs(th) - 104, 12), 0.05)  # outer thigh line (IT band)
+    ts, ths, _ = limb(head('lowerleg01' + s), head('foot' + s), np.array([0, 0, 1.0]), g)
+    carve(sm(0.3, 0.6, shinW[s]) * side * band(ts, 0.08, 0.42, 0.05) * gauss(np.abs(ths) - 180, 13), 0.05)  # calf heads
+    carve(sm(0.3, 0.6, shinW[s]) * side * band(ts, 0.1, 0.85, 0.05) * gauss(ths - 25, 12), 0.035)  # shin edge
+for _ in range(2): D = (D + np.array([D[n].mean() for n in NB])) / 2
+D *= DEF * (1 - sm(0.2, 0.5, shorts)) * (1 - np.clip(faceW, 0, 1))
+P -= N * D[:, None]
+if DEBUG_JSON: print("carve max", D.max().round(3), "carved verts", int((D > 0.01).sum()))
+N = normals(P)
+
+# ── Crevice shading ──────────────────────────────────────────────────────────
+cav = np.zeros(nv)
+for R in (1, 2, 3):
+    Q = P.copy()
+    for _ in range(R * 3): Q = neighbour_mean(Q)
+    cav += np.einsum('ij,ij->i', Q - P, N)
+ao = np.clip(1 - np.maximum(cav, 0) * 3.5, 0.62, 1) * np.clip(1 + np.maximum(-cav, 0), 1, 1.08)
+for _ in range(2): ao = (ao + np.array([ao[n].mean() for n in NB])) / 2
 
 # ── Rest landmarks the pose solver aims at ───────────────────────────────────
 land = {}

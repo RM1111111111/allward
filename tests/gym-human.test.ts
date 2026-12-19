@@ -28,7 +28,7 @@ describe('human figure data', () => {
     expect(model.positions.length).toBe(n * 3);
     expect(model.normals.length).toBe(n * 3);
     expect(model.index.length % 3).toBe(0);
-    expect(Math.max(...Array.from(model.index))).toBeLessThan(n);
+    expect(model.index.reduce((m, v) => Math.max(m, v), 0)).toBeLessThan(n);
     for (let v = 0; v < n; v++) {
       let sum = 0;
       for (let j = 0; j < 4; j++) {
@@ -88,6 +88,30 @@ describe('pose solver', () => {
     // Out of reach: the limb straightens towards the target.
     const far = reach(new Vector3(0, 0, 0), new Vector3(0, -50, 0), 6, 6, new Vector3(1, 0, 0));
     expect(far.end.y).toBeCloseTo(-11.99, 1);
+  });
+
+  test('every demo moves smoothly: no joint jumps or snaps anywhere in the loop', () => {
+    // Second difference of each joint's path over 600 frames: a smooth path stays tiny; a pop
+    // (an elbow flipping, a foot snapping to the floor, a loop that doesn't join up) shows as a spike.
+    const joints: [string, string][] = [['headC', 'head'], ['shoulder.L', 'upperArm.L'], ['elbow.L', 'forearm.L'], ['wrist.L', 'hand.L'],
+      ['shoulder.R', 'upperArm.R'], ['elbow.R', 'forearm.R'], ['wrist.R', 'hand.R'], ['knee.L', 'shin.L'], ['ankle.L', 'foot.L'],
+      ['knee.R', 'shin.R'], ['ankle.R', 'foot.R'], ['toeTip.L', 'foot.L'], ['toeTip.R', 'foot.R']];
+    const N = 600;
+    for (const [id, demo] of Object.entries(EXERCISE_DEMOS)) {
+      const path = Array.from({ length: N }, (_, i) => {
+        const pose = poseHuman(model, demoBody(demo, i / N).s, optsFor(id));
+        return joints.map(([lm, bone]) => at(pose, lm, bone));
+      });
+      let worst = 0;
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < joints.length; j++) {
+          const a = path[(i + N - 1) % N][j], b = path[i][j], c = path[(i + 1) % N][j];
+          worst = Math.max(worst, a.clone().add(c).sub(b.clone().multiplyScalar(2)).length());
+        }
+      }
+      // Fast lifts (the clean's catch, the burpee jump) reach about 3.6; a pop is 5 to 60+.
+      expect([id, worst < 4.5]).toEqual([id, true]);
+    }
   });
 
   test('every demo poses with finite matrices, hips at the rig hips, limbs at their lengths', () => {

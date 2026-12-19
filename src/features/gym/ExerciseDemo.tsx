@@ -6,7 +6,7 @@ import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ensureContrast, mix } from '@/theme/color';
 import { FEATURE_MAP } from '@/features/registry/features';
-import { stillTime, type Tone } from './demoRig';
+import { loopMs, stillTime, type Tone } from './demoRig';
 import { demoShapes, demoView, type DemoMuscles, type Shape } from './demoArt';
 import { EXERCISE_DEMOS } from './demos';
 import { guideFor } from './guides';
@@ -14,7 +14,9 @@ import { canRender3D, HumanDemo } from './human/HumanDemo';
 import type { Exercise } from './types';
 
 /** Frames drawn per second. Plenty for these movements and kind to the battery. */
-const FPS = 30;
+/** Frame rate: the 3D figure is cheap to pose (well under a millisecond), so it runs at full rate; the drawn fallback is capped lower. */
+const FPS_3D = 60;
+const FPS_2D = 30;
 
 export function hasDemo(id: string): boolean {
   return id in EXERCISE_DEMOS;
@@ -67,9 +69,9 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
       const c = clock.current;
       if (c.last === 0) c.last = now;
       const dt = now - c.last;
-      if (dt >= 1000 / FPS) {
+      if (dt >= 1000 / (use3D ? FPS_3D : FPS_2D) - 2) {
         c.last = now;
-        c.t = (c.t + dt / (demo.ms * (slow ? 2 : 1))) % 1;
+        c.t = (c.t + dt / (loopMs(demo) * (slow ? 2 : 1))) % 1;
         setT(c.t);
       }
       raf = requestAnimationFrame(tick);
@@ -77,7 +79,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // `t` is read only when (re)starting, so playback resumes where it paused.
-  }, [running, demo, slow]);
+  }, [running, demo, slow, use3D]);
 
   const palette = useMemo<Record<Tone, string>>(() => {
     const bg = colors.surfaceRaised;

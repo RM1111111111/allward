@@ -40,8 +40,8 @@ function maskOf(m: HumanModel, list: Muscle[]): Float32Array {
 }
 
 function bodyMaterial(p: Palette): MeshStandardMaterial {
-  const mat = new MeshStandardMaterial({ color: new Color(p.body), roughness: 0.55, metalness: 0 });
-  const uShorts = { value: new Color(p.shorts) }, uWork = { value: new Color(p.work) }, uHelp = { value: new Color(p.work2) };
+  const mat = new MeshStandardMaterial({ color: new Color(p.body), roughness: 0.48, metalness: 0 });
+  const uShorts = { value: new Color(p.shorts) }, uWork = { value: new Color(p.work).multiplyScalar(0.86) }, uHelp = { value: new Color(p.work2).multiplyScalar(0.92) };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uShorts = uShorts; sh.uniforms.uWork = uWork; sh.uniforms.uHelp = uHelp;
     sh.vertexShader = sh.vertexShader
@@ -314,8 +314,8 @@ export function createDemoScene(renderer: WebGLRenderer, model: HumanModel, demo
   const pivot = toW(CAMERA_PIVOT);
 
   // Lights: a soft sky, a key light matching the drawn demos, a fill and a rim from behind.
-  scene.add(new HemisphereLight(0xffffff, 0x3a3f3c, 1.55));
-  const key = new DirectionalLight(0xffffff, 2.5);
+  scene.add(new HemisphereLight(0xffffff, 0x353a37, 1.0));
+  const key = new DirectionalLight(0xffffff, 3.3);
   key.position.copy(pivot.clone().add(Lt.clone().multiplyScalar(300)));
   key.target.position.copy(pivot);
   scene.add(key, key.target);

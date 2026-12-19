@@ -52,6 +52,8 @@ export interface Pose {
   hold?: number;
   /** Weight of the move from this key to the next (ease demos). Default 1. */
   move?: number;
+  /** Ease demos: the movement passes through this key without stopping (no hold, no slow-down), e.g. arms swinging forward on the way overhead. */
+  pass?: boolean;
 }
 
 export type Anchor = 'handN' | 'handF' | 'hands' | 'hip' | 'shoulder' | 'ankleN' | 'kneeN' | 'feet' | { from: 'shoulder' | 'hip'; rel: Pt };
@@ -191,8 +193,18 @@ function blend(values: unknown[], weights: number[], pick: number): unknown {
   if (Array.isArray(v0)) return v0.map((_, j) => blend(values.map((v) => (v as unknown[])[j]), weights, pick));
   if (v0 && typeof v0 === 'object') {
     const o: Record<string, unknown> = {};
-    for (const k of Object.keys(v0)) {
-      const parts = values.map((v) => (v as Record<string, unknown>)?.[k]);
+    const objs = values as (Record<string, unknown> | undefined)[];
+    // Foreshortening has a default (1, and the lower bone follows the upper), so a key
+    // that leaves it out still blends smoothly with one that sets it.
+    const fore = objs.some((v) => v && ('fs' in v || 'fs2' in v)) && objs.every((v) => v && ('fk' in v || 'to' in v || 'rel' in v));
+    const ks = fore ? [...new Set([...Object.keys(v0), 'fs', ...(objs.some((v) => v && 'fs2' in v) ? ['fs2'] : [])])] : Object.keys(v0);
+    for (const k of ks) {
+      const parts = values.map((v) => {
+        const r = v as Record<string, unknown> | undefined;
+        if (fore && k === 'fs') return r?.fs ?? 1;
+        if (fore && k === 'fs2') return r?.fs2 ?? r?.fs ?? 1;
+        return r?.[k];
+      });
       // Which way a joint folds is a choice, not a quantity: never blend it.
       o[k] = k === 'bend' || parts.some((p) => p === undefined) ? (v0 as Record<string, unknown>)[k] : blend(parts, weights, pick);
     }
@@ -201,8 +213,19 @@ function blend(values: unknown[], weights: number[], pick: number): unknown {
   return v0;
 }
 
-/** Sine ease in and out: starts and stops gently with no sudden burst of speed mid-rep, like a controlled lift. */
-export const easeInOut = (u: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, u)))) / 2;
+/**
+ * Smooth ease in and out (quintic): each movement builds up and settles with no jolt at
+ * either end, like a controlled, deliberate rep.
+ */
+export const easeInOut = (u: number) => {
+  const x = Math.min(1, Math.max(0, u));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+};
+
+/** Strength demos play a little slower than their key timings, for a controlled tempo. */
+export const TEMPO = 1.15;
+/** How long one loop of a demo lasts on screen, in ms (before slow motion). */
+export const loopMs = (demo: Demo) => demo.ms * (demo.loop === 'smooth' ? 1 : TEMPO);
 export const wrap = (t: number) => ((t % 1) + 1) % 1;
 
 /** The pose at time t (0–1, wrapping) of a demo's loop. */
@@ -219,17 +242,33 @@ export function poseAt(demo: Demo, t: number): Pose {
     const ps = [keys[(i - 1 + n) % n], keys[i], keys[(i + 1) % n], keys[(i + 2) % n]];
     return blend(ps, w, 1) as Pose;
   }
-  const parts: { hold: number; move: number }[] = keys.map((k) => ({ hold: k.hold ?? 0.35, move: k.move ?? 1 }));
-  const total = parts.reduce((s, p) => s + p.hold + p.move, 0);
+  const parts: { hold: number; move: number }[] = keys.map((k) => ({ hold: k.pass ? 0 : k.hold ?? 0.35, move: k.move ?? 1 }));
+  // Each span holds on a key, then eases (once) through any pass-through keys to the next stop.
+  const spans: { hold: number; chain: number[]; moves: number[] }[] = [];
+  for (let i = 0; i < n; ) {
+    const chain = [i], moves: number[] = [];
+    let j = i;
+    do { moves.push(parts[j].move); j++; chain.push(j % n); } while (j < n && keys[j].pass);
+    spans.push({ hold: parts[i].hold, chain, moves });
+    i = j;
+  }
+  const total = spans.reduce((s, p) => s + p.hold + p.moves.reduce((a, b) => a + b, 0), 0);
   let x = t * total;
-  for (let i = 0; i < n; i++) {
-    if (x < parts[i].hold) return keys[i];
-    x -= parts[i].hold;
-    if (x < parts[i].move) {
-      const u = easeInOut(x / parts[i].move);
-      return blend([keys[i], keys[(i + 1) % n]], [1 - u, u], 0) as Pose;
+  for (const sp of spans) {
+    if (x < sp.hold) return keys[sp.chain[0]];
+    x -= sp.hold;
+    const len = sp.moves.reduce((a, b) => a + b, 0);
+    if (x < len) {
+      let pos = easeInOut(x / len) * len;
+      for (let k = 0; k < sp.moves.length; k++) {
+        if (pos <= sp.moves[k] || k === sp.moves.length - 1) {
+          const u = Math.min(1, pos / sp.moves[k]);
+          return blend([keys[sp.chain[k]], keys[sp.chain[k + 1]]], [1 - u, u], 0) as Pose;
+        }
+        pos -= sp.moves[k];
+      }
     }
-    x -= parts[i].move;
+    x -= len;
   }
   return keys[0];
 }

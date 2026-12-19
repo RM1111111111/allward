@@ -106,8 +106,8 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
       { t: 'cable', from: [19, 18], at: 'handF', layer: 'back' },
     ],
     keys: [
-      stand({ hip: [120, 89], armN: to(186, 60, 1), legN: to(134, AY, 1), move: 1.1 }),
-      stand({ hip: [120, 89], armN: to(127, 95, 1), legN: to(134, AY, 1), hold: 0.2, move: 1 }),
+      stand({ hip: [120, 89], armN: to(186, 60, -1), legN: to(134, AY, 1), move: 1.1 }),
+      stand({ hip: [120, 89], armN: to(127, 95, -1), legN: to(134, AY, 1), hold: 0.2, move: 1 }),
     ],
   },
 
@@ -163,8 +163,8 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
     view: 'front', facing: 'back', shinBack: true, ms: 3000, floor: false,
     kit: [{ t: 'line', a: [30, 22], b: [210, 22], w: 5, tone: 'kit', layer: 'back' }],
     keys: [
-      { hip: [120, 124], torso: -90, armN: to(162, 22, -1), legN: { fk: [92, 110], fs: 0.75 }, move: 1 },
-      { hip: [120, 94], torso: -90, armN: to(162, 22, -1), legN: { fk: [92, 110], fs: 0.75 }, hold: 0.2, move: 1.2 },
+      { hip: [120, 124], torso: -90, armN: to(162, 22, 1), legN: { fk: [92, 110], fs: 0.75 }, move: 1 },
+      { hip: [120, 94], torso: -90, armN: to(162, 22, 1), legN: { fk: [92, 110], fs: 0.75 }, hold: 0.2, move: 1.2 },
     ],
   },
   'ex-chinup': {
@@ -483,12 +483,15 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
   'ex-burpee': {
     ms: 4200,
     keys: [
-      stand({ armN: to(117, 95, -1), hold: 0.15, move: 0.6 }),
+      stand({ armN: to(117, 95, 1), hold: 0.15, move: 0.6 }),
       { hip: [100, 140], torso: -40, armN: to(150, 170, -1), legN: to(124, AY, -1), footN: 0, hold: 0.05, move: 0.45 },
       { hip: [110, 134], torso: -20, armN: to(158, 170, -1), legN: to(32, 164, -1), footN: 100, hold: 0.15, move: 0.45 },
       { hip: [100, 140], torso: -40, armN: to(150, 170, -1), legN: to(124, AY, -1), footN: 0, hold: 0.05, move: 0.5 },
-      stand({ armN: to(117, 95, -1), hold: 0, move: 0.35 }),
-      stand({ hip: [118, 70], armN: to(113, -35, -1), legN: to(120, 156, -1), footN: 50, hold: 0, move: 0.4 }),
+      stand({ armN: to(117, 95, 1), hold: 0, move: 0.2 }),
+      // Arms swing forward and up into the jump, and forward and down on landing.
+      stand({ hip: [118, 82], armN: to(162, 38, 1), pass: true, move: 0.2 }),
+      stand({ hip: [118, 70], armN: to(113, -35, 1), legN: to(120, 156, -1), footN: 50, hold: 0, move: 0.22 }),
+      stand({ hip: [118, 84], armN: to(160, 44, 1), pass: true, move: 0.22 }),
     ],
   },
 

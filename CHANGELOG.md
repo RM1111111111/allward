@@ -1,6 +1,17 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise figure: more muscular, defined, and smoother movement (Dec 2026)
+- A stronger, more muscular build: broader shoulders and chest, wider lats (V-taper), bigger arms, thighs and calves, a thicker neck and a narrower waist, while staying a normal athletic person rather than a bodybuilder.
+- Visible muscle definition carved into the body so the light catches it: six-pack, chest line and breastbone, shoulder caps, biceps and triceps, the three thigh muscles, the two calf heads and the spine. The torso and limbs have a finer surface (25,000 points, up from 13,000) so these lines are smooth.
+- Clean, deliberate movement:
+  - Fixed jumps found by a new check of every frame of all 47 demos. The bench press, close-grip bench and dumbbell fly no longer snap at the end of each rep. The burpee's arms swing forward into the jump instead of folding through the shoulder. The pull-up and cable fly elbows no longer flip, the lat pulldown shoulders no longer jerk, knees no longer swing in as a leg straightens, and feet and hands settle onto the floor gradually instead of snapping.
+  - The burpee, pull-up and cable fly now bend the elbows the way real elbows bend.
+  - Each movement now builds up and settles more gently (a smoother ease), and strength exercises play about 15% slower for a controlled tempo.
+  - The 3D figure updates 60 times a second instead of 30.
+- Lighting: a stronger key light and less flat ambient light, so muscle shape and the green areas read clearly.
+- Tests: a new unit test checks that no joint jumps anywhere in any of the 47 loops (283 unit tests in total).
+- The web download is about 0.5 MB larger again (4.5 MB → 5.0 MB). Still not checked on a real phone.
 ### Changed — Exercise demonstrations use a realistic 3D human (Dec 2026)
 - The drawn figure is replaced by a real 3D human body (about 13,000 points, 27,000 triangles) with true anatomy: collarbones, chest, abs, back, glutes, knees, hands with fingers and feet with toes. It is shown as a smooth white mannequin with a plain head and dark shorts, in the same white-and-green style.
 - Muscles are painted straight onto the body's surface with crisp, smooth edges. Main muscles bright green, helping muscles pale green; a soft line separates them from the white skin.
