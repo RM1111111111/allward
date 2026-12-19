@@ -36,14 +36,16 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
 }
 
 export function ListRow({
-  icon, iconColor, title, subtitle, value, onPress, right, chevron = !!onPress, destructive,
+  icon, iconColor, leading, title, subtitle, value, onPress, right, chevron = !!onPress, destructive,
 }: {
-  icon?: IconName; iconColor?: string; title: string; subtitle?: string; value?: string; onPress?: () => void; right?: React.ReactNode; chevron?: boolean; destructive?: boolean;
+  icon?: IconName; iconColor?: string; /** A picture in place of the icon, e.g. an exercise's muscles. */ leading?: React.ReactNode;
+  title: string; subtitle?: string; value?: string; onPress?: () => void; right?: React.ReactNode; chevron?: boolean; destructive?: boolean;
 }) {
   const { colors, spacing } = useTheme();
   const content = (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md }}>
-      {icon ? (
+      {leading ?? null}
+      {!leading && icon ? (
         <View style={{ width: 28, alignItems: 'center' }}>
           <Icon name={icon} size={20} color={destructive ? colors.danger : iconColor ?? colors.textSecondary} />
         </View>

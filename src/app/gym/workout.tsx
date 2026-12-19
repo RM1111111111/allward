@@ -8,7 +8,7 @@ import { useNow } from '@/hooks/useToday';
 import { useTicker } from '@/hooks/useTicker';
 import { useTheme } from '@/theme/ThemeProvider';
 import { doneSets, findExercise, fromDisplayWeight, lastPerformance, newRecordsIn, toDisplayWeight, workoutMinutes, workoutVolume } from '@/features/gym/logic';
-import { CompactNumber, ExercisePickerSheet, muscleLabel } from '@/features/gym/parts';
+import { CompactNumber, ExercisePickerSheet, ExerciseThumb, muscleLabel } from '@/features/gym/parts';
 import type { Exercise, GymSet, Workout } from '@/features/gym/types';
 import { formatDayLong, formatDuration } from '@/utilities/dates';
 import { formatClock } from '@/utilities/timer';
@@ -101,6 +101,7 @@ function ActiveWorkout({ w }: { w: Workout }) {
         return (
           <Card key={`${we.exerciseId}-${exIndex}`} style={{ gap: spacing.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+              {ex ? <View style={{ marginRight: spacing.xs }}><ExerciseThumb exercise={ex} size={40} /></View> : null}
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong">{ex?.name ?? 'Deleted exercise'}</AppText>
                 <AppText variant="caption" tone="secondary">{ex ? muscleLabel(ex.muscle) : ''}</AppText>
@@ -201,6 +202,7 @@ function WorkoutSummary({ w }: { w: Workout }) {
         return (
           <Card key={i} style={{ gap: spacing.xs }} onPress={ex ? () => router.push(`/gym/exercise?id=${ex.id}`) : undefined} accessibilityLabel={ex ? `${ex.name} details` : undefined}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              {ex ? <ExerciseThumb exercise={ex} size={36} /> : null}
               <AppText variant="bodyStrong" style={{ flex: 1 }}>{ex?.name ?? 'Deleted exercise'}</AppText>
               {prs.includes(we.exerciseId) ? <Badge label="PR" /> : null}
             </View>

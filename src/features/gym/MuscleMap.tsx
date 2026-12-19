@@ -2,11 +2,11 @@
 import React, { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
-import { AppText } from '@/components';
+import { AppText, Icon } from '@/components';
 import { useTheme } from '@/theme/ThemeProvider';
 import { mix } from '@/theme/color';
 import { MUSCLE_NAMES, type Muscle } from './guides';
-import { detailPaths, figurePaths, FIGURE_HALF_WIDTH, FIGURE_HEIGHT, type View as BodyView } from './bodyShapes';
+import { detailPaths, figurePaths, FIGURE_HALF_WIDTH, FIGURE_HEIGHT, thumbnailFrame, type View as BodyView } from './bodyShapes';
 
 const GAP = 16;
 const VIEW_W = FIGURE_HALF_WIDTH * 4 + GAP + 4;
@@ -72,3 +72,49 @@ export function MuscleMap({ primary, secondary, color, width = 280 }: { primary:
     </View>
   );
 }
+
+/**
+ * Small square picture for exercise lists: one side of the body, zoomed in on
+ * the muscles the exercise works. Cardio (heart & lungs) shows a heart icon.
+ */
+export const MuscleThumb = React.memo(function MuscleThumb({ primary, secondary, color, size = 48 }: { primary: Muscle[]; secondary: Muscle[]; color: string; size?: number }) {
+  const { colors, scheme } = useTheme();
+  const gradientId = `mt${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const frame = thumbnailFrame(primary, secondary);
+  const dark = scheme === 'dark';
+  // A soft grey tile in light mode, so it stands out from white cards.
+  const tileBg = scheme === 'dark' ? colors.surfaceRaised : colors.surfacePressed;
+  const tile = { width: size, height: size, borderRadius: Math.round(size / 4), backgroundColor: tileBg, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const };
+  if (!frame) {
+    return (
+      <View style={tile} accessible={false} importantForAccessibility="no-hide-descendants">
+        <Icon name="heart" size={Math.round(size * 0.42)} color={color} />
+      </View>
+    );
+  }
+  const cx = FIGURE_HALF_WIDTH;
+  const also = alsoWorkedColor(tileBg, color, scheme);
+  // Lighter than the big map so the body still reads at thumbnail size.
+  const idle = mix(tileBg, colors.textTertiary, dark ? 0.5 : 0.32);
+  const neutral = mix(tileBg, colors.textTertiary, dark ? 0.3 : 0.2);
+  const fill = (ms: Muscle[]) => (!ms.length ? neutral : ms.some((m) => primary.includes(m)) ? `url(#${gradientId})` : ms.some((m) => secondary.includes(m)) ? also : idle);
+  // Keep the figure's proportions: the window is frame.height tall and the full figure width wide.
+  const inner = size - 6;
+  const w = Math.min(inner, (inner * FIGURE_HALF_WIDTH * 2) / frame.height);
+  const h = (w * frame.height) / (FIGURE_HALF_WIDTH * 2);
+  return (
+    <View style={tile} accessible={false} importantForAccessibility="no-hide-descendants">
+      <Svg width={w} height={h} viewBox={`0 ${frame.y} ${FIGURE_HALF_WIDTH * 2} ${frame.height}`}>
+        <Defs>
+          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={dark ? mix(color, '#FFFFFF', 0.3) : color} />
+            <Stop offset="1" stopColor={dark ? color : mix(color, '#000000', 0.14)} />
+          </LinearGradient>
+        </Defs>
+        {figurePaths(frame.view, cx).map((p, i) => (
+          <Path key={i} d={p.d} fill={fill(p.muscles)} stroke={tileBg} strokeWidth={1.4} strokeLinejoin="round" />
+        ))}
+      </Svg>
+    </View>
+  );
+});

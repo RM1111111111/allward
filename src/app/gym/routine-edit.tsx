@@ -5,7 +5,7 @@ import { AppText, Button, Card, FormScreen, IconButton, Stepper, TextField } fro
 import { useGym } from '@/state';
 import { useTheme } from '@/theme/ThemeProvider';
 import { findExercise } from '@/features/gym/logic';
-import { ExercisePickerSheet } from '@/features/gym/parts';
+import { ExercisePickerSheet, ExerciseThumb } from '@/features/gym/parts';
 import type { RoutineExercise } from '@/features/gym/types';
 
 export default function RoutineEdit() {
@@ -33,7 +33,8 @@ export default function RoutineEdit() {
         const ex = findExercise(custom, it.exerciseId);
         return (
           <Card key={`${it.exerciseId}-${i}`} style={{ gap: spacing.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+              {ex ? <ExerciseThumb exercise={ex} size={40} /> : null}
               <AppText variant="bodyStrong" style={{ flex: 1 }}>{ex?.name ?? 'Deleted exercise'}</AppText>
               <IconButton icon="arrowUp" label={`Move ${ex?.name} up`} size={34} disabled={i === 0} onPress={() => setItems((xs) => { const c = [...xs]; [c[i - 1], c[i]] = [c[i], c[i - 1]]; return c; })} />
               <IconButton icon="close" label={`Remove ${ex?.name}`} size={34} onPress={() => setItems((xs) => xs.filter((_, j) => j !== i))} />

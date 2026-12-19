@@ -3,6 +3,8 @@
  * (not copied from any other app or source). General guidance only — not a
  * substitute for a qualified coach or medical advice.
  */
+import type { Exercise, MuscleGroup } from './types';
+
 export type Muscle =
   | 'chest' | 'frontDelts' | 'sideDelts' | 'rearDelts' | 'traps' | 'lats' | 'upperBack' | 'lowerBack'
   | 'biceps' | 'triceps' | 'forearms' | 'abs' | 'obliques' | 'hipFlexors'
@@ -385,4 +387,23 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
 
 export function guideFor(exerciseId: string): ExerciseGuide | undefined {
   return EXERCISE_GUIDES[exerciseId];
+}
+
+/** Muscles for each library group, used for your own exercises (which have no guide). */
+const GROUP_MUSCLES: Record<MuscleGroup, { primary: Muscle[]; secondary: Muscle[] }> = {
+  chest: { primary: ['chest'], secondary: ['frontDelts', 'triceps'] },
+  back: { primary: ['lats', 'upperBack'], secondary: ['biceps', 'rearDelts'] },
+  shoulders: { primary: ['frontDelts', 'sideDelts'], secondary: ['triceps', 'traps'] },
+  arms: { primary: ['biceps', 'triceps'], secondary: ['forearms'] },
+  legs: { primary: ['quads', 'hamstrings'], secondary: ['glutes', 'calves'] },
+  glutes: { primary: ['glutes'], secondary: ['hamstrings'] },
+  core: { primary: ['abs', 'obliques'], secondary: [] },
+  fullBody: { primary: ['quads', 'glutes', 'chest'], secondary: ['lats', 'frontDelts'] },
+  cardio: { primary: ['heart'], secondary: [] },
+};
+
+/** Main and also-worked muscles for any exercise: from its guide, or its muscle group for your own. */
+export function exerciseMuscles(e: Pick<Exercise, 'id' | 'muscle'>): { primary: Muscle[]; secondary: Muscle[] } {
+  const g = guideFor(e.id);
+  return g ? { primary: g.primary, secondary: g.secondary } : GROUP_MUSCLES[e.muscle];
 }

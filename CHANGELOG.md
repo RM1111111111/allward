@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Gym exercise pictures (Dec 2026)
+- Every exercise now has a small muscle picture: one side of the body (front or back), zoomed in on the muscles it works, in the Gym colour. Shown in the exercise library, the "Add exercise" picker, the routine editor, and on each exercise in a workout (logging and history). Cardio shows a heart. Your own exercises use their muscle group.
+- Drawn from ALLWARD's own body diagram (no outside images). Works in dark and light mode.
+- Tests: 4 new unit tests (`thumbnailFrame`, `exerciseMuscles`).
 ### Changed — Design polish, pass 1 (Dec 2026)
 - Fixed: readiness showed different numbers on different screens (81 on Home and Recovery, 75 on Track and Analytics). Every screen now uses one calculation — your check-in plus that morning's sleep against your own sleep target (`readinessFor`).
 - Recovery: the readiness ring is coloured by how ready you are (green, amber, red) instead of always red.

@@ -1,6 +1,7 @@
 import { BUILT_IN_EXERCISES } from '@/features/gym/logic';
-import { EXERCISE_GUIDES, MUSCLE_NAMES } from '@/features/gym/guides';
-import { drawnMuscles, toPath } from '@/features/gym/bodyShapes';
+import { EXERCISE_GUIDES, exerciseMuscles, MUSCLE_NAMES } from '@/features/gym/guides';
+import { drawnMuscles, FIGURE_HEIGHT, thumbnailFrame, toPath } from '@/features/gym/bodyShapes';
+import { MUSCLE_GROUPS } from '@/features/gym/types';
 
 describe('exercise guides', () => {
   it('every built-in exercise has a complete guide', () => {
@@ -57,5 +58,37 @@ describe('muscle map shapes', () => {
   it('mirrors x around the centre line and leaves y alone', () => {
     expect(toPath(['M', 10, 5, 'L', 20, 30, 'Z'], 50, -1)).toBe('M 40 5 L 30 30 Z');
     expect(toPath(['M', 10, 5, 'C', 1, 2, 3, 4, 5, 6], 50, 1)).toBe('M 60 5 C 51 2 53 4 55 6');
+  });
+});
+
+describe('exercise thumbnails', () => {
+  it('shows the side of the body the exercise works, zoomed in on it', () => {
+    const bench = thumbnailFrame(['chest'], ['frontDelts', 'triceps'])!;
+    expect(bench.view).toBe('front');
+    expect(bench.y).toBeLessThan(60);
+    expect(bench.height).toBeLessThan(FIGURE_HEIGHT);
+    const row = thumbnailFrame(['lats', 'upperBack'], ['biceps', 'rearDelts'])!;
+    expect(row.view).toBe('back');
+    const curl = thumbnailFrame(['hamstrings'], ['calves'])!;
+    expect(curl.view).toBe('back');
+    expect(curl.y).toBeGreaterThan(100); // legs, not the upper body
+  });
+  it('keeps every frame inside the figure', () => {
+    for (const g of Object.values(EXERCISE_GUIDES)) {
+      const f = thumbnailFrame(g.primary, g.secondary);
+      if (!f) continue;
+      expect(f.y).toBeGreaterThanOrEqual(0);
+      expect(f.y + f.height).toBeLessThanOrEqual(FIGURE_HEIGHT + 0.01);
+      expect(f.height).toBeGreaterThanOrEqual(96);
+    }
+  });
+  it('has no picture for heart & lungs, so cardio shows a heart icon', () => {
+    expect(thumbnailFrame(['heart'])).toBeNull();
+  });
+  it('gives every exercise muscles, including your own exercises from their group', () => {
+    for (const e of BUILT_IN_EXERCISES) expect(exerciseMuscles(e).primary.length).toBeGreaterThan(0);
+    for (const g of MUSCLE_GROUPS) expect(exerciseMuscles({ id: 'custom-x', muscle: g.value }).primary.length).toBeGreaterThan(0);
+    expect(exerciseMuscles({ id: 'custom-x', muscle: 'back' }).primary).toContain('lats');
+    expect(exerciseMuscles({ id: 'custom-x', muscle: 'cardio' }).primary).toEqual(['heart']);
   });
 });

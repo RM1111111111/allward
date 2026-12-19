@@ -5,6 +5,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { formatNumber, parseNumber } from '@/utilities/format';
 import { allExercises, searchExercises } from './logic';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup } from './types';
+import { exerciseMuscles } from './guides';
+import { MuscleThumb } from './MuscleMap';
+import { FEATURE_MAP } from '@/features/registry/features';
 
 /** Small inline number box for set rows. Keeps typed text; reports parsed number or null. */
 export function CompactNumber({ value, onChange, label, decimals = 2, placeholder, width = 64 }: {
@@ -34,6 +37,12 @@ export function CompactNumber({ value, onChange, label, decimals = 2, placeholde
   );
 }
 
+/** The exercise's muscle picture, in the Gym colour. */
+export function ExerciseThumb({ exercise, size }: { exercise: Pick<Exercise, 'id' | 'muscle'>; size?: number }) {
+  const m = exerciseMuscles(exercise);
+  return <MuscleThumb primary={m.primary} secondary={m.secondary} color={FEATURE_MAP.gym.color} size={size} />;
+}
+
 export function muscleLabel(m: MuscleGroup): string {
   return MUSCLE_GROUPS.find((g) => g.value === m)?.label ?? m;
 }
@@ -51,7 +60,7 @@ export function ExerciseList({ exercises, onPick, emptyAction }: { exercises: Ex
       </ChipRow>
       {results.length ? (
         <ListGroup>
-          {results.map((e) => <ListRow key={e.id} title={e.name} subtitle={`${muscleLabel(e.muscle)}${e.custom ? ' · Custom' : ''}${e.kind === 'time' ? ' · Timed' : e.kind === 'bodyweight' ? ' · Bodyweight' : ''}`} onPress={() => onPick(e)} />)}
+          {results.map((e) => <ListRow key={e.id} leading={<ExerciseThumb exercise={e} />} title={e.name} subtitle={`${muscleLabel(e.muscle)}${e.custom ? ' · Custom' : ''}${e.kind === 'time' ? ' · Timed' : e.kind === 'bodyweight' ? ' · Bodyweight' : ''}`} onPress={() => onPick(e)} />)}
         </ListGroup>
       ) : (
         <EmptyState icon="search" title="No exercises found" message="Try another word, or add your own exercise." actionLabel={emptyAction ? 'Add custom exercise' : undefined} onAction={emptyAction} />

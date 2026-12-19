@@ -123,3 +123,52 @@ export function drawnMuscles(): Set<Muscle> {
 
 export const FIGURE_HALF_WIDTH = 44;
 export const FIGURE_HEIGHT = 218;
+
+/** The part of one figure a small thumbnail shows: which side, and a vertical window in figure units. */
+export type ThumbnailFrame = { view: View; y: number; height: number };
+
+const MIN_FRAME = 96;
+
+/** Top and bottom of a shape (every second number in the tokens is a y value). */
+function shapeYRange(d: Tokens): [number, number] {
+  let isX = true;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const t of d) {
+    if (typeof t === 'string') { isX = true; continue; }
+    if (!isX) { lo = Math.min(lo, t); hi = Math.max(hi, t); }
+    isX = !isX;
+  }
+  return [lo, hi];
+}
+
+/**
+ * Choose what a small exercise thumbnail should show: the side of the body
+ * (front or back) where the exercise's muscles are, zoomed in on them.
+ * Returns null when none of the muscles is drawn (e.g. cardio → heart & lungs).
+ */
+export function thumbnailFrame(primary: Muscle[], secondary: Muscle[] = []): ThumbnailFrame | null {
+  const score = (shapes: BodyShape[]) => {
+    const has = (m: Muscle) => shapes.some((s) => s.muscles.includes(m));
+    return primary.filter(has).length * 2 + secondary.filter(has).length;
+  };
+  const front = score(FRONT_SHAPES);
+  const back = score(BACK_SHAPES);
+  if (front === 0 && back === 0) return null;
+  const view: View = back > front ? 'back' : 'front';
+  const shapes = view === 'front' ? FRONT_SHAPES : BACK_SHAPES;
+  // Frame the main muscles; fall back to the "also worked" ones if none of the main ones is on this side.
+  const pick = (ms: Muscle[]) => shapes.filter((s) => s.muscles.some((m) => ms.includes(m)));
+  const focus = pick(primary).length ? pick(primary) : pick(secondary);
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const s of focus) {
+    const [a, b] = shapeYRange(s.d);
+    lo = Math.min(lo, a);
+    hi = Math.max(hi, b);
+  }
+  const height = Math.min(FIGURE_HEIGHT, Math.max(MIN_FRAME, hi - lo + 28));
+  const centre = (lo + hi) / 2;
+  const y = Math.min(FIGURE_HEIGHT - height, Math.max(0, centre - height / 2));
+  return { view, y: Math.round(y * 10) / 10, height: Math.round(height * 10) / 10 };
+}
