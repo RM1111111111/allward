@@ -17,7 +17,7 @@ npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs 
 | ALLWARD AI (`tests/e2e/ai.js`, fake server) | ✅ 29 / 29 — explain-first consent, sign-in required, only allowed data sent, reply and allowance shown, not-switched-on / retry / daily-limit messages, chat stays on the phone and out of backup, new chat, turn off |
 | Apple Health / Health Connect (`tests/e2e/health.js`, web) | ✅ 17 / 17 — honest web notice, what is read and privacy explained, phone nights fill in Sleep with the person's log winning, Recovery shows resting HR and HRV against their normal, steps and workouts |
 | Reminders (`tests/e2e/reminders.js`) | ✅ 25 / 25 — old settings upgraded, honest web notice, habit/event reminder times and quiet-hours warnings, category switches, workout and bedtime reminders, live "Coming up" list, master switch |
-| Feature browser checks (`tests/e2e/features.js`) | ✅ 75 / 75, 0 console errors |
+| Feature browser checks (`tests/e2e/features.js`) | ✅ 81 / 81, 0 console errors |
 | Journey (`tests/e2e/journey.js`) | ✅ 23 / 23 (now runs on a fixed weekday: on a Saturday two weekday-only checks failed with or without this change) |
 | Accounts & backup (`tests/e2e/accounts.js`, fake Supabase server) | ✅ 26 / 26 — sign-up, sign-in errors, first backup, photos never uploaded, automatic backup sends only changed data, sign out keeps data, restore on a new phone, keep-this-phone choice, delete account |
 | Database RLS + permissions (PostgreSQL 16) | ✅ all assertions passed, incl. backups owner-only, size and store limits, anon has no access, delete cascades, AI daily limit (11th free message refused, failed calls refunded, expired premium counts as free), users can't change usage or call server-only functions |

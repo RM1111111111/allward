@@ -101,7 +101,7 @@ add("Focus & journal", [
 add("Gym", [
  ("GYM-01","Gym overview (week, streak, routines, history)","/gym","StatsCard, Heatmap, ListGroup","workouts, routines","—",I,"E2E + Unit"),
  ("GYM-02","Exercise library + search (47 built-in + custom)","/gym/exercises","TextField, Chip, ExerciseList","exercises","—",I,"E2E"),
- ("GYM-03","Exercise detail: How to (steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history)","/gym/exercise?id=&tab=","SegmentedControl, MuscleMap, StatsCard, BarChart","exercise guides, workouts","—",I,"E2E + Unit"),
+ ("GYM-03","Exercise detail: How to (animated demo with pause/slow motion, steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history)","/gym/exercise?id=&tab=","SegmentedControl, ExerciseDemo, MuscleMap, StatsCard, BarChart","exercise guides, workouts","—",I,"E2E + Unit"),
  ("GYM-04","Custom exercise editor","/gym/exercise-edit?id=","TextField, Chip","exercise","—",I,"Manual"),
  ("GYM-05","Routine builder","/gym/routine-edit?id=","ExercisePickerSheet, Stepper","routine","—",I,"Manual"),
  ("GYM-06","Active workout logger + rest timer + summary","/gym/workout","Set table, rest timer, PR badges","active workout","—",I,"E2E + Unit"),

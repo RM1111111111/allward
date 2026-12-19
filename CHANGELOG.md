@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Animated exercise demonstrations (Dec 2026)
+- Every one of the 47 built-in exercises now has a looping animated demonstration at the top of its How to tab (and in the info sheet during a workout): an ALLWARD figure moving through the whole rep with the right equipment — barbell, dumbbells, kettlebell, bench, cable machine, pull-up bar, leg press, rowing machine, bike, treadmill, skipping rope. The main working muscles light up in the Gym colour.
+- Side views for most lifts; front or overhead views where the movement is sideways (pull-up, lateral raise, shoulder press, cable crossover, dumbbell fly).
+- Pause/play and a 0.5× slow-motion switch. It stops animating when you leave the screen or the app, and shows a still frame if the phone's Reduce Motion setting is on. It's described for screen readers.
+- Original to ALLWARD: drawn by the app from a small figure rig (no videos, images or downloads), so it works offline and adds almost nothing to the app's size. Realistic videos from a licensed library stay an optional later step.
+- The guide footer no longer says "Video demos come later".
+- Tests: 12 new unit tests (`tests/gym-demos.test.ts`: every exercise has a demo, bones never stretch, planted hands and feet stay put, figures stay in frame and above the floor) and 6 new browser checks (the figure moves, pause, play, slow motion, a front-view demo).
 ### Changed — Gym exercise pictures (Dec 2026)
 - Every exercise now has a small muscle picture: one side of the body (front or back), zoomed in on the muscles it works, in the Gym colour. Shown in the exercise library, the "Add exercise" picker, the routine editor, and on each exercise in a workout (logging and history). Cardio shows a heart. Your own exercises use their muscle group.
 - Drawn from ALLWARD's own body diagram (no outside images). Works in dark and light mode.

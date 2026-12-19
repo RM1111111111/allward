@@ -6,6 +6,7 @@ import { ensureContrast, mix } from '@/theme/color';
 import { FEATURE_MAP } from '@/features/registry/features';
 import { guideFor, MUSCLE_NAMES } from './guides';
 import { alsoWorkedColor, MuscleMap } from './MuscleMap';
+import { ExerciseDemo, hasDemo } from './ExerciseDemo';
 import type { Exercise } from './types';
 import type { Muscle } from './guides';
 
@@ -69,6 +70,7 @@ export function GuideView({ exercise, compact }: { exercise: Exercise; compact?:
   }
   return (
     <View style={{ gap: spacing.lg }}>
+      {hasDemo(exercise.id) ? <ExerciseDemo exercise={exercise} /> : null}
       <Card style={{ gap: spacing.md }}>
         <View style={{ alignItems: 'center', paddingTop: spacing.xs }}>
           <MuscleMap primary={guide.primary} secondary={guide.secondary} color={color} width={compact ? 250 : 296} />
@@ -91,7 +93,7 @@ export function GuideView({ exercise, compact }: { exercise: Exercise; compact?:
       <List title="How to do it" items={guide.steps} numbered />
       <List title="Form tips" items={guide.tips} icon="star" />
       <List title="Common mistakes" items={guide.mistakes} icon="warning" />
-      <AppText variant="caption" tone="tertiary" align="center">General guidance, not a substitute for a qualified coach. Stop if you feel sharp pain. Video demos come later.</AppText>
+      <AppText variant="caption" tone="tertiary" align="center">General guidance, not a substitute for a qualified coach. Stop if you feel sharp pain.</AppText>
     </View>
   );
 }
