@@ -12,6 +12,7 @@ import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
 import { backSquat } from './clips/backSquat';
 import { bulgarianSplitSquat } from './clips/bulgarianSplitSquat';
+import { barbellRow } from './clips/barbellRow';
 import { benchPress } from './clips/benchPress';
 import { deadlift } from './clips/deadlift';
 import { dumbbellCurl } from './clips/dumbbellCurl';
@@ -160,6 +161,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Palms flat on the mat a little wider than the shoulders, fingers forward; toes tucked; all fixed.',
     start: 'High plank, arms almost straight, body in a straight line.',
   },
+  'ex-row': {
+    clip: barbellRow, asset: 'src/features/gym/anim/clips/barbellRow.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (3 mm); feet planted.',
+    start: 'Hinged forward about 60° with a flat back and soft knees, the bar hanging at arm’s length under the shoulders.',
+  },
   'ex-single-leg-box-squat': {
     clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20',
     grip: 'No hold; the standing (left) foot is planted, the right leg held clear of the floor.',
@@ -179,7 +185,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-db-bench': [],
   'ex-dips': ['Dip station model'],
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
-  'ex-row': [],
   'ex-chinup': [],
   'ex-lat-pulldown': ['Lat pulldown machine with a cable that follows the bar, seat and thigh pads'],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
@@ -217,7 +222,7 @@ const REQUIREMENTS: Record<string, string[]> = {
 };
 
 /** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */
-export const NEXT_CLIPS: readonly string[] = ['ex-row', 'ex-hip-thrust', 'ex-lat-pulldown', 'ex-leg-press'];
+export const NEXT_CLIPS: readonly string[] = ['ex-hip-thrust', 'ex-lat-pulldown', 'ex-leg-press'];
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {
