@@ -12,6 +12,7 @@ import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
 import { backSquat } from './clips/backSquat';
 import { benchPress } from './clips/benchPress';
+import { deadlift } from './clips/deadlift';
 import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
 import { pushUp } from './clips/pushUp';
@@ -54,6 +55,7 @@ interface ClipEntry { clip: Clip; asset: string; verifiedOn: string }
 const VERIFIED: Record<string, ClipEntry> = {
   'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
   'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
+  'ex-deadlift': { clip: deadlift, asset: 'src/features/gym/anim/clips/deadlift.ts', verifiedOn: '2026-12-20' },
   'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
   'ex-squat': { clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20' },
   'ex-pushup': { clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20' },
