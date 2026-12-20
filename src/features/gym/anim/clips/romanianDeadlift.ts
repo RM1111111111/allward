@@ -20,7 +20,7 @@ import type { HumanModel } from '../../human/humanData';
 import { axisAngle, type BodyGoal, solveBody, type Solved } from '../rig';
 import type { Occluder } from '../camera';
 import type { Clip, ClipFrame, PreparedClip } from '../types';
-import { progressAt, smoothTable } from './common';
+import { newton, progressAt, smoothTable } from './common';
 import { BAR } from './benchPress';
 import { barClearance, legFront, midFeet, systemCentre } from './deadlift';
 
@@ -91,57 +91,6 @@ function goalFor(pelvis: Vector3, lean: number, p: number, bar: Vector3): BodyGo
     }) as BodyGoal['arms'],
     legs: [leg(1), leg(-1)],
   };
-}
-
-/**
- * Solves a small square system r(u) = 0: Newton's method with a numerical Jacobian, damped
- * (least squares with a small ridge) so a step stays sensible where a condition stops responding
- * for a moment, as when a limb reaches full stretch.
- */
-function newton(n: number, u0: number[], res: (u: number[]) => number[], maxStep = 0.08): { u: number[]; err: number } {
-  let u = [...u0];
-  let r = res(u);
-  for (let it = 0; it < 30; it++) {
-    if (Math.max(...r.map(Math.abs)) < 5e-5) break;
-    // J[i][k] = d r_i / d u_k
-    const J = Array.from({ length: n }, () => new Array<number>(n).fill(0));
-    for (let k = 0; k < n; k++) {
-      const v = [...u]; v[k] += 1e-3;
-      const rv = res(v);
-      for (let i = 0; i < n; i++) J[i][k] = (rv[i] - r[i]) / 1e-3;
-    }
-    // (JᵀJ + λI) du = -Jᵀr, by Gaussian elimination with partial pivoting.
-    const A = Array.from({ length: n }, (_, a) => {
-      const row = Array.from({ length: n }, (_, b) => J.reduce((m, Ji) => m + Ji[a] * Ji[b], 0) + (a === b ? 1e-6 : 0));
-      return [...row, -J.reduce((m, Ji, i) => m + Ji[a] * r[i], 0)];
-    });
-    for (let c = 0; c < n; c++) {
-      let piv = c;
-      for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[piv][c])) piv = i;
-      [A[c], A[piv]] = [A[piv], A[c]];
-      for (let i = c + 1; i < n; i++) {
-        const m = A[i][c] / A[c][c];
-        for (let j = c; j <= n; j++) A[i][j] -= m * A[c][j];
-      }
-    }
-    const du = new Array<number>(n).fill(0);
-    for (let i = n - 1; i >= 0; i--) {
-      let sum = A[i][n];
-      for (let j = i + 1; j < n; j++) sum -= A[i][j] * du[j];
-      du[i] = sum / A[i][i];
-    }
-    const scale = Math.min(1, maxStep / Math.max(...du.map(Math.abs)));
-    // Take the step, halving it until it helps.
-    let best = Infinity, next = u, rNext = r;
-    for (let h = scale; h > scale / 64; h /= 2) {
-      const v = u.map((x, k) => x + du[k] * h), rv = res(v);
-      const e = Math.max(...rv.map(Math.abs));
-      if (e < best) { best = e; next = v; rNext = rv; }
-      if (e < Math.max(...r.map(Math.abs))) break;
-    }
-    u = next; r = rNext;
-  }
-  return { u, err: Math.max(...r.map(Math.abs)) };
 }
 
 const fitCache = new WeakMap<HumanModel, Fit>();
