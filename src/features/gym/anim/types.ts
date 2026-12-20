@@ -28,6 +28,8 @@ export interface PropState {
   boxX?: number;
   /** Where squat stands placed to suit the figure stand (for the camera to see round them). */
   stands?: KitLayout['stands'];
+  /** Where a lat pulldown machine placed to suit the figure stands (for the camera). */
+  pulldown?: KitLayout['pulldown'];
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -46,6 +48,16 @@ export interface KitLayout {
   pullUpBar?: { y: number; z: number; half: number; r: number };
   /** A plain flat bench turned across (its pad along x), centred on x = 0 and `z`, `top` high. */
   crossBench?: { z: number; top: number; depth: number; length: number };
+  /**
+   * A lat pulldown machine facing the lifter: the seat (`seatTop` high, centred on `seatZ`),
+   * the knee roller's axis, the bar's depth and its height with the arms straight (the stack
+   * rests then), the top pulley over it, and the column and weight stack in front.
+   */
+  pulldown?: {
+    seatTop: number; seatZ: number; rollerY: number; rollerZ: number; roller: { r: number; half: number; gap: number };
+    barTopY: number; barZ: number; pulleyY: number; pulleyR: number; columnZ: number; stackZ: number;
+    bar: { r: number; straight: number; end: number; drop: number };
+  };
 }
 
 export interface ClipFrame {
@@ -62,7 +74,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad';
+  | 'crossBench' | 'barPad' | 'latPulldown';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

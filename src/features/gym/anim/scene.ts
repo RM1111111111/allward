@@ -14,7 +14,7 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { barbell, crossBench, disposeGroup, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, seeThrough, squatStands, utilityBench } from './equipment';
+import { barbell, crossBench, disposeGroup, latPulldownMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, seeThrough, squatStands, utilityBench } from './equipment';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
@@ -117,6 +117,8 @@ export function createClipScene(
   if (has('pullUpBar') && layout?.pullUpBar) kit.add(pullUpStation(mats, layout.pullUpBar));
   if (has('squatStands') && layout?.stands) kit.add(squatStands(mats, layout.stands, first.props.hooks ?? 1.4));
   if (has('crossBench') && layout?.crossBench) kit.add(crossBench(mats, layout.crossBench));
+  let machine: Group | undefined;
+  if (has('latPulldown') && layout?.pulldown) { machine = latPulldownMachine(mats, layout.pulldown); kit.add(machine); }
   if (has('barbell')) { bar = barbell(mats, has('barPad') ? BAR_PAD : undefined); kit.add(bar); }
   // As many dumbbells as the clip holds (two for most, one for one-arm work).
   const nBells = first.props.dumbbells?.length ?? 2;
@@ -173,6 +175,7 @@ export function createClipScene(
     const pose = solveBody(model, frame.body);
     bones.forEach((b, i) => { b.matrix.fromArray(pose.matrices, i * 16); });
     if (bar && frame.props.bar) bar.position.copy(frame.props.bar);
+    if (machine && frame.props.bar) machine.userData.update(frame.props.bar);
     frame.props.dumbbells?.forEach((d, i) => bells[i] && placeDumbbell(bells[i], d.at, d.axis));
     renderer.render(scene, camera);
   };

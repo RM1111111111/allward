@@ -343,6 +343,134 @@ export function pullUpStation(m: KitMaterials, l: NonNullable<KitLayout['pullUpB
   return g;
 }
 
+/** A thin cable (unit length along y) stretched between two points each frame. */
+function cable(mat: Material): Mesh {
+  const m = new Mesh(new CylinderGeometry(0.0035, 0.0035, 1, 8), mat);
+  m.castShadow = true;
+  return m;
+}
+const UP = new Vector3(0, 1, 0);
+function stretch(c: Mesh, a: Vector3, b: Vector3) {
+  const d = b.clone().sub(a), len = d.length();
+  c.position.copy(a).addScaledVector(d, 0.5);
+  c.scale.set(1, Math.max(len, 1e-4), 1);
+  c.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+
+/** A pulley wheel turning about x: a steel disc with a groove, in a pair of side plates. */
+function pulleyWheel(m: KitMaterials, r: number): Group {
+  const g = new Group();
+  g.add(xCyl(m.brushed, r, -0.012, 0.012, 28));
+  g.add(xCyl(m.steel, r * 0.35, -0.022, 0.022, 16));
+  for (const s of [-1, 1]) g.add(tube(m.frame, 0.006, r * 2.3, r * 2.3, s * 0.02, 0, 0));
+  return g;
+}
+
+/**
+ * A lat pulldown bar along x, centred on the middle of its straight part: a steel shaft, the
+ * ends angled down with rubber grips, a swivel clip on top for the cable.
+ */
+export function latBar(m: KitMaterials, b: NonNullable<KitLayout['pulldown']>['bar']): Group {
+  const g = new Group();
+  g.add(xCyl(m.steel, b.r, -b.straight, b.straight, 20));
+  const len = Math.hypot(b.end - b.straight, b.drop), ang = Math.atan2(b.drop, b.end - b.straight);
+  for (const s of [-1, 1]) {
+    const end = new Group();
+    end.position.x = s * b.straight;
+    end.rotation.z = s * -ang;
+    const shaft = xCyl(m.steel, b.r, 0, s * len, 16);
+    const grip = xCyl(m.rubber, b.r + 0.006, s * 0.02, s * (len - 0.005), 20);
+    end.add(shaft, grip);
+    g.add(end);
+  }
+  // Swivel clip and ring where the cable hooks on.
+  g.add(tube(m.brushed, 0.03, 0.028, 0.02, 0, b.r + 0.012, 0));
+  const ring = new Mesh(new CylinderGeometry(0.012, 0.012, 0.03, 12), m.brushed);
+  ring.position.y = b.r + 0.04;
+  g.add(shadowed(ring));
+  return g;
+}
+
+/**
+ * A lat pulldown machine, built to suit the figure: a padded seat on a post, a knee roller on
+ * an arm, the column in front with a boom over the lifter carrying the top pulley, a guided
+ * weight stack in front of the column, the lat bar, and the cable. `update(bar)` moves the bar
+ * (its centre), stretches the cable to it, and lifts the stack by half as much as the bar came
+ * down (the cable runs 2:1, as on most pulldown stations).
+ */
+export function latPulldownMachine(m: KitMaterials, l: NonNullable<KitLayout['pulldown']>): Group {
+  const g = new Group();
+  const s = 0.08; // column and beam section
+  // Seat: cushion on a post, the post on a floor beam running forward to the column.
+  const cushion = pad(m.pad, 0.42, 0.38, 0.08, 0.03, 0.012);
+  cushion.position.set(0, l.seatTop - 0.08 - 0.012, l.seatZ);
+  g.add(cushion);
+  const seatBase = l.seatTop - 0.1 - 0.012;
+  g.add(tube(m.frame, 0.3, 0.025, 0.3, 0, seatBase + 0.012, l.seatZ));
+  g.add(tube(m.frame, 0.06, seatBase, 0.06, 0, seatBase / 2, l.seatZ));
+  const rear = l.seatZ - 0.25;
+  g.add(tube(m.frame, s, 0.06, l.stackZ + 0.12 - rear, 0, 0.03, (rear + l.stackZ + 0.12) / 2));
+  g.add(tube(m.frame, 0.56, 0.05, 0.08, 0, 0.025, rear));
+  g.add(tube(m.frame, 0.6, 0.05, 0.08, 0, 0.025, l.stackZ + 0.1));
+  for (const x of [-0.26, 0.26]) for (const z of [rear, l.stackZ + 0.1]) g.add(tube(m.rubber, 0.06, 0.012, 0.09, x, 0.006, z));
+  // Column, with the boom reaching back over the lifter to the top pulley.
+  const topY = l.pulleyY + 0.07;
+  g.add(tube(m.frame, s, topY, s, 0, topY / 2, l.columnZ));
+  g.add(tube(m.frame, s, s, l.columnZ - l.barZ + s, 0, topY, (l.columnZ + l.barZ) / 2));
+  // Knee roller: an arm from the column to over the thighs, a cross shaft and two rollers.
+  const R = l.roller;
+  g.add(tube(m.frame, 0.05, 0.05, l.columnZ - l.rollerZ, 0, l.rollerY + R.r * 0.2, (l.columnZ + l.rollerZ) / 2));
+  g.add(tube(m.frame, 0.05, l.rollerY + R.r * 0.2 - seatBase, 0.05, 0, (l.rollerY + R.r * 0.2 + seatBase) / 2, l.columnZ - s / 2 - 0.03));
+  const shaft = xCyl(m.steel, 0.012, -(R.gap + 2 * R.half), R.gap + 2 * R.half, 12);
+  shaft.position.y = l.rollerY;
+  shaft.position.z = l.rollerZ;
+  g.add(shaft);
+  for (const sx of [-1, 1]) {
+    const roll = xCyl(m.pad, R.r, sx * R.gap, sx * (R.gap + 2 * R.half), 32);
+    roll.position.y = l.rollerY;
+    roll.position.z = l.rollerZ;
+    g.add(roll);
+  }
+  // Pulleys: over the bar, and at the top of the column (front), the cable running along the boom.
+  const p1 = new Vector3(0, l.pulleyY, l.barZ), p2 = new Vector3(0, l.pulleyY, l.stackZ - l.pulleyR);
+  for (const at of [p1, p2]) { const w = pulleyWheel(m, l.pulleyR); w.position.copy(at); g.add(w); }
+  const run = cable(m.rubber);
+  stretch(run, p1.clone().setY(l.pulleyY + l.pulleyR), p2.clone().setY(l.pulleyY + l.pulleyR));
+  g.add(run);
+  // Weight stack: guide rods, a stack of plates, and a top plate with the selector rod.
+  const plateH = 0.045, n = 14, stackBase = 0.07;
+  const rodTop = 1.22;
+  for (const x of [-0.13, 0.13]) {
+    const rod = new Mesh(new CylinderGeometry(0.01, 0.01, rodTop - 0.05, 12), m.steel);
+    rod.position.set(x, 0.05 + (rodTop - 0.05) / 2, l.stackZ);
+    g.add(shadowed(rod));
+  }
+  g.add(tube(m.frame, 0.34, 0.04, 0.1, 0, rodTop + 0.02, l.stackZ));
+  g.add(tube(m.rubber, 0.3, 0.02, 0.14, 0, stackBase - 0.01, l.stackZ));
+  const lifted = new Group();
+  const LIFTED = 6;
+  for (let i = 0; i < n; i++) {
+    const plate = tube(m.plate, 0.3, plateH - 0.004, 0.14, 0, stackBase + plateH * (i + 0.5), l.stackZ);
+    (i >= n - LIFTED ? lifted : g).add(plate);
+  }
+  const stackTop = stackBase + plateH * n;
+  lifted.add(tube(m.brushed, 0.024, 0.06, 0.024, 0, stackTop + 0.03, l.stackZ));
+  g.add(lifted);
+  const drop = cable(m.rubber), down = cable(m.rubber);
+  g.add(drop, down);
+  const bar = latBar(m, l.bar);
+  g.add(bar);
+  g.userData.update = (at: Vector3) => {
+    bar.position.copy(at);
+    // A 2:1 cable: the stack rises half as far as the bar comes down.
+    const rise = Math.max(0, l.barTopY - at.y) / 2;
+    lifted.position.y = rise;
+    stretch(drop, p1.clone().setY(l.pulleyY - l.pulleyR * 0.2), at.clone().setY(at.y + l.bar.r + 0.05));
+    stretch(down, new Vector3(0, l.pulleyY, l.stackZ), new Vector3(0, stackTop + 0.06 + rise, l.stackZ));
+  };
+  return g;
+}
+
 /**
  * Draws the tagged equipment on one side (±1) see-through, or none (0). Materials are
  * swapped for faint transparent copies made once per material.

@@ -21,6 +21,7 @@ import { hipThrust } from './clips/hipThrust';
 import { overheadPress } from './clips/overheadPress';
 import { dumbbellRow } from './clips/dumbbellRow';
 import { lateralRaise } from './clips/lateralRaise';
+import { latPulldown } from './clips/latPulldown';
 import { pullUp } from './clips/pullUp';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
@@ -172,6 +173,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand, hands just outside the bar pad and the hips, fixed to the bar (3 mm); upper back resting on the bench edge; feet flat and planted.',
     start: 'Upper back against the long edge of a bench, the padded bar in the hip crease, hips low and bent to about 100°.',
   },
+  'ex-lat-pulldown': {
+    clip: latPulldown, asset: 'src/features/gym/anim/clips/latPulldown.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand on the lat bar, a little wider than the shoulders, both hands fixed to it (3 mm); thighs under the knee roller, feet flat and planted.',
+    start: 'Seated facing the machine, leaning back about 10°, arms straight overhead holding the bar.',
+  },
   'ex-single-leg-box-squat': {
     clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20',
     grip: 'No hold; the standing (left) foot is planted, the right leg held clear of the floor.',
@@ -192,7 +198,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-dips': ['Dip station model'],
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
   'ex-chinup': [],
-  'ex-lat-pulldown': ['Lat pulldown machine with a cable that follows the bar, seat and thigh pads'],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
   'ex-db-shoulder': ['Upright bench model'],
   'ex-face-pull': ['Cable station with a rope attachment'],
@@ -227,7 +232,7 @@ const REQUIREMENTS: Record<string, string[]> = {
 };
 
 /** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */
-export const NEXT_CLIPS: readonly string[] = ['ex-lat-pulldown', 'ex-leg-press'];
+export const NEXT_CLIPS: readonly string[] = ['ex-leg-press'];
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {
