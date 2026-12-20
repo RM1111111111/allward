@@ -1,6 +1,25 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise demonstrations rebuilt as true 3D animation; bench press first (Dec 2026)
+- **Why the old demos fell short** (see `docs/EXERCISE_ANIMATION.md`):
+  - the motion was drawn as 2D stick figures and guessed into 3D;
+  - the equipment followed the hands instead of the hands holding the equipment;
+  - there were no joint limits or bench and floor contacts;
+  - arms and legs were stretched by up to 12% to fit;
+  - every exercise shared one generic mapping.
+- **New system** (`src/features/gym/anim/`):
+  - a full-body solver in real 3D: every bone keeps its length, elbows and knees bend only as joints can, hands lock onto the bar with the fingers closed round it, and feet stand flat on the floor;
+  - clips authored per exercise at real sizes, fitted to the body when first shown;
+  - a central registry of exercise demonstrations.
+- **Barbell bench press: the first verified demonstration.**
+  - Olympic bar with 20 kg plates, flat bench with rack, glutes, upper back and head resting on the pad, feet planted, shoulder blades back with a moderate arch.
+  - Controlled descent to the lower chest, then a press back up over the shoulders.
+  - Chest highlighted as the main muscle; triceps and front shoulders as assisting.
+- **New controls:** play/pause, restart, 0.5× slow motion, loop on/off, muscle highlights on/off, camera angle (3/4, side, front; the camera stays still during playback) and full screen.
+- **Other exercises** now say "3D demonstration in production" instead of showing an animation that hasn't passed the checks. Their steps, tips, mistakes and muscle maps are unchanged. Next: glute bridge, single-leg box squat, dumbbell curl, back squat.
+- **Tests:** 17 new checks (`tests/gym-anim.test.ts`): grip on the bar within 1 mm, no stretching, joint ranges, contacts with the pad and floor, bar touching the chest without sinking in, equipment clearance, seamless loop, smoothness, J-curve bar path and registry rules. The browser check covers every new control. 300 unit tests in total.
+- Not yet checked on a real phone. There is no female figure yet, so there is no male/female switch.
 ### Changed — Exercise figure: more muscular, defined, and smoother movement (Dec 2026)
 - A stronger, more muscular build: broader shoulders and chest, wider lats (V-taper), bigger arms, thighs and calves, a thicker neck and a narrower waist, while staying a normal athletic person rather than a bodybuilder.
 - Visible muscle definition carved into the body so the light catches it: six-pack, chest line and breastbone, shoulder caps, biceps and triceps, the three thigh muscles, the two calf heads and the spine. The torso and limbs have a finer surface (25,000 points, up from 13,000) so these lines are smooth.

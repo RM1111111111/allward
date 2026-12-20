@@ -1,0 +1,86 @@
+/**
+ * The exercise demonstration registry: one entry per built-in exercise, saying
+ * what it works, what it needs, how to do it, and whether it has a verified 3D
+ * demonstration.
+ *
+ * Only clips that have passed the checks in tests/gym-anim.test.ts and a visual
+ * review are marked `verified`; nothing else is ever shown as a demonstration.
+ * Everything else says plainly that its demonstration is still being made.
+ */
+import { BUILT_IN_EXERCISES } from '../logic';
+import { guideFor, type Muscle } from '../guides';
+import type { Exercise } from '../types';
+import { benchPress } from './clips/benchPress';
+import type { CameraAngle, Clip } from './types';
+
+export type AnimationStatus = 'verified' | 'inProduction';
+
+/** The one base character every demonstration uses. */
+export const BASE_CHARACTER = {
+  id: 'allward-base-m',
+  description: 'Original muscular male figure, light-grey skin, black athletic shorts, minimal face',
+  source: 'Built from MakeHuman CC0 assets by scripts/human/build_human.py',
+  asset: 'src/features/gym/human/humanModel.ts',
+  heightM: 1.78,
+} as const;
+
+export interface ExerciseAsset {
+  id: string;
+  name: string;
+  category: Exercise['muscle'];
+  primary: Muscle[];
+  secondary: Muscle[];
+  equipment: string;
+  instructions: string[];
+  /** Source file of the clip (authored in code), when there is one. */
+  animationAsset: string | null;
+  character: typeof BASE_CHARACTER.id;
+  camera: CameraAngle;
+  /** Thumbnails are drawn from the muscle map, so every exercise has one. */
+  thumbnail: 'muscleMap';
+  status: AnimationStatus;
+  /** The verified clip itself (only for verified entries). */
+  clip: Clip | null;
+}
+
+interface ClipEntry { clip: Clip; asset: string; verifiedOn: string }
+
+/** Verified clips. Add an entry only after the clip passes every check and has been reviewed. */
+const VERIFIED: Record<string, ClipEntry> = {
+  'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
+};
+
+/**
+ * The next demonstrations to build, in order. "Single-leg box squat" is not in the
+ * exercise library yet; it is added with its demonstration.
+ */
+export const NEXT_CLIPS = ['ex-glute-bridge', 'single-leg-box-squat', 'ex-db-curl', 'ex-squat'] as const;
+
+export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
+  BUILT_IN_EXERCISES.map((e) => {
+    const g = guideFor(e.id);
+    const v = VERIFIED[e.id];
+    const asset: ExerciseAsset = {
+      id: e.id,
+      name: e.name,
+      category: e.muscle,
+      primary: g?.primary ?? [],
+      secondary: g?.secondary ?? [],
+      equipment: g?.equipment ?? '',
+      instructions: g?.steps ?? [],
+      animationAsset: v?.asset ?? null,
+      character: BASE_CHARACTER.id,
+      camera: 'threeQuarter',
+      thumbnail: 'muscleMap',
+      status: v ? 'verified' : 'inProduction',
+      clip: v?.clip ?? null,
+    };
+    return [e.id, asset];
+  }),
+);
+
+/** The verified clip for an exercise, or null if its demonstration is not ready. */
+export function verifiedClip(exerciseId: string): Clip | null {
+  const a = EXERCISE_ASSETS[exerciseId];
+  return a?.status === 'verified' ? a.clip : null;
+}
