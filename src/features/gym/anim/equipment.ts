@@ -286,6 +286,34 @@ export function squatStands(m: KitMaterials, l: NonNullable<KitLayout['stands']>
 }
 
 /**
+ * A free-standing pull-up station: a knurled steel bar between two powder-coated uprights,
+ * each on a long floor foot (front to back) with rubber caps, and a short brace from the foot
+ * to the upright. Each side is tagged for see-through views.
+ */
+export function pullUpStation(m: KitMaterials, l: NonNullable<KitLayout['pullUpBar']>): Group {
+  const g = new Group();
+  const bar = xCyl(m.steel, l.r, -l.half - 0.04, l.half + 0.04, 24);
+  bar.position.y = l.y;
+  bar.position.z = l.z;
+  g.add(bar);
+  const s = 0.07, top = l.y + 0.09;
+  for (const sx of [-1, 1]) {
+    const x = sx * (l.half + 0.04 + s / 2), before = g.children.length;
+    g.add(tube(m.frame, s, top, s, x, top / 2, l.z));                       // upright
+    g.add(tube(m.brushed, s + 0.012, 0.06, s + 0.012, x, l.y, l.z));         // bar clamp
+    g.add(tube(m.frame, 0.08, 0.05, 1.1, x, 0.025, l.z));                    // floor foot
+    for (const dz of [-0.5, 0.5]) g.add(tube(m.rubber, 0.09, 0.012, 0.06, x, 0.006, l.z + dz));
+    for (const dz of [-1, 1]) {                                              // braces
+      const b = tube(m.frame, 0.04, 0.5, 0.04, x, 0.22, l.z + dz * 0.17);
+      b.rotation.x = -dz * 0.76;
+      g.add(b);
+    }
+    for (const o of g.children.slice(before)) o.userData.side = sx;
+  }
+  return g;
+}
+
+/**
  * Draws the tagged equipment on one side (±1) see-through, or none (0). Materials are
  * swapped for faint transparent copies made once per material.
  */

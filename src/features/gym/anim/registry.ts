@@ -19,6 +19,7 @@ import { gluteBridge } from './clips/gluteBridge';
 import { overheadPress } from './clips/overheadPress';
 import { dumbbellRow } from './clips/dumbbellRow';
 import { lateralRaise } from './clips/lateralRaise';
+import { pullUp } from './clips/pullUp';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -66,6 +67,7 @@ const VERIFIED: Record<string, ClipEntry> = {
   'ex-db-row': { clip: dumbbellRow, asset: 'src/features/gym/anim/clips/dumbbellRow.ts', verifiedOn: '2026-12-20' },
   'ex-lateral': { clip: lateralRaise, asset: 'src/features/gym/anim/clips/lateralRaise.ts', verifiedOn: '2026-12-20' },
   'ex-bss': { clip: bulgarianSplitSquat, asset: 'src/features/gym/anim/clips/bulgarianSplitSquat.ts', verifiedOn: '2026-12-20' },
+  'ex-pullup': { clip: pullUp, asset: 'src/features/gym/anim/clips/pullUp.ts', verifiedOn: '2026-12-20' },
   'ex-rdl': { clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20' },
   'ex-ohp': { clip: overheadPress, asset: 'src/features/gym/anim/clips/overheadPress.ts', verifiedOn: '2026-12-20' },
   'ex-pushup': { clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20' },

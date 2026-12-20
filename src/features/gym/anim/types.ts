@@ -42,6 +42,8 @@ export interface KitLayout {
   dumbbell?: { handle: number; headR: number; headW: number };
   /** A plain flat bench (no rack): its pad centred on `x`, from z0 to z1, `top` high. */
   bench?: { x: number; z0: number; z1: number; top: number; width: number };
+  /** A free-standing pull-up station: a bar along x at height `y` and depth `z`, on uprights at ±`half`. */
+  pullUpBar?: { y: number; z: number; half: number; r: number };
 }
 
 export interface ClipFrame {
@@ -57,7 +59,7 @@ export interface PreparedClip {
   kit?: KitLayout;
 }
 
-export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench';
+export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
