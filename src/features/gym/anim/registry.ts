@@ -17,6 +17,7 @@ import { benchPress } from './clips/benchPress';
 import { deadlift } from './clips/deadlift';
 import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
+import { hipThrust } from './clips/hipThrust';
 import { overheadPress } from './clips/overheadPress';
 import { dumbbellRow } from './clips/dumbbellRow';
 import { lateralRaise } from './clips/lateralRaise';
@@ -166,6 +167,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (3 mm); feet planted.',
     start: 'Hinged forward about 60° with a flat back and soft knees, the bar hanging at arm’s length under the shoulders.',
   },
+  'ex-hip-thrust': {
+    clip: hipThrust, asset: 'src/features/gym/anim/clips/hipThrust.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, hands just outside the bar pad and the hips, fixed to the bar (3 mm); upper back resting on the bench edge; feet flat and planted.',
+    start: 'Upper back against the long edge of a bench, the padded bar in the hip crease, hips low and bent to about 100°.',
+  },
   'ex-single-leg-box-squat': {
     clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20',
     grip: 'No hold; the standing (left) foot is planted, the right leg held clear of the floor.',
@@ -205,7 +211,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
   'ex-calf': ['Calf raise step or machine'],
-  'ex-hip-thrust': ['Barbell pad; bench used as a back support'],
   'ex-plank': [],
   'ex-crunch': [],
   'ex-hlr': [],
@@ -222,7 +227,7 @@ const REQUIREMENTS: Record<string, string[]> = {
 };
 
 /** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */
-export const NEXT_CLIPS: readonly string[] = ['ex-hip-thrust', 'ex-lat-pulldown', 'ex-leg-press'];
+export const NEXT_CLIPS: readonly string[] = ['ex-lat-pulldown', 'ex-leg-press'];
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {

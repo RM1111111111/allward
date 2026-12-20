@@ -266,7 +266,7 @@ describe('demonstration registry', () => {
 
   test('only verified exercises link an animation; everything else is marked in production', () => {
     const verified = Object.values(EXERCISE_ASSETS).filter((a) => a.status === 'verified');
-    expect(verified.map((a) => a.id).sort()).toEqual(['ex-bench', 'ex-row', 'ex-bss', 'ex-db-curl', 'ex-db-row', 'ex-deadlift', 'ex-glute-bridge', 'ex-lateral', 'ex-ohp', 'ex-pullup', 'ex-pushup', 'ex-rdl', 'ex-single-leg-box-squat', 'ex-squat'].sort());
+    expect(verified.map((a) => a.id).sort()).toEqual(['ex-bench', 'ex-row', 'ex-bss', 'ex-db-curl', 'ex-db-row', 'ex-deadlift', 'ex-glute-bridge', 'ex-hip-thrust', 'ex-lateral', 'ex-ohp', 'ex-pullup', 'ex-pushup', 'ex-rdl', 'ex-single-leg-box-squat', 'ex-squat'].sort());
     for (const a of Object.values(EXERCISE_ASSETS)) {
       if (a.status === 'verified') expect(a.clip && a.animationAsset).toBeTruthy();
       else { expect(a.clip).toBeNull(); expect(verifiedClip(a.id)).toBeNull(); }
@@ -292,7 +292,7 @@ describe('demonstration registry', () => {
     }
     const sum = auditSummary();
     expect(Object.values(sum).reduce((x, y) => x + y, 0)).toBe(BUILT_IN_EXERCISES.length);
-    expect(sum.verified).toBe(14);
+    expect(sum.verified).toBe(15);
   });
 
   test('the next clips to build are real, unverified exercises', () => {

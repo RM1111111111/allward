@@ -120,9 +120,15 @@ function plateGeometry(): BufferGeometry {
  * The plate, hub and collar on each side are tagged `userData.side` (±1) so a view can
  * draw the near ones see-through.
  */
-export function barbell(m: KitMaterials): Group {
+export function barbell(m: KitMaterials, pad?: { r: number; half: number }): Group {
   const g = new Group();
   g.add(xCyl(m.steel, BAR.r, -BAR.collar, BAR.collar, 24));
+  // A foam bar pad (as for hip thrusts): a soft sleeve round the middle of the bar, its ends rounded.
+  if (pad) {
+    const e = 0.012;
+    g.add(xCyl(m.pad, pad.r, -pad.half + e, pad.half - e, 40));
+    for (const s of [-1, 1]) g.add(xCyl(m.pad, pad.r - e * 0.6, s * (pad.half - e), s * pad.half, 40));
+  }
   const plate = plateGeometry();
   for (const s of [-1, 1]) {
     const c0 = s * BAR.collar;
@@ -241,6 +247,15 @@ export function utilityBench(m: KitMaterials, l: NonNullable<KitLayout['bench']>
     g.add(tube(m.frame, 0.46, 0.05, 0.07, l.x, 0.025, z));
     for (const x of [-0.22, 0.22]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, l.x + x, 0.006, z));
   }
+  return g;
+}
+
+/** The same bench turned across the lifter (its pad along x), as for hip thrusts against its long edge. */
+export function crossBench(m: KitMaterials, l: NonNullable<KitLayout['crossBench']>): Group {
+  const g = new Group();
+  g.add(utilityBench(m, { x: 0, z0: -l.length / 2, z1: l.length / 2, top: l.top, width: l.depth }));
+  g.rotation.y = Math.PI / 2;
+  g.position.z = l.z;
   return g;
 }
 
