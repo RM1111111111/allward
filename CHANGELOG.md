@@ -1,6 +1,35 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Bench press demonstration refined to a commercial standard (Dec 2026)
+- **Character:**
+  - a matte light-grey anatomical finish with black athletic shorts (the shorts a rougher fabric);
+  - more sculpted definition: the groove between chest and front shoulder, a lower chest line that sweeps up to the armpit, serratus, the three deltoid heads, the triceps heads and tendon;
+  - the same character is used for every exercise.
+- **Hands and joints:**
+  - fingers now have three joints (knuckle, middle and end) instead of two, for a natural full grip with the thumb wrapped round the bar, fitted so nothing passes into the bar;
+  - a forearm twist bone takes half the wrist's turn, so the skin no longer pinches at the wrist.
+- **Movement:** no pauses. The bar is never still for more than about 0.3 s: a moment at lockout, a light touch on the chest with no bounce, and every phase eases into the next.
+- **Muscle highlighting:**
+  - the chest region follows the real pectoral fan (breastbone and collarbone to the upper arm), stopping at the front-shoulder groove;
+  - emerald for the main muscle and a soft green for helpers, tinted into the skin with soft edges, no outline and no glow.
+- **Camera:**
+  - each angle is now chosen automatically: every direction in its range is framed to keep the whole figure and equipment in shot for the entire rep, and scored on whether the plates or rack hide the head, chest, shoulders, elbows or wrists, and on how readable the arm and bar movement is;
+  - the 3/4 view moved so the plates no longer cover the head and upper body at the bottom;
+  - in the side view, the near plate, sleeve and upright are drawn see-through.
+- **Lighting and rendering:**
+  - soft studio lighting that turns with the camera (key, fill, rim and ambient), with no harsh white highlights;
+  - softer contact shadows and a dark charcoal floor that fades into the background;
+  - polished chrome bar (a studio reflection drawn in code), brushed steel hubs, rubber plates, matte bench and powder-coated rack.
+- **Playback:**
+  - speed 0.5×, 1× or 1.5×;
+  - a progress bar that names the phase (lockout, lowering, touch, pressing) and jumps to where you tap;
+  - drag sideways across the figure to turn the camera, with Reset view;
+  - screen-reader actions to turn it;
+  - long frame gaps no longer make the animation jump.
+- **Tests:**
+  - 11 new unit checks: camera framing and sight lines (`tests/gym-camera.test.ts`), finger and twist ranges, no long pauses;
+  - the browser test covers speed, the progress bar, seeking, dragging and resetting the view.
 ### Changed — Exercise demonstrations rebuilt as true 3D animation; bench press first (Dec 2026)
 - **Why the old demos fell short** (see `docs/EXERCISE_ANIMATION.md`):
   - the motion was drawn as 2D stick figures and guessed into 3D;

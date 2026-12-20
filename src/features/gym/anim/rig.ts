@@ -142,9 +142,11 @@ const SIDES = ['.L', '.R'] as const;
  * surface). Measured against the mesh; tests check the fingers wrap the bar without
  * passing into it.
  */
-export const HAND_FIT = { along: 0.746, palmOut: 0.329, across: -0.233 };
-/** Finger curl round a bar (radians at each finger joint). */
-export const GRIP_CURL = { fingers: 1.21, tips: 2.08, thumb: 1.59, thumbIn: 0.6 };
+export const HAND_FIT = { along: 0.725, palmOut: 0.332, across: -0.369 };
+/** Finger curl round a bar (radians at the knuckle, middle and end joints of the fingers; thumb). */
+export const GRIP_CURL = { fingers: 1.603, tips: 1.914, ends: 1.179, thumb: 1.743, thumbIn: 0.787 };
+/** How much of the hand's twist about the forearm the far half of the forearm takes. */
+export const FOREARM_SHARE = 0.5;
 
 const rigCache = new WeakMap<HumanModel, Rig>();
 
@@ -287,11 +289,19 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     set('forearm' + sd, qFore);
     qh = handQ(df);
     set('hand' + sd, qh);
+    // Half the hand's turn about the forearm is taken by the far half of the forearm (as the
+    // radius rolls over the ulna), so the skin twists along the forearm instead of pinching at the wrist.
+    const rel = qFore.clone().invert().multiply(qh);
+    const pr = new Vector3(rel.x, rel.y, rel.z).projectOnVector(f0);
+    const twist = new Quaternion(pr.x, pr.y, pr.z, rel.w);
+    if (twist.lengthSq() > 1e-12) set('forearmTwist' + sd, qFore.clone().multiply(new Quaternion().slerp(twist.normalize(), FOREARM_SHARE)));
     // Fingers close round the bar: each joint turns about the knuckle line, towards the palm.
     const curlAxis = R.handAcross[i].clone().multiplyScalar(-s);
     const qFing = qh.clone().multiply(axisAngle(curlAxis, GRIP_CURL.fingers));
     set('fingers' + sd, qFing);
-    set('fingerTips' + sd, qFing.clone().multiply(axisAngle(curlAxis, GRIP_CURL.tips)));
+    const qTips = qFing.clone().multiply(axisAngle(curlAxis, GRIP_CURL.tips));
+    set('fingerTips' + sd, qTips);
+    set('fingerEnds' + sd, qTips.clone().multiply(axisAngle(curlAxis, GRIP_CURL.ends)));
     set('thumb' + sd, qh.clone().multiply(axisAngle(R.handAlong[i].clone().multiplyScalar(s), GRIP_CURL.thumb)).multiply(axisAngle(curlAxis, GRIP_CURL.thumbIn)));
 
     out.grips[i] = R.pivot(bone['hand' + sd]).add(R.gripIn[i]).applyMatrix4(M[bone['hand' + sd]]);
@@ -337,6 +347,9 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
   M.forEach((mat, b) => matrices.set(mat.elements, b * 16));
   out.joints.neck = posed(bone.neck);
   out.joints.head = posed(bone.head);
+  // Centre of the head, and the middle of the chest's surface (for framing and visibility checks).
+  out.joints.headC = R.lm('headC').applyMatrix4(M[bone.head]);
+  out.joints.chest = new Vector3(0, R.lm('shoulderC').y - 0.9, 1.25).applyMatrix4(M[bone.spine01]);
   return { matrices, ...out };
 }
 

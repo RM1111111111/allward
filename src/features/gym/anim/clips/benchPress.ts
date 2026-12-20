@@ -18,6 +18,7 @@
 import { Vector3 } from 'three';
 import type { HumanModel } from '../../human/humanData';
 import { axisAngle, type BodyGoal, rigOf, skinVertices, solveBody, type Solved } from '../rig';
+import type { Occluder } from '../camera';
 import type { Clip, ClipFrame, PreparedClip } from '../types';
 
 /** Bench pad (top surface height, width, end positions along z, thickness), metres. */
@@ -36,10 +37,12 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const smoother = (x: number) => { const t = clamp(x, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 /**
- * Timing, as fractions of the loop: hold at the top, lower, touch, press, hold.
- * At 3.8 s a repetition: about 0.4 s hold, 1.8 s down, 0.3 s touch, 1.1 s up.
+ * Timing, as fractions of the loop: a moment at the top, lower, touch, press, back to the top.
+ * At 3.8 s a repetition: about 0.3 s at lockout (split across the loop's join), 1.9 s down,
+ * a 0.2 s touch without bouncing, 1.4 s up. Every phase eases in and out (zero speed and
+ * acceleration where they meet), so there are no jolts and the loop joins seamlessly.
  */
-export const PHASES = { holdTop: 0.1, down: 0.58, touch: 0.65, up: 0.94 };
+export const PHASES = { holdTop: 0.04, down: 0.55, touch: 0.6, up: 0.96 };
 
 /** How far down the bar is (0 = lockout, 1 = on the chest) and whether it is on the way up. */
 export function barPhase(t: number): { p: number; rising: boolean } {
@@ -204,17 +207,62 @@ export const benchPress: Clip = {
   seconds: 3.8,
   equipment: ['flatBench', 'barbell'],
   aspect: 6 / 5,
-  cameras: {
-    threeQuarter: { eye: [2.85, 1.85, 1.95], target: [0.02, 0.6, 0.16], fov: 30 },
-    side: { eye: [3.05, 1.05, 0.85], target: [0, 0.64, 0.02], fov: 30 },
-    front: { eye: [0, 2.6, 2.75], target: [0, 0.58, -0.05], fov: 30 },
+  phases: [
+    { until: PHASES.holdTop, label: 'Lockout' },
+    { until: PHASES.down, label: 'Lowering' },
+    { until: PHASES.touch, label: 'Touch' },
+    { until: PHASES.up, label: 'Pressing' },
+    { until: 1, label: 'Lockout' },
+  ],
+  fov: 30,
+  views: {
+    // From either side at the foot end. From the head end the rack is in the way, and from
+    // lower or more side-on the near plate hides the chest and head at the bottom of the rep.
+    threeQuarter: { azimuth: [[35, 65], [115, 145]], elevation: [15, 50], preferElevation: 30, preferAzimuth: [45, 135] },
+    // Straight from the side the near plate sits right over the chest, so it is drawn see-through.
+    side: { azimuth: [[-10, 10], [170, 190]], elevation: [5, 30], preferElevation: 14, preferAzimuth: [0, 180], seeThrough: true },
+    front: { azimuth: [[80, 100]], elevation: [15, 65], preferElevation: 38, preferAzimuth: [90] },
+  },
+  occluders(frame: ClipFrame): Occluder[] {
+    const out: Occluder[] = [];
+    const bar = frame.props.bar;
+    if (bar) {
+      for (const s of [-1, 1]) {
+        const a = s * (BAR.collar + 0.03), b = s * (BAR.collar + 0.077);
+        out.push({ kind: 'cylinderX', x0: Math.min(a, b), x1: Math.max(a, b), y: bar.y, z: bar.z, r: BAR.plateR });
+      }
+    }
+    const top = (frame.props.hooks ?? 1.1) + 0.16;
+    for (const s of [-1, 1]) out.push({ kind: 'box', min: [s * RACK.x - 0.03, 0, RACK.z - 0.03], max: [s * RACK.x + 0.03, top, RACK.z + 0.03] });
+    return out;
+  },
+  extent(frame: ClipFrame): Vector3[] {
+    const pts: Vector3[] = [];
+    const bar = frame.props.bar;
+    if (bar) {
+      for (const s of [-1, 1]) {
+        pts.push(new Vector3(s * BAR.half, bar.y, bar.z));
+        for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
+          pts.push(new Vector3(s * (BAR.collar + 0.03), bar.y + dy * BAR.plateR, bar.z + dz * BAR.plateR));
+          pts.push(new Vector3(s * (BAR.collar + 0.077), bar.y + dy * BAR.plateR, bar.z + dz * BAR.plateR));
+        }
+      }
+    }
+    const top = (frame.props.hooks ?? 1.1) + 0.16;
+    for (const s of [-1, 1]) {
+      pts.push(new Vector3(s * PAD.width / 2, PAD.top, PAD.z0), new Vector3(s * PAD.width / 2, PAD.top, PAD.z1));
+      pts.push(new Vector3(s * 0.25, 0, PAD.z1 - 0.12));
+      pts.push(new Vector3(s * (RACK.x + 0.1), 0, RACK.z - 0.04), new Vector3(s * (RACK.x + 0.1), 0, RACK.z + 0.04));
+      pts.push(new Vector3(s * (RACK.x + 0.03), top, RACK.z - 0.03), new Vector3(s * (RACK.x + 0.03), top, RACK.z + 0.03));
+    }
+    return pts;
   },
   prepare(model: HumanModel): PreparedClip {
     const f = fitBench(model);
     return {
       sample(t: number): ClipFrame {
         const bar = barAt(f, t);
-        return { body: goalFor(f, bar), props: { bar } };
+        return { body: goalFor(f, bar), props: { bar, hooks: f.top.y - RACK.below } };
       },
     };
   },

@@ -2,8 +2,9 @@ import type { Vector3 } from 'three';
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import type { BodyGoal } from './rig';
+import type { Occluder, ViewRange } from './camera';
 
-/** The fixed camera angles a demonstration can be watched from. */
+/** The camera angles a demonstration can be watched from (each chosen automatically, see camera.ts). */
 export type CameraAngle = 'threeQuarter' | 'side' | 'front';
 
 export interface CameraPreset {
@@ -18,6 +19,8 @@ export interface CameraPreset {
 export interface PropState {
   /** Centre of the barbell's shaft (world, m); the bar lies along x. */
   bar?: Vector3;
+  /** Height of the rack's J-hooks (m). */
+  hooks?: number;
 }
 
 export interface ClipFrame {
@@ -39,7 +42,16 @@ export interface Clip {
   /** Seconds for one repetition at normal speed. */
   seconds: number;
   equipment: EquipmentKind[];
-  cameras: Record<CameraAngle, CameraPreset>;
+  /** Directions to search for each angle; the least obstructed, clearest one is used. */
+  views: Record<CameraAngle, ViewRange>;
+  /** Vertical field of view, degrees. */
+  fov: number;
+  /** Solid equipment that could hide the figure at this moment (for choosing the camera). */
+  occluders: (frame: ClipFrame) => Occluder[];
+  /** Points on the equipment that must stay in shot at this moment. */
+  extent: (frame: ClipFrame) => Vector3[];
+  /** Named parts of one repetition, in order, each ending at `until` (fraction of the loop). */
+  phases: { until: number; label: string }[];
   /** Width / height of the demonstration's frame. */
   aspect: number;
   prepare: (model: HumanModel) => PreparedClip;

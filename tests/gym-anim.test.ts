@@ -4,7 +4,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { humanModel } from '../src/features/gym/human/humanData';
-import { rigOf, skinVertices, solveBody, verticesOf, type Solved } from '../src/features/gym/anim/rig';
+import { FOREARM_SHARE, GRIP_CURL, rigOf, skinVertices, solveBody, verticesOf, type Solved } from '../src/features/gym/anim/rig';
 import { BAR, barPhase, benchPress, GRIP_HALF, PAD, PHASES, RACK } from '../src/features/gym/anim/clips/benchPress';
 import { EXERCISE_ASSETS, verifiedClip } from '../src/features/gym/anim/registry';
 import { BUILT_IN_EXERCISES } from '../src/features/gym/logic';
@@ -20,7 +20,7 @@ const frames = Array.from({ length: N }, (_, i) => {
 });
 const all = Uint32Array.from({ length: model.vertices }, (_, i) => i);
 const bones = (names: string[]) => names.map((n) => R.bone[n]);
-const handVerts = verticesOf(model, bones(['hand.L', 'fingers.L', 'fingerTips.L', 'thumb.L', 'hand.R', 'fingers.R', 'fingerTips.R', 'thumb.R']), 0.3);
+const handVerts = verticesOf(model, bones(['hand.L', 'fingers.L', 'fingerTips.L', 'fingerEnds.L', 'thumb.L', 'hand.R', 'fingers.R', 'fingerTips.R', 'fingerEnds.R', 'thumb.R']), 0.3);
 const handSet = new Set(handVerts);
 const footVerts = verticesOf(model, bones(['foot.L', 'foot.R']), 0.5);
 const skinned = new Map<number, Float32Array>();
@@ -132,6 +132,23 @@ describe('bench press clip: body', () => {
     }
   });
 
+  test('the grip uses natural finger bends, and the far forearm shares the wrist twist', () => {
+    // Knuckle, middle and end finger joints within their anatomical range (radians).
+    expect(GRIP_CURL.fingers).toBeLessThanOrEqual(1.62);
+    expect(GRIP_CURL.tips).toBeLessThanOrEqual(1.95);
+    expect(GRIP_CURL.ends).toBeLessThanOrEqual(1.4);
+    // The thumb closes round the bar (a full grip, not a thumbless one).
+    expect(GRIP_CURL.thumb).toBeGreaterThan(1.3);
+    // Where the hand turns about the forearm, the far forearm turns part way with it.
+    const { s } = frames[Math.round(N * 0.6)];
+    const rot = (b: string) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(s.matrices, R.bone[b] * 16).extractRotation(new Matrix4().fromArray(s.matrices, R.bone[b] * 16)));
+    const between = (a: string, b: string) => (rot(a).angleTo(rot(b)) * 180) / Math.PI;
+    expect(s.wristTwist[0]).toBeGreaterThan(10);
+    const fore = between('forearm.L', 'forearmTwist.L'), hand = between('forearm.L', 'hand.L');
+    expect(fore).toBeGreaterThan(s.wristTwist[0] * FOREARM_SHARE * 0.8);
+    expect(fore).toBeLessThan(hand);
+  });
+
   test('the arms move through the full range: near-straight at lockout, deep at the chest', () => {
     const elbows = frames.map((f) => f.s.elbow[0]);
     expect(Math.min(...elbows)).toBeLessThan(12);
@@ -183,6 +200,18 @@ describe('bench press clip: movement', () => {
     expect(a.props.bar!.distanceTo(b.props.bar!)).toBeLessThan(1e-4);
     expect(barPhase(0).p).toBe(0);
     expect(barPhase(PHASES.down + 0.01).p).toBe(1);
+  });
+
+  test('never stops for long: the only still moments are a brief lockout and a brief touch', () => {
+    let still = 0, longest = 0;
+    const fine = 1000;
+    for (let i = 0; i < fine * 2; i++) {
+      const a = clip.sample(i / fine).props.bar!, b = clip.sample((i + 1) / fine).props.bar!;
+      still = a.distanceTo(b) < 1e-7 ? still + 1 : 0;
+      longest = Math.max(longest, still);
+    }
+    // Under 0.35 s at normal speed, including across the loop's join.
+    expect((longest / fine) * benchPress.seconds).toBeLessThan(0.35);
   });
 
   test('moves smoothly: no jumps, snaps or teleporting between frames', () => {

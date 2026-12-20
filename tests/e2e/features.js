@@ -286,10 +286,33 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     check('demos: pause stops it', (await frame()) === p1 && (await page.getByRole('button', { name: 'Play demonstration' }).count()) === 1);
     await btn('Restart demonstration').click(); await page.waitForTimeout(450);
     check('demos: restart plays from the start', (await frame()) !== p1 && (await page.getByRole('button', { name: 'Pause demonstration' }).count()) === 1);
-    const slow = page.getByRole('switch', { name: 'Slow motion' });
-    await slow.click(); await page.waitForTimeout(200);
-    check('demos: slow motion toggles', (await slow.getAttribute('aria-checked')) === 'true');
+    // Speed: progress gained over the same wall time at 0.5× and 1.5×.
+    const bar = page.getByRole('progressbar', { name: 'Repetition progress' });
+    const pct = async () => Number(await bar.getAttribute('aria-valuenow'));
+    const gain = async (ms) => { const a = await pct(); await page.waitForTimeout(ms); const b = await pct(); return (b - a + 100) % 100; };
+    await page.getByRole('radio', { name: '0.5×' }).click(); await page.waitForTimeout(150);
+    const slowGain = await gain(700);
+    await page.getByRole('radio', { name: '1.5×' }).click(); await page.waitForTimeout(150);
+    const fastGain = await gain(700);
+    check('demos: speed control (0.5× vs 1.5×)', (await page.getByRole('radio', { name: '1.5×' }).getAttribute('aria-checked')) === 'true' && fastGain > slowGain * 1.8 && slowGain > 0);
+    await page.getByRole('radio', { name: '1×' }).click();
     await btn('Pause demonstration').click(); await page.waitForTimeout(150);
+    // Progress bar: shows the phase, and clicking it jumps there.
+    const box = await bar.boundingBox();
+    await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2); await page.waitForTimeout(250);
+    const at30 = await pct();
+    check('demos: progress bar shows the phase and seeks', at30 >= 27 && at30 <= 33 && /Lowering/.test(await bar.getAttribute('aria-valuetext') || '') && await has('Lowering'));
+    // Drag across the figure to turn the camera; reset puts it back.
+    const r1 = await frame();
+    const db = await demo.boundingBox();
+    await page.mouse.move(db.x + db.width * 0.6, db.y + db.height * 0.5);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(db.x + db.width * (0.6 - i * 0.03), db.y + db.height * 0.5);
+    await page.mouse.up(); await page.waitForTimeout(250);
+    const reset = page.getByRole('button', { name: 'Reset camera view' });
+    check('demos: dragging turns the camera', (await frame()) !== r1 && (await reset.count()) === 1);
+    await reset.click(); await page.waitForTimeout(250);
+    check('demos: reset view returns to the chosen angle', (await frame()) === r1 && (await reset.count()) === 0);
     const m1 = await frame();
     const muscles = page.getByRole('switch', { name: 'Show muscles' });
     await muscles.click(); await page.waitForTimeout(250);

@@ -5,6 +5,7 @@ import { WebGLRenderer } from 'three';
 import { humanModel } from '../human/humanData';
 import type { Palette } from './bodyMaterial';
 import { createClipScene, type ClipMuscles, type ClipScene } from './scene';
+import type { ViewDirection } from './camera';
 import type { CameraAngle, Clip } from './types';
 
 let webSupport: boolean | undefined;
@@ -28,6 +29,8 @@ interface Props {
   /** Where in the loop to draw (0–1). */
   t: number;
   angle: CameraAngle;
+  /** How far the viewer has turned the camera from the chosen angle (degrees). */
+  turn: ViewDirection;
   showMuscles: boolean;
   palette: Palette;
   background: string;
@@ -36,13 +39,13 @@ interface Props {
 }
 
 /** A verified 3D exercise clip, drawn with expo-gl (phones) or WebGL 2 (web). */
-export function ClipDemo({ clip, muscles, t, angle, showMuscles, palette, background, onFail }: Props) {
+export function ClipDemo({ clip, muscles, t, angle, turn, showMuscles, palette, background, onFail }: Props) {
   const scene = useRef<ClipScene | null>(null);
   const gl = useRef<ExpoWebGLRenderingContext | null>(null);
   const size = useRef({ w: 0, h: 0 });
-  const now = useRef({ t, angle, showMuscles });
+  const now = useRef({ t, angle, turn, showMuscles });
   const failed = useRef(false);
-  now.current = { t, angle, showMuscles };
+  now.current = { t, angle, turn, showMuscles };
 
   const draw = () => {
     const s = scene.current, ctx = gl.current;
@@ -53,7 +56,7 @@ export function ClipDemo({ clip, muscles, t, angle, showMuscles, palette, backgr
         size.current = { w, h };
         s.resize(w, h);
       }
-      s.setCamera(now.current.angle);
+      s.setCamera(now.current.angle, now.current.turn);
       s.setMuscles(now.current.showMuscles);
       s.render(now.current.t);
       ctx.endFrameEXP();

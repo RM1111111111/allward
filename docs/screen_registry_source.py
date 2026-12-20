@@ -101,7 +101,7 @@ add("Focus & journal", [
 add("Gym", [
  ("GYM-01","Gym overview (week, streak, routines, history)","/gym","StatsCard, Heatmap, ListGroup","workouts, routines","—",I,"E2E + Unit"),
  ("GYM-02","Exercise library + search (47 built-in + custom)","/gym/exercises","TextField, Chip, ExerciseList","exercises","—",I,"E2E"),
- ("GYM-03","Exercise detail: How to (verified true-3D demonstration — bench press so far; others say '3D demonstration in production' — with play/pause, restart, 0.5×, loop, muscle toggle, 3/4-side-front camera, full screen; steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history)","/gym/exercise?id=&tab=","SegmentedControl, ExerciseDemo, MuscleMap, StatsCard, BarChart","exercise guides, workouts","—",I,"E2E + Unit"),
+ ("GYM-03","Exercise detail: How to (verified true-3D demonstration — bench press so far; others say '3D demonstration in production' — with play/pause, restart, 0.5×/1×/1.5× speed, phase progress bar (tap to seek), loop, muscle toggle, automatic 3/4-side-front camera plus drag to turn, full screen; steps, tips, mistakes, muscle map) + Progress (records, estimated 1RM, history)","/gym/exercise?id=&tab=","SegmentedControl, ExerciseDemo, MuscleMap, StatsCard, BarChart","exercise guides, workouts","—",I,"E2E + Unit"),
  ("GYM-04","Custom exercise editor","/gym/exercise-edit?id=","TextField, Chip","exercise","—",I,"Manual"),
  ("GYM-05","Routine builder","/gym/routine-edit?id=","ExercisePickerSheet, Stepper","routine","—",I,"Manual"),
  ("GYM-06","Active workout logger + rest timer + summary","/gym/workout","Set table, rest timer, PR badges","active workout","—",I,"E2E + Unit"),

@@ -1,24 +1,67 @@
 /**
  * Gym equipment built to real sizes (metres), for the 3D demonstrations.
  *
- * Plain three.js solids with metal, rubber and upholstery finishes; no imported
- * art. Each builder returns a Group positioned in world space.
+ * Plain three.js solids with polished steel, powder-coated frame, rubber plate
+ * and matte upholstery finishes; no imported art. Each builder returns a Group positioned in world space.
  */
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Material, Mesh,
-  MeshStandardMaterial, Shape, Vector2,
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
+  Mesh, MeshMatcapMaterial, MeshStandardMaterial, RGBAFormat, Shape, SRGBColorSpace, Vector2,
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
 
 export interface KitColours { steel: string; frame: string; plate: string; pad: string; rubber: string }
 
+/**
+ * A studio reflection for polished steel, drawn in code (no image files): a dark
+ * room with a large soft light overhead, a strip light to one side and a faint
+ * floor bounce. Used as a matcap, so chrome reads as chrome on every device
+ * without an environment map.
+ */
+let matcapTex: DataTexture | undefined;
+export function studioMatcap(): DataTexture {
+  if (matcapTex) return matcapTex;
+  const N = 128, data = new Uint8Array(N * N * 4);
+  const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const nx = ((i + 0.5) / N) * 2 - 1, ny = ((j + 0.5) / N) * 2 - 1;
+      const r2 = nx * nx + ny * ny;
+      const nz = Math.sqrt(Math.max(0, 1 - r2));
+      // Reflected view ray for a camera looking down −z.
+      const rx = 2 * nz * nx, ry = 2 * nz * ny, rz = 2 * nz * nz - 1;
+      let v = 0.07 + 0.05 * sm(-0.2, 0.6, ry);                       // dark room, lighter above
+      v += 0.95 * sm(0.55, 0.8, ry) * sm(-0.9, -0.2, -Math.abs(rx)); // soft box overhead
+      v += 0.55 * sm(0.72, 0.9, rx) * sm(-0.6, 0.1, ry);             // strip light, right
+      v += 0.22 * sm(0.75, 0.95, -rx) * sm(-0.2, 0.5, ry);           // dimmer strip, left
+      v += 0.1 * sm(-0.2, -0.75, ry);                                 // floor bounce
+      v += 0.08 * sm(0.4, 1, rz);                                     // facing the camera
+      const c = Math.min(1, v), k = (j * N + i) * 4;
+      // A faint cool tint, as polished steel has.
+      data[k] = Math.round(255 * Math.pow(c * 0.97, 1 / 2.2));
+      data[k + 1] = Math.round(255 * Math.pow(c * 0.99, 1 / 2.2));
+      data[k + 2] = Math.round(255 * Math.pow(c, 1 / 2.2));
+      data[k + 3] = 255;
+    }
+  }
+  matcapTex = new DataTexture(data, N, N, RGBAFormat);
+  matcapTex.colorSpace = SRGBColorSpace;
+  matcapTex.magFilter = LinearFilter;
+  matcapTex.minFilter = LinearFilter;
+  matcapTex.needsUpdate = true;
+  return matcapTex;
+}
+
 export function kitMaterials(c: KitColours) {
   return {
-    steel: new MeshStandardMaterial({ color: new Color(c.steel), roughness: 0.32, metalness: 0.55 }),
-    frame: new MeshStandardMaterial({ color: new Color(c.frame), roughness: 0.5, metalness: 0.25 }),
-    plate: new MeshStandardMaterial({ color: new Color(c.plate), roughness: 0.62, metalness: 0.1 }),
-    pad: new MeshStandardMaterial({ color: new Color(c.pad), roughness: 0.78, metalness: 0 }),
-    rubber: new MeshStandardMaterial({ color: new Color(c.rubber), roughness: 0.9, metalness: 0 }),
+    // Polished bar and sleeves; brushed (darker) steel for hooks and plate hubs.
+    steel: new MeshMatcapMaterial({ color: new Color(c.steel), matcap: studioMatcap() }),
+    brushed: new MeshMatcapMaterial({ color: new Color(c.steel).multiplyScalar(0.62), matcap: studioMatcap() }),
+    // Powder-coated frame, rubber bumper plates, matte upholstery.
+    frame: new MeshStandardMaterial({ color: new Color(c.frame), roughness: 0.62, metalness: 0.2 }),
+    plate: new MeshStandardMaterial({ color: new Color(c.plate), roughness: 0.82, metalness: 0 }),
+    pad: new MeshStandardMaterial({ color: new Color(c.pad), roughness: 0.86, metalness: 0 }),
+    rubber: new MeshStandardMaterial({ color: new Color(c.rubber), roughness: 0.92, metalness: 0 }),
   };
 }
 export type KitMaterials = ReturnType<typeof kitMaterials>;
@@ -56,19 +99,26 @@ function plateGeometry(): BufferGeometry {
   return g;
 }
 
-/** Olympic barbell with one plate and a collar on each side, centred at the origin along x. */
+/**
+ * Olympic barbell with one plate and a collar on each side, centred at the origin along x.
+ * The plate, hub and collar on each side are tagged `userData.side` (±1) so a view can
+ * draw the near ones see-through.
+ */
 export function barbell(m: KitMaterials): Group {
   const g = new Group();
   g.add(xCyl(m.steel, BAR.r, -BAR.collar, BAR.collar, 24));
   const plate = plateGeometry();
   for (const s of [-1, 1]) {
     const c0 = s * BAR.collar;
-    g.add(xCyl(m.steel, 0.038, c0, c0 + s * 0.03));            // inner collar
-    g.add(xCyl(m.steel, BAR.sleeveR, c0 + s * 0.03, s * BAR.half)); // sleeve
+    const inner = xCyl(m.steel, 0.038, c0, c0 + s * 0.03);              // inner collar
+    const sleeve = xCyl(m.steel, BAR.sleeveR, c0 + s * 0.03, s * BAR.half); // sleeve
+    for (const o of [inner, sleeve]) { o.userData.side = s; g.add(o); }
     const p = shadowed(new Mesh(plate, m.plate));
     p.position.x = c0 + s * (0.03 + 0.0235);
-    g.add(p);
-    g.add(xCyl(m.rubber, 0.04, c0 + s * 0.077, c0 + s * 0.105));  // clamp collar
+    // Steel hub insert in the plate's centre, then the clamp collar.
+    const hub = xCyl(m.brushed, 0.05, c0 + s * 0.028, c0 + s * 0.079, 32);
+    const clamp = xCyl(m.rubber, 0.04, c0 + s * 0.077, c0 + s * 0.105);
+    for (const o of [p, hub, clamp]) { o.userData.side = s; g.add(o); }
   }
   return g;
 }
@@ -117,6 +167,7 @@ export function flatBench(m: KitMaterials, hookY: number): Group {
   g.add(tube(m.frame, RACK.x * 2, s, s, 0, beamY, RACK.z));
   for (const sx of [-1, 1]) {
     const x = sx * RACK.x;
+    const before = g.children.length;
     g.add(tube(m.frame, s, top, s, x, top / 2, RACK.z));
     // Peg holes down the front of the upright.
     for (let y = 0.7; y < top - 0.05; y += 0.075) {
@@ -126,14 +177,46 @@ export function flatBench(m: KitMaterials, hookY: number): Group {
       g.add(hole);
     }
     // J-hook: a plate bolted to the upright with a lip in front.
-    g.add(tube(m.steel, 0.07, 0.11, 0.012, x, hookY + 0.02, RACK.z + s / 2 + 0.006));
-    g.add(tube(m.steel, 0.07, 0.012, 0.075, x, hookY - 0.03, RACK.z + s / 2 + 0.04));
-    g.add(tube(m.steel, 0.07, 0.045, 0.012, x, hookY - 0.012, RACK.z + s / 2 + 0.075));
+    g.add(tube(m.brushed, 0.07, 0.11, 0.012, x, hookY + 0.02, RACK.z + s / 2 + 0.006));
+    g.add(tube(m.brushed, 0.07, 0.012, 0.075, x, hookY - 0.03, RACK.z + s / 2 + 0.04));
+    g.add(tube(m.brushed, 0.07, 0.045, 0.012, x, hookY - 0.012, RACK.z + s / 2 + 0.075));
     g.add(tube(m.rubber, 0.05, 0.04, 0.05, x, 0.02, RACK.z));
+    for (const o of g.children.slice(before)) o.userData.side = sx;
   }
   return g;
 }
 
+/**
+ * Draws the tagged equipment on one side (±1) see-through, or none (0). Materials are
+ * swapped for faint transparent copies made once per material.
+ */
+export function seeThrough(g: Group, side: number) {
+  g.traverse((o) => {
+    if (!(o instanceof Mesh) || o.userData.side === undefined) return;
+    const solid: Material = o.userData.solid ?? o.material;
+    o.userData.solid = solid;
+    if (o.userData.side === side) {
+      let ghost: Material | undefined = solid.userData.ghost;
+      if (!ghost) {
+        ghost = solid.clone();
+        ghost.transparent = true;
+        ghost.opacity = 0.16;
+        ghost.depthWrite = false;
+        solid.userData.ghost = ghost;
+      }
+      o.material = ghost;
+      o.castShadow = false;
+    } else {
+      o.material = solid;
+      o.castShadow = true;
+    }
+  });
+}
+
 export function disposeGroup(g: Group) {
-  g.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
+  g.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.dispose();
+    (o.userData.solid as Material | undefined)?.userData.ghost?.dispose();
+  });
 }

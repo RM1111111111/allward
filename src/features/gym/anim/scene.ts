@@ -1,20 +1,21 @@
 /**
- * The 3D stage for a clip: the skinned figure, the clip's equipment, lights, a
- * soft floor shadow and a fixed camera. The camera never moves during playback;
- * the viewer picks one of the clip's angles.
+ * The 3D stage for a clip: the skinned figure, the clip's equipment, soft studio
+ * lights, a dark charcoal floor that fades into the background with soft contact
+ * shadows, and a camera chosen automatically for each angle (camera.ts). The
+ * camera never moves during playback; the viewer picks an angle or drags to turn it.
  *
  * Plain three.js, no React, so it runs the same on a phone (expo-gl) and on the web.
  */
 import {
-  Bone, BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Matrix4, Mesh,
-  NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Skeleton, SkinnedMesh, VSMShadowMap,
-  WebGLRenderer,
+  Bone, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Matrix4, Mesh,
+  MeshBasicMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Skeleton, SkinnedMesh,
+  VSMShadowMap, WebGLRenderer,
 } from 'three';
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { barbell, disposeGroup, flatBench, kitMaterials } from './equipment';
-import { RACK } from './clips/benchPress';
+import { barbell, disposeGroup, flatBench, kitMaterials, seeThrough } from './equipment';
+import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
 
@@ -24,41 +25,59 @@ export interface ClipScene {
   /** Draws the loop at t (0–1). */
   render: (t: number) => void;
   resize: (width: number, height: number) => void;
-  setCamera: (angle: CameraAngle) => void;
+  /** Chooses an angle, optionally turned by the viewer (degrees). */
+  setCamera: (angle: CameraAngle, turn?: ViewDirection) => void;
   setMuscles: (show: boolean) => void;
   dispose: () => void;
+  /** The camera, for inspection tools. */
+  camera: PerspectiveCamera;
 }
 
 export function createClipScene(
   renderer: WebGLRenderer, model: HumanModel, clip: Clip, muscles: ClipMuscles, palette: Palette, background: string, angle: CameraAngle,
 ): ClipScene {
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
   renderer.setClearColor(new Color(background), 1);
   const prepared = clip.prepare(model);
   const scene = new Scene();
 
-  // ── Lights: soft sky, a key from above the lifter's left, a fill and a rim from behind ──
-  scene.add(new HemisphereLight(0xffffff, 0x2f3431, 1.05));
-  const key = new DirectionalLight(0xffffff, 2.6);
-  key.position.set(1.6, 3.2, 1.2);
+  // ── Lights: a soft studio that turns with the camera (so every angle is lit the same way):
+  // a broad key above and 50° to one side of the camera for shape, a low fill from the other
+  // side, a rim from behind that separates the figure from the dark background, and a gentle
+  // sky/floor ambient. No hard white hot-spots: the key is broad and the skin is matte. ──
+  const bgL = new Color(background).getHSL({ h: 0, s: 0, l: 0 }).l;
+  scene.add(new HemisphereLight(0xf0f3f1, 0x1c211f, 0.62));
+  const key = new DirectionalLight(0xfffcf6, 2.35);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 6;
-  key.shadow.blurSamples = 12;
+  key.shadow.radius = 9;
+  key.shadow.blurSamples = 16;
   key.shadow.bias = -0.0005;
-  key.shadow.normalBias = 0.01;
+  key.shadow.normalBias = 0.012;
   const sc = key.shadow.camera;
-  sc.left = -1.4; sc.right = 1.4; sc.top = 1.4; sc.bottom = -1.4; sc.near = 0.5; sc.far = 7;
+  sc.left = -1.6; sc.right = 1.6; sc.top = 1.6; sc.bottom = -1.6; sc.near = 0.5; sc.far = 8;
+  key.target.position.set(0, 0.45, 0);
   scene.add(key, key.target);
-  const fill = new DirectionalLight(0xffffff, 0.55);
-  fill.position.set(-2, 1.4, 1.5);
-  scene.add(fill);
-  const rim = new DirectionalLight(0xffffff, 0.9);
-  rim.position.set(-0.6, 2.2, -2.6);
-  scene.add(rim);
+  const fill = new DirectionalLight(0xeef3ff, 0.7);
+  const rim = new DirectionalLight(0xffffff, 1.35);
+  const kick = new DirectionalLight(0xffffff, 0.4);
+  scene.add(fill, rim, kick);
+  /** Places a light at an azimuth/elevation (degrees) round the stage. */
+  const at = (l: DirectionalLight, az: number, el: number, r = 3.6) => {
+    const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
+    l.position.set(Math.cos(e) * Math.cos(a) * r, 0.45 + Math.sin(e) * r, Math.cos(e) * Math.sin(a) * r);
+  };
+  const lightFrom = (camAz: number) => {
+    // The key sits on the head side of the camera, so shadows fall away from the viewer.
+    const towardHead = Math.sin((camAz * Math.PI) / 180) >= 0 ? -1 : 1;
+    at(key, camAz + towardHead * 50, 58);
+    at(fill, camAz - towardHead * 65, 18);
+    at(rim, camAz + 180 + towardHead * 25, 38);
+    at(kick, camAz + 180 - towardHead * 60, 12);
+  };
 
   // ── Figure ──
   const geo = new BufferGeometry();
@@ -87,24 +106,54 @@ export function createClipScene(
   scene.add(kit);
   let bar: Group | undefined;
   const first = prepared.sample(0);
-  if (clip.equipment.includes('flatBench')) kit.add(flatBench(mats, (first.props.bar?.y ?? 1.1) - RACK.below));
+  if (clip.equipment.includes('flatBench')) kit.add(flatBench(mats, first.props.hooks ?? 1.1));
   if (clip.equipment.includes('barbell')) { bar = barbell(mats); kit.add(bar); }
 
-  const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ color: 0x000000, opacity: new Color(background).getHSL({ h: 0, s: 0, l: 0 }).l > 0.5 ? 0.16 : 0.35 }));
+  // ── Floor: charcoal, a little lighter under the bench, fading into the background so there
+  // is no visible edge; soft contact shadows on top. ──
+  const floorGeo = new CircleGeometry(3.4, 96);
+  const bgc = new Color(background), mid = new Color(palette.floor);
+  const pos = floorGeo.getAttribute('position');
+  const cols = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const r = Math.hypot(pos.getX(i), pos.getY(i)) / 3.4;
+    const f = Math.max(0, Math.min(1, (r - 0.08) / 0.85));
+    const c = mid.clone().lerp(bgc, f * f * (3 - 2 * f));
+    cols.set([c.r, c.g, c.b], i * 3);
+  }
+  floorGeo.setAttribute('color', new BufferAttribute(cols, 3));
+  const floorMat = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const ground = new Mesh(floorGeo, floorMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.z = -0.1;
+  scene.add(ground);
+  const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ color: 0x000000, opacity: bgL > 0.5 ? 0.2 : 0.5 }));
   floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.0005;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // ── Camera ──
-  const camera = new PerspectiveCamera(30, clip.aspect, 0.1, 20);
-  const setCamera = (a: CameraAngle) => {
-    const c = clip.cameras[a];
+  // ── Camera: the clearest view for each angle, framed to keep everything in shot. ──
+  const views = clipViews(model, clip);
+  const camera = new PerspectiveCamera(clip.fov, clip.aspect, 0.1, 20);
+  let now: { angle: CameraAngle; turn: ViewDirection } = { angle, turn: { azimuth: 0, elevation: 0 } };
+  const place = () => {
+    const c = cameraFor(views, clip, now.angle, camera.aspect, now.turn);
     camera.fov = c.fov;
     camera.position.set(...c.eye);
     camera.lookAt(...c.target);
     camera.updateProjectionMatrix();
+    lightFrom((Math.atan2(c.eye[2] - c.target[2], c.eye[0] - c.target[0]) * 180) / Math.PI);
+    // Some views draw the equipment nearest the camera see-through (see the clip's views).
+    const dx = c.eye[0] - c.target[0], dist = Math.hypot(dx, c.eye[1] - c.target[1], c.eye[2] - c.target[2]);
+    seeThrough(kit, clip.views[now.angle].seeThrough && Math.abs(dx) > 0.2 * dist ? Math.sign(dx) : 0);
   };
-  setCamera(angle);
+  const setCamera = (a: CameraAngle, turn: ViewDirection = { azimuth: 0, elevation: 0 }) => {
+    if (a === now.angle && turn.azimuth === now.turn.azimuth && turn.elevation === now.turn.elevation) return;
+    now = { angle: a, turn: { ...turn } };
+    place();
+  };
+  place();
 
   const render = (t: number) => {
     const frame = prepared.sample(t);
@@ -116,8 +165,9 @@ export function createClipScene(
 
   return {
     render,
-    resize: (w, h) => { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
+    resize: (w, h) => { renderer.setSize(w, h, false); camera.aspect = w / h; place(); },
     setCamera,
+    camera,
     setMuscles: (show) => { bodyMat.userData.show.value = show ? 1 : 0; },
     dispose: () => {
       geo.dispose();
@@ -126,6 +176,8 @@ export function createClipScene(
       Object.values(mats).forEach((m) => m.dispose());
       floor.geometry.dispose();
       (floor.material as ShadowMaterial).dispose();
+      floorGeo.dispose();
+      floorMat.dispose();
       renderer.dispose();
     },
   };

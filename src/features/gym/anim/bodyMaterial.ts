@@ -1,7 +1,7 @@
 /**
- * The figure's skin: a smooth pale finish with the worked muscles painted in
- * (crisp edges drawn per pixel), dark athletic shorts and soft shading in the
- * creases between muscles. Shared by every demonstration.
+ * The figure's skin: a matte light-grey anatomical finish with the worked
+ * muscles tinted in, black athletic shorts and soft shading in the creases
+ * between muscles. Shared by every demonstration.
  */
 import { Color, MeshStandardMaterial } from 'three';
 import type { Tone } from '../demoRig';
@@ -26,9 +26,15 @@ export function maskOf(m: HumanModel, list: Muscle[]): Float32Array {
 /** Muscle paint can be faded out (0) or shown (1) without rebuilding anything. */
 export interface BodyMaterial extends MeshStandardMaterial { userData: { show: { value: number } } }
 
+/**
+ * Matte light-grey mannequin finish. The highlighted muscles are tinted into the
+ * surface (so the lighting, creases and contours still show through) with a soft
+ * edge that follows each muscle's outline; no outline, no glow. The shorts are a
+ * dark, slightly rougher fabric.
+ */
 export function bodyMaterial(p: Palette): BodyMaterial {
-  const mat = new MeshStandardMaterial({ color: new Color(p.body), roughness: 0.48, metalness: 0 });
-  const uShorts = { value: new Color(p.shorts) }, uWork = { value: new Color(p.work).multiplyScalar(0.86) }, uHelp = { value: new Color(p.work2).multiplyScalar(0.92) };
+  const mat = new MeshStandardMaterial({ color: new Color(p.body), roughness: 0.68, metalness: 0 });
+  const uShorts = { value: new Color(p.shorts) }, uWork = { value: new Color(p.work) }, uHelp = { value: new Color(p.work2) };
   const uShow = { value: 1 };
   mat.userData.show = uShow;
   mat.onBeforeCompile = (sh) => {
@@ -44,22 +50,24 @@ vAo = aAo; vShorts = aShorts; vWork = aWork; vHelp = aHelp;`);
       .replace('#include <common>', `#include <common>
 uniform vec3 uShorts; uniform vec3 uWork; uniform vec3 uHelp; uniform float uShow;
 varying float vAo; varying float vShorts; varying float vWork; varying float vHelp;
-float edgeOf(float v) { float w = fwidth(v) * 1.1 + 1e-4; return smoothstep(0.5 - w, 0.5 + w, v); }`)
+float crisp(float v) { float w = fwidth(v) * 1.1 + 1e-4; return smoothstep(0.5 - w, 0.5 + w, v); }
+// A muscle's tint fades in over the outer part of its region: a soft but definite border.
+float soft(float v) { return smoothstep(0.3, 0.62, v); }
+float vShortsMix;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-float shorts = edgeOf(vShorts);
-float work = edgeOf(vWork) * uShow;
-float help = edgeOf(vHelp) * (1.0 - work) * uShow;
-diffuseColor.rgb = mix(diffuseColor.rgb, uHelp, help);
-diffuseColor.rgb = mix(diffuseColor.rgb, uWork, work);
-// The shorts stay on top; a worked muscle under them tints the fabric.
-vec3 cloth = mix(uShorts, uWork, 0.42 * work + 0.22 * help);
+float shorts = crisp(vShorts);
+vShortsMix = shorts;
+float work = soft(vWork) * uShow;
+float help = soft(vHelp) * (1.0 - work) * uShow;
+diffuseColor.rgb = mix(diffuseColor.rgb, uHelp, help * 0.85);
+diffuseColor.rgb = mix(diffuseColor.rgb, uWork, work * 0.88);
+// The shorts stay on top; a worked muscle under them tints the fabric a little.
+vec3 cloth = mix(uShorts, uWork, 0.3 * work + 0.14 * help);
 diffuseColor.rgb = mix(diffuseColor.rgb, cloth, shorts);
-// A fine darker seam round each highlighted muscle, for definition.
-float seam = max(1.0 - abs(vWork - 0.5) / (fwidth(vWork) * 1.4 + 1e-4), 0.0) * step(0.02, vWork);
-seam *= (1.0 - shorts) * uShow;
-seam = max(seam, max(1.0 - abs(vHelp - 0.5) / (fwidth(vHelp) * 1.4 + 1e-4), 0.0) * step(0.02, vHelp) * (1.0 - work) * (1.0 - shorts) * uShow);
-diffuseColor.rgb *= (1.0 - 0.28 * seam) * mix(1.0, vAo, 0.9 + 0.1 * shorts);`);
+// Baked crease shading: muscle separations read under any light.
+diffuseColor.rgb *= mix(1.0, vAo, 0.95);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.9, vShortsMix);`);
   };
   return mat as BodyMaterial;
 }
-

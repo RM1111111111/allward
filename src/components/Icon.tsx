@@ -12,7 +12,7 @@ import {
   Users, Wallet, X, Droplet, Utensils, Bed, Zap, Activity, GraduationCap, Play, Pause, Square, SkipForward,
   PiggyBank, Receipt, TrendingUp, TrendingDown, Award, ListChecks, Copy, Star, ArrowRight, Hash, Bandage,
   Brain, Gauge, Medal, Banknote, CreditCard, History, Coffee, BookCopy, Sunrise, NotebookPen, Camera, Image as ImageIcon, Columns2,
-  Cloud, CloudUpload, CloudDownload, Mail,
+  Cloud, CloudUpload, CloudDownload, Mail, Rotate3d,
 } from 'lucide-react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -33,7 +33,7 @@ const ICONS = {
   arrowRight: ArrowRight, hash: Hash, bandage: Bandage, brain: Brain, gauge: Gauge, medal: Medal,
   banknote: Banknote, card: CreditCard, history: History, coffee: Coffee, cards: BookCopy, sunrise: Sunrise,
   notebook: NotebookPen, camera: Camera, image: ImageIcon, compare: Columns2,
-  cloud: Cloud, cloudUpload: CloudUpload, cloudDownload: CloudDownload, mail: Mail,
+  cloud: Cloud, cloudUpload: CloudUpload, cloudDownload: CloudDownload, mail: Mail, rotate3d: Rotate3d,
 } as const;
 
 export type IconName = keyof typeof ICONS;

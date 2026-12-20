@@ -7,7 +7,7 @@ released under CC0 1.0 (public domain) by the MakeHuman project
 
 What it does:
   1. Shapes the neutral base mesh into a young, muscular man (MakeHuman targets).
-  2. Reduces the 163-bone skeleton to 30 bones the demos drive.
+  2. Reduces the 163-bone skeleton to 34 bones the demos drive.
   3. Gives the torso and limbs a finer surface (curved midpoints, averaged weights).
   4. Smooths the face into a clean mannequin head and the shorts area into fabric.
   5. Marks the shorts and every muscle group as soft per-vertex regions.
@@ -133,11 +133,13 @@ def drive_of(b):
     if base == 'clavicle': return 'clavicle' + s
     if base == 'shoulder01': return 'shoulder' + s
     if base.startswith('upperarm'): return 'upperArm' + s
+    if base == 'lowerarm02': return 'forearmTwist' + s
     if base.startswith('lowerarm'): return 'forearm' + s
     if base in ('wrist',) or base.startswith('metacarpal'): return 'hand' + s
     if base.startswith('finger1-'): return 'thumb' + s
     if base.startswith('finger') and base.endswith('-1'): return 'fingers' + s
-    if base.startswith('finger'): return 'fingerTips' + s
+    if base.startswith('finger') and base.endswith('-2'): return 'fingerTips' + s
+    if base.startswith('finger'): return 'fingerEnds' + s
     if base.startswith('upperleg'): return 'thigh' + s
     if base.startswith('lowerleg'): return 'shin' + s
     if base == 'foot' or base.startswith('toe'): return 'foot' + s
@@ -154,10 +156,13 @@ for s in ('.L', '.R'):
     DRIVE += [
         ('clavicle' + s, 'spine01', head('clavicle' + s)), ('shoulder' + s, 'clavicle' + s, head('shoulder01' + s)),
         ('upperArm' + s, 'shoulder' + s, head('upperarm01' + s)), ('forearm' + s, 'upperArm' + s, head('lowerarm01' + s)),
+        # The far half of the forearm takes part of the wrist's turn, as the radius does.
+        ('forearmTwist' + s, 'forearm' + s, head('lowerarm02' + s)),
         ('hand' + s, 'forearm' + s, head('wrist' + s)),
         ('thumb' + s, 'hand' + s, head('finger1-2' + s)),
         ('fingers' + s, 'hand' + s, mean([head(f'finger{k}-1{s}') for k in range(2, 6)])),
         ('fingerTips' + s, 'fingers' + s, mean([head(f'finger{k}-2{s}') for k in range(2, 6)])),
+        ('fingerEnds' + s, 'fingerTips' + s, mean([head(f'finger{k}-3{s}') for k in range(2, 6)])),
         ('thigh' + s, 'hips', head('upperleg01' + s)), ('shin' + s, 'thigh' + s, head('lowerleg01' + s)),
         ('foot' + s, 'shin' + s, head('foot' + s)),
     ]
@@ -308,7 +313,15 @@ def put(name, val):
 torso = sm(0.35, 0.6, torsoW + shW['.L'] + shW['.R']) * (ax < 2.3)
 front = sm(0.1, 0.35, nz); back = sm(0.1, 0.35, -nz)
 u = ax / 2.0
-put('chest', torso * front * band(ax, 0.16, 2.0, 0.06) * sm(5.72 + 0.45 * u * u, 5.86 + 0.45 * u * u, y) * (1 - sm(7.45 - 0.3 * u, 7.6 - 0.3 * u, y)))
+# Pectoralis major: a fan from the sternum and the inner collarbone to the upper arm.
+# Lower border: low at the breastbone, sweeping up to the armpit. Outer border: the
+# groove against the front deltoid, running down and out from the collarbone.
+def pec_low(a): return 5.76 + 1.0 * np.clip(a / 2.05, 0, 1.2) ** 2.3
+def pec_clav(a): return 7.5 - 0.12 * a
+def pec_lat(yy): return 1.3 + np.clip(7.34 - yy, 0, 0.6) * (0.75 / 0.49)
+pecLat = 1 - sm(pec_lat(y) - 0.05, pec_lat(y) + 0.07, ax)
+put('chest', torso * front * band(ax, 0.15, 2.3, 0.05) * sm(pec_low(ax) - 0.06, pec_low(ax) + 0.06, y)
+    * (1 - sm(pec_clav(ax) - 0.06, pec_clav(ax) + 0.06, y)) * pecLat)
 put('abs', torso * sm(0.25, 0.5, nz) * (1 - sm(0.74, 0.82, ax)) * band(y, 3.42, 5.78, 0.06))
 put('obliques', torso * sm(-0.45, -0.2, nz) * band(ax, 0.86, 1.75, 0.06) * band(y, 3.55, 5.5 + 0.5 * sm(0.4, 0, nz), 0.08) * sm(-0.3, 0, nxo))
 put('lowerBack', torso * back * (1 - sm(0.8, 0.9, ax)) * band(y, 3.42, 5.3, 0.08))
@@ -339,7 +352,8 @@ for s in ('.L', '.R'):
     put('triceps', aw * band(ta, 0.22, 0.9, 0.03) * sm(108, 124, np.abs(tha)))
     # Deltoid: the cap from the collarbone/shoulder blade to halfway down the upper arm.
     cap = sm(0.25, 0.5, uarmW[s] + wsum('shoulder01' + s)) * side * band(ta, -0.35, 0.44, 0.04) * (ra < 1.35) * (ax > 1.25)
-    put('frontDelts', cap * band(tha, -95, 30, 10))
+    # The front deltoid stops at the groove where the chest begins.
+    put('frontDelts', cap * band(tha, -95, 30, 10) * (1 - pecLat * front * (y > 6.6) * (ax < 2.15)))
     put('sideDelts', cap * band(tha, 30, 118, 10))
     put('rearDelts', cap * sm(118, 134, np.abs(tha)) * (tha > 0) + cap * sm(150, 165, np.abs(tha)))
     tf, thf, _ = limb(el, wr, sh - el, g)
@@ -367,11 +381,25 @@ carve(A * gauss(x, 0.11), 0.095)                                   # linea alba
 for yk, k in ((4.05, 0.7), (4.62, 1.0), (5.2, 1.0)):              # tendinous intersections
     carve(sm(0.1, 0.45, M['abs']) * gauss(y - yk, 0.1) * (1 - sm(0.55, 0.78, ax)), 0.11 * k)
 carve(torso * front * gauss(ax - 0.8, 0.12) * band(y, 3.6, 5.75, 0.25), 0.085)  # outer abs edge
-carve(torso * front * gauss(y - (5.79 + 0.45 * u * u), 0.14) * band(ax, 0.12, 1.85, 0.12), 0.09)  # lower pec
+carve(torso * front * gauss(y - pec_low(ax), 0.13) * band(ax, 0.12, 2.0, 0.12), 0.095)  # lower pec
+carve(torso * front * gauss(ax - pec_lat(y), 0.1) * band(y, 6.75, 7.4, 0.12), 0.07)  # deltopectoral groove
+for k in range(3):                                                  # serratus anterior
+    yk = 5.25 + 0.32 * k
+    carve(torso * sm(-0.2, 0.15, nxo) * band(nz, -0.35, 0.75, 0.15) * band(ax, 1.45, 2.05, 0.08)
+          * gauss(y - yk - 0.55 * (ax - 1.75), 0.07), 0.05)
 carve(torso * front * gauss(x, 0.12) * band(y, 5.75, 7.35, 0.15), 0.06)  # sternum
 carve(torso * back * gauss(x, 0.14) * band(y, 3.5, 7.4, 0.25), 0.075)   # spine
 caps = np.maximum.reduce([M['frontDelts'], M['sideDelts'], M['rearDelts']])
 carve(edge_of(caps) * (y < 8.0), 0.07)                             # deltoid outline
+for s in ('.L', '.R'):                                               # deltoid heads, triceps heads
+    g = 1 if s == '.L' else -1
+    sh, el, wr = head('upperarm01' + s), head('lowerarm01' + s), head('wrist' + s)
+    ta, tha, ra = limb(sh, el, wr - el, g)
+    side = (x * g) > 0
+    carve(caps * side * band(ta, 0.0, 0.36, 0.08) * (gauss(tha - 32, 9) + gauss(tha - 116, 10)), 0.035)
+    aw = sm(0.3, 0.6, uarmW[s]) * side
+    carve(aw * band(ta, 0.32, 0.72, 0.08) * gauss(np.abs(tha) - 150, 10) * (tha > 0), 0.04)  # lateral / long head
+    carve(aw * band(ta, 0.62, 0.86, 0.05) * gauss(np.abs(tha) - 165, 22), 0.03)             # triceps tendon
 carve(edge_of(M['biceps']), 0.05); carve(edge_of(M['triceps']), 0.045)
 carve(edge_of(M['lats']) * (ax > 0.9), 0.04)
 carve(edge_of(M['calves']), 0.05)
