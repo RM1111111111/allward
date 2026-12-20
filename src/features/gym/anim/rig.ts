@@ -74,6 +74,11 @@ export interface ArmGoal {
    * relaxed (`grip` is the middle of the palm), as when reaching forward for balance.
    */
   hand?: 'grip' | 'flat' | 'open';
+  /**
+   * The point the shoulder turns towards (part way, to keep the deltoid's shape); the hand if
+   * not given. A curl gives the elbow, since there the upper arm stays still while the hand moves.
+   */
+  shoulderAim?: Vector3;
 }
 
 /** What a foot does: planted flat on the floor, or (with `ankle`) held off it. */
@@ -345,7 +350,7 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     // The shoulder bone carries the top of the arm and the front of the shoulder; it turns
     // part of the way with the arm so the deltoid and chest keep their shape.
     const reachRest = wr0.clone().sub(sh0).normalize().applyQuaternion(qClav);
-    const reachNow = goal.grip.clone().sub(R.pivot(bone['upperArm' + sd]).applyMatrix4(M[bone['clavicle' + sd]]));
+    const reachNow = (goal.shoulderAim ?? goal.grip).clone().sub(R.pivot(bone['upperArm' + sd]).applyMatrix4(M[bone['clavicle' + sd]]));
     set('shoulder' + sd, qClav.clone().slerp(new Quaternion().setFromUnitVectors(reachRest, reachNow.normalize()).multiply(qClav), 0.3));
     const root = posed(bone['upperArm' + sd]);
     const lu = R.len.upperArm, lf = R.len.forearm;

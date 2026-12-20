@@ -11,6 +11,7 @@ import { BUILT_IN_EXERCISES } from '../logic';
 import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
 import { benchPress } from './clips/benchPress';
+import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
 import type { CameraAngle, Clip } from './types';
@@ -51,6 +52,7 @@ interface ClipEntry { clip: Clip; asset: string; verifiedOn: string }
 const VERIFIED: Record<string, ClipEntry> = {
   'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
   'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
+  'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
   'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
 };
 
