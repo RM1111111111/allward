@@ -15,6 +15,7 @@ import { benchPress } from './clips/benchPress';
 import { deadlift } from './clips/deadlift';
 import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
+import { overheadPress } from './clips/overheadPress';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
 import type { CameraAngle, Clip } from './types';
@@ -58,6 +59,7 @@ const VERIFIED: Record<string, ClipEntry> = {
   'ex-deadlift': { clip: deadlift, asset: 'src/features/gym/anim/clips/deadlift.ts', verifiedOn: '2026-12-20' },
   'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
   'ex-squat': { clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20' },
+  'ex-ohp': { clip: overheadPress, asset: 'src/features/gym/anim/clips/overheadPress.ts', verifiedOn: '2026-12-20' },
   'ex-pushup': { clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20' },
   'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
 };
