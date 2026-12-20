@@ -23,9 +23,28 @@ import { pullUp } from './clips/pullUp';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
-import type { CameraAngle, Clip } from './types';
+import type { CameraAngle, Clip, EquipmentKind } from './types';
 
-export type AnimationStatus = 'verified' | 'inProduction';
+/**
+ * Where an exercise's demonstration stands after the December 2026 audit. Only `verified`
+ * clips are ever shown; every other class says what is wrong or missing.
+ */
+export type AnimationStatus =
+  | 'verified'
+  | 'needsAnimationCorrection'
+  | 'needsAnatomyCorrection'
+  | 'needsEquipmentCorrection'
+  | 'needsMuscleMappingCorrection'
+  | 'missingAnimation';
+
+export const STATUS_LABEL: Record<AnimationStatus, string> = {
+  verified: 'Verified',
+  needsAnimationCorrection: 'Needs animation correction',
+  needsAnatomyCorrection: 'Needs anatomy correction',
+  needsEquipmentCorrection: 'Needs equipment correction',
+  needsMuscleMappingCorrection: 'Needs muscle mapping correction',
+  missingAnimation: 'Missing animation',
+};
 
 /** The one base character every demonstration uses. */
 export const BASE_CHARACTER = {
@@ -36,46 +55,169 @@ export const BASE_CHARACTER = {
   heightM: 1.78,
 } as const;
 
+/** How the demonstration is filmed: the default angle, and the range of directions searched for each angle. */
+export interface CameraConfig {
+  defaultAngle: CameraAngle;
+  ranges: Clip['views'];
+}
+
 export interface ExerciseAsset {
   id: string;
   name: string;
   category: Exercise['muscle'];
   primary: Muscle[];
   secondary: Muscle[];
+  /** Equipment as the guide names it. */
   equipment: string;
+  /** The modelled equipment the clip places (verified clips only). */
+  equipmentConfig: EquipmentKind[];
+  /** Where and how the hands (and feet, where they are fixed) hold on. */
+  gripConstraints: string;
+  /** The set-up the repetition starts from. */
+  startingPose: string;
   instructions: string[];
   /** Source file of the clip (authored in code), when there is one. */
   animationAsset: string | null;
   character: typeof BASE_CHARACTER.id;
-  camera: CameraAngle;
+  camera: CameraConfig | null;
+  /** Seconds for one repetition at 1x (verified clips only). */
+  durationSeconds: number | null;
   /** Thumbnails are drawn from the muscle map, so every exercise has one. */
   thumbnail: 'muscleMap';
   status: AnimationStatus;
+  verifiedOn: string | null;
+  /** What building or correcting the demonstration needs (equipment, rig support, or captured motion). */
+  requirements: string[];
   /** The verified clip itself (only for verified entries). */
   clip: Clip | null;
 }
 
-interface ClipEntry { clip: Clip; asset: string; verifiedOn: string }
+interface ClipEntry { clip: Clip; asset: string; verifiedOn: string; grip: string; start: string }
 
-/** Verified clips. Add an entry only after the clip passes every check and has been reviewed. */
+/**
+ * Verified clips. Add an entry only after the clip passes every check and its whole
+ * repetition has been reviewed visually (start, middle, end and the frames between).
+ * Re-checked on 20 Dec 2026 after the muscle-region, clothing and lighting changes.
+ */
 const VERIFIED: Record<string, ClipEntry> = {
-  'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
-  'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
-  'ex-deadlift': { clip: deadlift, asset: 'src/features/gym/anim/clips/deadlift.ts', verifiedOn: '2026-12-20' },
-  'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
-  'ex-squat': { clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20' },
-  'ex-db-row': { clip: dumbbellRow, asset: 'src/features/gym/anim/clips/dumbbellRow.ts', verifiedOn: '2026-12-20' },
-  'ex-lateral': { clip: lateralRaise, asset: 'src/features/gym/anim/clips/lateralRaise.ts', verifiedOn: '2026-12-20' },
-  'ex-bss': { clip: bulgarianSplitSquat, asset: 'src/features/gym/anim/clips/bulgarianSplitSquat.ts', verifiedOn: '2026-12-20' },
-  'ex-pullup': { clip: pullUp, asset: 'src/features/gym/anim/clips/pullUp.ts', verifiedOn: '2026-12-20' },
-  'ex-rdl': { clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20' },
-  'ex-ohp': { clip: overheadPress, asset: 'src/features/gym/anim/clips/overheadPress.ts', verifiedOn: '2026-12-20' },
-  'ex-pushup': { clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20' },
-  'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
+  'ex-bench': {
+    clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20',
+    grip: 'Both hands on the bar a little wider than the shoulders, full grip with the thumb wrapped; fixed to the bar (1 mm).',
+    start: 'Lying on the bench, eyes under the bar, arms straight over the shoulders, feet flat.',
+  },
+  'ex-glute-bridge': {
+    clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20',
+    grip: 'Hands flat on the mat at the sides; feet flat, hip-width, fixed.',
+    start: 'Lying on the mat, knees bent, upper back and head on the mat.',
+  },
+  'ex-deadlift': {
+    clip: deadlift, asset: 'src/features/gym/anim/clips/deadlift.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
+    start: 'Bar on the floor over mid-foot, hips above the knees, shoulders just in front of the bar.',
+  },
+  'ex-db-curl': {
+    clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20',
+    grip: 'Underhand, each dumbbell centred in the hand; elbows fixed by the sides.',
+    start: 'Standing, arms hanging, palms forward.',
+  },
+  'ex-squat': {
+    clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20',
+    grip: 'Bar on the upper back; hands at the rings, elbows down, fixed to the bar (2 mm); feet planted.',
+    start: 'Standing tall under the bar in front of squat stands, feet a little wider than the hips.',
+  },
+  'ex-db-row': {
+    clip: dumbbellRow, asset: 'src/features/gym/anim/clips/dumbbellRow.ts', verifiedOn: '2026-12-20',
+    grip: 'Neutral grip, dumbbell centred in the left hand; right knee and palm fixed on the bench, left foot planted.',
+    start: 'Back flat over the bench, working arm hanging straight.',
+  },
+  'ex-lateral': {
+    clip: lateralRaise, asset: 'src/features/gym/anim/clips/lateralRaise.ts', verifiedOn: '2026-12-20',
+    grip: 'Neutral grip, each dumbbell centred in the hand (2 mm); feet planted.',
+    start: 'Standing, arms at the sides, knees soft.',
+  },
+  'ex-bss': {
+    clip: bulgarianSplitSquat, asset: 'src/features/gym/anim/clips/bulgarianSplitSquat.ts', verifiedOn: '2026-12-20',
+    grip: 'Neutral grip, dumbbells hanging; front foot flat, top of the back foot on the bench pad (3 mm).',
+    start: 'Standing tall on the front (left) leg, back foot laces-down on the bench.',
+  },
+  'ex-pullup': {
+    clip: pullUp, asset: 'src/features/gym/anim/clips/pullUp.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (2 mm).',
+    start: 'Dead hang, arms straight, feet clear of the floor.',
+  },
+  'ex-rdl': {
+    clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
+    start: 'Standing tall with the bar at the hips, knees soft.',
+  },
+  'ex-ohp': {
+    clip: overheadPress, asset: 'src/features/gym/anim/clips/overheadPress.ts', verifiedOn: '2026-12-20',
+    grip: 'Overhand, hands just outside the shoulders, fixed to the bar; feet planted.',
+    start: 'Standing, bar resting on the front of the shoulders, elbows a little in front.',
+  },
+  'ex-pushup': {
+    clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20',
+    grip: 'Palms flat on the mat a little wider than the shoulders, fingers forward; toes tucked; all fixed.',
+    start: 'High plank, arms almost straight, body in a straight line.',
+  },
+  'ex-single-leg-box-squat': {
+    clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20',
+    grip: 'No hold; the standing (left) foot is planted, the right leg held clear of the floor.',
+    start: 'Standing on the left leg in front of a box, the right leg held out in front.',
+  },
 };
 
-/** The next demonstrations to build, in order (the last batch is done; the next is chosen with the founder). */
-export const NEXT_CLIPS: readonly string[] = [];
+/**
+ * What each missing demonstration needs before it can be built to the same standard, beyond
+ * its own clip. Where a movement is fast, airborne or a whole-body skill, captured motion
+ * (a professionally recorded animation) is recommended instead of an authored substitute.
+ */
+const REQUIREMENTS: Record<string, string[]> = {
+  'ex-incline-db': ['Adjustable incline bench model'],
+  'ex-incline-bench': ['Adjustable incline bench with a rack'],
+  'ex-db-fly': [],
+  'ex-db-bench': [],
+  'ex-dips': ['Dip station model'],
+  'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
+  'ex-row': [],
+  'ex-chinup': [],
+  'ex-lat-pulldown': ['Lat pulldown machine with a cable that follows the bar, seat and thigh pads'],
+  'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
+  'ex-db-shoulder': ['Upright bench model'],
+  'ex-face-pull': ['Cable station with a rope attachment'],
+  'ex-rear-delt': [],
+  'ex-curl': [],
+  'ex-hammer': [],
+  'ex-preacher': ['Preacher bench and EZ-bar models'],
+  'ex-pushdown': ['Cable station with a straight bar or rope'],
+  'ex-skull': ['EZ-bar model'],
+  'ex-oh-tri-ext': [],
+  'ex-cgbp': [],
+  'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
+  'ex-goblet': [],
+  'ex-leg-press': ['45° leg press machine with a sled that follows the feet'],
+  'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
+  'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
+  'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
+  'ex-calf': ['Calf raise step or machine'],
+  'ex-hip-thrust': ['Barbell pad; bench used as a back support'],
+  'ex-plank': [],
+  'ex-crunch': [],
+  'ex-hlr': [],
+  'ex-cable-crunch': ['Cable station with a rope attachment'],
+  'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
+  'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],
+  'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
+  'ex-kb-swing': ['Kettlebell model; captured motion recommended for the hip snap'],
+  'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
+  'ex-run': ['Treadmill model; captured motion recommended for running (airborne phase)'],
+  'ex-bike': ['Stationary bike model'],
+  'ex-row-erg': ['Rowing machine model; captured motion recommended for the full stroke'],
+  'ex-jump-rope': ['Rope model; captured motion recommended (repeated small jumps)'],
+};
+
+/** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */
+export const NEXT_CLIPS: readonly string[] = ['ex-row', 'ex-hip-thrust', 'ex-lat-pulldown', 'ex-leg-press'];
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {
@@ -88,17 +230,30 @@ export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries
       primary: g?.primary ?? [],
       secondary: g?.secondary ?? [],
       equipment: g?.equipment ?? '',
+      equipmentConfig: v ? [...v.clip.equipment] : [],
+      gripConstraints: v?.grip ?? '',
+      startingPose: v?.start ?? g?.steps[0] ?? '',
       instructions: g?.steps ?? [],
       animationAsset: v?.asset ?? null,
       character: BASE_CHARACTER.id,
-      camera: 'threeQuarter',
+      camera: v ? { defaultAngle: 'threeQuarter', ranges: v.clip.views } : null,
+      durationSeconds: v?.clip.seconds ?? null,
       thumbnail: 'muscleMap',
-      status: v ? 'verified' : 'inProduction',
+      status: v ? 'verified' : 'missingAnimation',
+      verifiedOn: v?.verifiedOn ?? null,
+      requirements: v ? [] : REQUIREMENTS[e.id] ?? [],
       clip: v?.clip ?? null,
     };
     return [e.id, asset];
   }),
 );
+
+/** How many exercises are in each audit class. */
+export function auditSummary(): Record<AnimationStatus, number> {
+  const out = Object.fromEntries(Object.keys(STATUS_LABEL).map((k) => [k, 0])) as Record<AnimationStatus, number>;
+  for (const a of Object.values(EXERCISE_ASSETS)) out[a.status]++;
+  return out;
+}
 
 /** The verified clip for an exercise, or null if its demonstration is not ready. */
 export function verifiedClip(exerciseId: string): Clip | null {

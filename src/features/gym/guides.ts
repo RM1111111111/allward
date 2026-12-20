@@ -391,6 +391,64 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
     'Turn the rope with your wrists, not your arms.',
     'Make small jumps on the balls of your feet, just high enough to clear the rope.',
   ], ['Start with short rounds, e.g. 30 seconds on and 30 off.'], ['Jumping too high.', 'Swinging the whole arm.']),
+  // ── Added December 2026 (exercise library review) ─────────
+  'ex-incline-bench': g(['chest'], ['frontDelts', 'triceps'], 'Barbell, incline bench (30–45°) with a rack', [
+    'Set the bench to about 30–45° and lie back with your eyes under the racked bar.',
+    'Grip the bar a little wider than shoulder-width and set your shoulder blades back and down.',
+    'Unrack and hold the bar over your shoulders with straight arms.',
+    'Lower it under control to your upper chest, just below the collarbones.',
+    'Press back up over your shoulders.',
+  ], ['A lower incline keeps more of the work on the chest.', 'Keep your feet flat and your glutes on the seat.'], [
+    'Setting the bench so steep that it becomes a shoulder press.', 'Bouncing the bar off your chest.', 'Letting the elbows flare straight out.',
+  ]),
+  'ex-db-bench': g(['chest'], ['frontDelts', 'triceps'], 'Dumbbells, flat bench', [
+    'Sit on the end of a flat bench with a dumbbell on each thigh, then lie back and bring them to your chest.',
+    'Hold them beside your chest, palms facing your feet, elbows about 45–70° from your body.',
+    'Press up until your arms are straight and the dumbbells are over your shoulders.',
+    'Lower slowly until the dumbbells are level with your chest.',
+  ], ['The dumbbells can travel slightly together at the top.', 'Keep your shoulder blades pinned to the bench.'], [
+    'Clanging the dumbbells together at the top.', 'Dropping the elbows far below the bench.', 'Arching the lower back off the bench.',
+  ]),
+  'ex-front-raise': g(['frontDelts'], ['sideDelts', 'chest'], 'Dumbbells', [
+    'Stand tall with a dumbbell in each hand in front of your thighs, palms facing you.',
+    'With a slight bend in your elbows, raise the dumbbells forward and up.',
+    'Stop at shoulder height.',
+    'Lower slowly back down.',
+  ], ['Light weight and strict form work best.', 'You can raise one arm at a time.'], [
+    'Leaning back or swinging to lift the weight.', 'Raising the dumbbells above head height.', 'Shrugging the shoulders.',
+  ]),
+  'ex-preacher': g(['biceps'], ['forearms'], 'EZ bar or dumbbell, preacher bench', [
+    'Sit at a preacher bench with the backs of your upper arms flat on the pad.',
+    'Hold the bar with an underhand grip, arms almost straight.',
+    'Curl the bar up until your forearms are close to vertical.',
+    'Lower slowly until your arms are almost straight again.',
+  ], ['Keep your upper arms on the pad the whole time.', 'Control the bottom of the movement; that is where the biceps work hardest.'], [
+    'Lifting the elbows off the pad.', 'Dropping the bar fast to a fully locked elbow.', 'Rocking the body to swing the weight.',
+  ]),
+  'ex-oh-tri-ext': g(['triceps'], [], 'Dumbbell or cable with rope', [
+    'Stand or sit tall and hold one dumbbell overhead with both hands under the top plate.',
+    'Keeping your upper arms close to your head, bend your elbows to lower the dumbbell behind your head.',
+    'Stop when you feel a stretch in the back of your arms.',
+    'Straighten your elbows to lift it back up.',
+  ], ['Keep your ribs down and your back straight.', 'Only your forearms should move.'], [
+    'Letting the elbows flare wide.', 'Arching the lower back.', 'Using a weight that is too heavy to control behind the head.',
+  ]),
+  'ex-goblet': g(['quads', 'glutes'], ['adductors', 'abs', 'upperBack'], 'Dumbbell or kettlebell', [
+    'Hold a dumbbell upright against your chest with both hands under the top end.',
+    'Stand with your feet a little wider than your hips, toes turned out slightly.',
+    'Squat down between your legs, keeping your chest up and elbows inside your knees.',
+    'Go as deep as you can with a flat back, then stand back up.',
+  ], ['The weight in front makes it easier to stay upright.', 'Push your knees out over your toes.'], [
+    'Letting the weight pull you forward.', 'Knees caving inward.', 'Lifting your heels.',
+  ]),
+  'ex-cable-crunch': g(['abs'], ['obliques'], 'Cable machine with rope', [
+    'Kneel facing a high cable, holding the rope at the sides of your head.',
+    'Keep your hips still and above your knees.',
+    'Curl your trunk down, bringing your elbows towards your thighs.',
+    'Return slowly until your trunk is upright again.',
+  ], ['Think of rounding your spine, not bending at the hips.', 'Keep your hands by your head the whole time.'], [
+    'Sitting back on your heels to pull with your body weight.', 'Pulling with the arms.', 'Moving too fast.',
+  ]),
 };
 
 export function guideFor(exerciseId: string): ExerciseGuide | undefined {

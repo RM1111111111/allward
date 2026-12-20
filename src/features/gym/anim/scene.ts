@@ -49,7 +49,7 @@ export function createClipScene(
   // side, a rim from behind that separates the figure from the dark background, and a gentle
   // sky/floor ambient. No hard white hot-spots: the key is broad and the skin is matte. ──
   const bgL = new Color(background).getHSL({ h: 0, s: 0, l: 0 }).l;
-  scene.add(new HemisphereLight(0xf0f3f1, 0x1c211f, 0.62));
+  scene.add(new HemisphereLight(0xf0f3f1, 0x2a302d, 0.66));
   const key = new DirectionalLight(0xfffcf6, 2.35);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -63,7 +63,7 @@ export function createClipScene(
   scene.add(key, key.target);
   const fill = new DirectionalLight(0xeef3ff, 0.7);
   const rim = new DirectionalLight(0xffffff, 1.35);
-  const kick = new DirectionalLight(0xffffff, 0.4);
+  const kick = new DirectionalLight(0xffffff, 0.62);
   scene.add(fill, rim, kick);
   /** Places a light at an azimuth/elevation (degrees) round the stage. */
   const at = (l: DirectionalLight, az: number, el: number, r = 3.6) => {

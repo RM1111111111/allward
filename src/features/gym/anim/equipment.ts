@@ -5,6 +5,7 @@
  * and matte upholstery finishes; no imported art. Each builder returns a Group positioned in world space.
  */
 import {
+  BufferAttribute,
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
   Mesh, MeshMatcapMaterial, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
@@ -60,8 +61,12 @@ export function kitMaterials(c: KitColours) {
     brushed: new MeshMatcapMaterial({ color: new Color(c.steel).multiplyScalar(0.62), matcap: studioMatcap() }),
     // Powder-coated frame, rubber bumper plates, matte upholstery.
     frame: new MeshStandardMaterial({ color: new Color(c.frame), roughness: 0.62, metalness: 0.2 }),
-    plate: new MeshStandardMaterial({ color: new Color(c.plate), roughness: 0.82, metalness: 0 }),
-    pad: new MeshStandardMaterial({ color: new Color(c.pad), roughness: 0.86, metalness: 0 }),
+    // The plates' rubber has a soft sheen, so the lights pick out their rim and face against a
+    // dark background; the rim and a moulded ring are a touch lighter (vertex colours).
+    plate: new MeshStandardMaterial({ color: new Color(c.plate), roughness: 0.58, metalness: 0 }),
+    plateMoulded: new MeshStandardMaterial({ color: new Color(c.plate), roughness: 0.58, metalness: 0, vertexColors: true }),
+    // Vinyl upholstery: matte but with enough sheen for its edges to catch the light.
+    pad: new MeshStandardMaterial({ color: new Color(c.pad), roughness: 0.6, metalness: 0 }),
     rubber: new MeshStandardMaterial({ color: new Color(c.rubber), roughness: 0.92, metalness: 0 }),
   };
 }
@@ -90,13 +95,23 @@ function tube(mat: Material, sx: number, sy: number, sz: number, x: number, y: n
  */
 function plateGeometry(): BufferGeometry {
   const R = BAR.plateR, t = 0.045, hub = 0.026;
+  // A moulded ring on each face (a shallow raised band, as plates carry their weight marking).
+  const ring = (k: number) => [[0.15, k * t * 0.3], [0.153, k * t * 0.36], [0.19, k * t * 0.36], [0.193, k * t * 0.3]];
   const pts = [
-    [hub, -t / 2], [0.07, -t / 2], [0.075, -t * 0.3], [R - 0.03, -t * 0.3], [R - 0.022, -t / 2], [R - 0.004, -t / 2],
-    [R, -t / 2 + 0.004], [R, t / 2 - 0.004], [R - 0.004, t / 2], [R - 0.022, t / 2], [R - 0.03, t * 0.3], [0.075, t * 0.3],
+    [hub, -t / 2], [0.07, -t / 2], [0.075, -t * 0.3], ...ring(-1), [R - 0.03, -t * 0.3], [R - 0.022, -t / 2], [R - 0.004, -t / 2],
+    [R, -t / 2 + 0.004], [R, t / 2 - 0.004], [R - 0.004, t / 2], [R - 0.022, t / 2], [R - 0.03, t * 0.3], ...ring(1).reverse(), [0.075, t * 0.3],
     [0.07, t / 2], [hub, t / 2],
   ].map(([r, y]) => new Vector2(r, y));
   const g = new LatheGeometry(pts, 64);
   g.rotateZ(Math.PI / 2);
+  // Shade by radius: the outer rim and the moulded ring a little lighter than the face.
+  const pos = g.getAttribute('position'), col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const r = Math.hypot(pos.getY(i), pos.getZ(i)), x = Math.abs(pos.getX(i));
+    const k = r > R - 0.024 ? 1.55 : r > 0.149 && r < 0.194 && x > t * 0.33 ? 1.3 : r < 0.072 ? 1.15 : 1;
+    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k;
+  }
+  g.setAttribute('color', new BufferAttribute(col, 3));
   return g;
 }
 
@@ -114,7 +129,7 @@ export function barbell(m: KitMaterials): Group {
     const inner = xCyl(m.steel, 0.038, c0, c0 + s * 0.03);              // inner collar
     const sleeve = xCyl(m.steel, BAR.sleeveR, c0 + s * 0.03, s * BAR.half); // sleeve
     for (const o of [inner, sleeve]) { o.userData.side = s; g.add(o); }
-    const p = shadowed(new Mesh(plate, m.plate));
+    const p = shadowed(new Mesh(plate, m.plateMoulded));
     p.position.x = c0 + s * (0.03 + 0.0235);
     // Steel hub insert in the plate's centre, then the clamp collar.
     const hub = xCyl(m.brushed, 0.05, c0 + s * 0.028, c0 + s * 0.079, 32);

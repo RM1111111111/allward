@@ -6,7 +6,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { humanModel } from '../src/features/gym/human/humanData';
 import { FOREARM_SHARE, GRIP_CURL, rigOf, skinVertices, solveBody, verticesOf, type Solved } from '../src/features/gym/anim/rig';
 import { BAR, barPhase, benchPress, GRIP_HALF, PAD, PHASES, RACK } from '../src/features/gym/anim/clips/benchPress';
-import { EXERCISE_ASSETS, verifiedClip } from '../src/features/gym/anim/registry';
+import { EXERCISE_ASSETS, NEXT_CLIPS, STATUS_LABEL, auditSummary, verifiedClip } from '../src/features/gym/anim/registry';
 import { BUILT_IN_EXERCISES } from '../src/features/gym/logic';
 
 const model = humanModel();
@@ -271,6 +271,32 @@ describe('demonstration registry', () => {
       if (a.status === 'verified') expect(a.clip && a.animationAsset).toBeTruthy();
       else { expect(a.clip).toBeNull(); expect(verifiedClip(a.id)).toBeNull(); }
     }
+  });
+
+  test('every exercise carries the audit fields, and every verified one its full configuration', () => {
+    for (const a of Object.values(EXERCISE_ASSETS)) {
+      expect(Object.keys(STATUS_LABEL)).toContain(a.status);
+      expect(a.startingPose.length).toBeGreaterThan(10);
+      if (a.status === 'verified') {
+        expect(a.verifiedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(a.gripConstraints.length).toBeGreaterThan(10);
+        expect(a.equipmentConfig.length).toBeGreaterThan(0);
+        expect(a.durationSeconds).toBe(a.clip!.seconds);
+        expect(a.camera?.ranges).toBe(a.clip!.views);
+        expect(a.requirements).toEqual([]);
+      } else {
+        expect(a.verifiedOn).toBeNull();
+        expect(a.camera).toBeNull();
+        expect(a.durationSeconds).toBeNull();
+      }
+    }
+    const sum = auditSummary();
+    expect(Object.values(sum).reduce((x, y) => x + y, 0)).toBe(BUILT_IN_EXERCISES.length);
+    expect(sum.verified).toBe(13);
+  });
+
+  test('the next clips to build are real, unverified exercises', () => {
+    for (const id of NEXT_CLIPS) expect(EXERCISE_ASSETS[id]?.status).toBe('missingAnimation');
   });
 
   test('bench press highlights chest as main, triceps and front shoulders as assisting, on real muscle regions', () => {

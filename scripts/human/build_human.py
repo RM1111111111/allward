@@ -294,6 +294,18 @@ def thigh_coords(s):
     g = 1 if s == '.L' else -1
     return limb(head('upperleg01' + s), head('lowerleg01' + s), np.array([0, 0, 1.0]), g)
 
+def ring(t, w, g):
+    """Angle round a limb's own outline (degrees; 0 = front, +90 = outside, +-180 = back),
+    measured from the centre of its cross-section at each height, so it follows the flesh
+    rather than the bone (which runs off-centre)."""
+    sel = (w > 0.5) & (P[:, 0] * g > 0)
+    bins = np.clip(np.floor(t * 50).astype(int), -10, 60)
+    cx = np.zeros(nv); cz = np.zeros(nv)
+    for b in np.unique(bins[sel]):
+        k = sel & (bins == b)
+        cx[bins == b] = P[k, 0].mean(); cz[bins == b] = P[k, 2].mean()
+    return np.degrees(np.arctan2((P[:, 0] - cx) * g, P[:, 2] - cz))
+
 # Shorts: from just under the navel to a third of the way down the thigh.
 shorts = np.clip(torsoW * 3, 0, 1) * (1 - sm(3.3, 3.42, y)) * (ax < 2.4)
 for s in ('.L', '.R'):
@@ -322,34 +334,72 @@ def pec_lat(yy): return 1.3 + np.clip(7.34 - yy, 0, 0.6) * (0.75 / 0.49)
 pecLat = 1 - sm(pec_lat(y) - 0.05, pec_lat(y) + 0.07, ax)
 put('chest', torso * front * band(ax, 0.15, 2.3, 0.05) * sm(pec_low(ax) - 0.06, pec_low(ax) + 0.06, y)
     * (1 - sm(pec_clav(ax) - 0.06, pec_clav(ax) + 0.06, y)) * pecLat)
-put('abs', torso * sm(0.25, 0.5, nz) * (1 - sm(0.74, 0.82, ax)) * band(y, 3.42, 5.78, 0.06))
+# Rectus abdominis: two straps either side of the midline, from the pubis up to the
+# ribs; the top follows the rib cage's arch, so it is highest at the breastbone.
+put('abs', torso * sm(0.25, 0.5, nz) * (1 - sm(0.74, 0.82, ax)) * band(y, 3.42, 5.84 - 0.35 * np.clip(ax / 0.8, 0, 1) ** 2, 0.06))
 put('obliques', torso * sm(-0.45, -0.2, nz) * band(ax, 0.86, 1.75, 0.06) * band(y, 3.55, 5.5 + 0.5 * sm(0.4, 0, nz), 0.08) * sm(-0.3, 0, nxo))
-put('lowerBack', torso * back * (1 - sm(0.8, 0.9, ax)) * band(y, 3.42, 5.3, 0.08))
-put('lats', torso * sm(-0.1, 0.15, -nz + 0.25) * band(ax, 0.62 + 0.5 * sm(6.6, 5.0, y), 2.25, 0.06) * band(y, 4.5 + 0.35 * u, 6.75, 0.1))
-diamond = ax < 0.22 + 0.62 * np.clip((y - 5.5) / 2.0, 0, 1)
-put('traps', torso * back * diamond * band(y, 5.5, 8.2, 0.06))
+# Erector spinae: two columns either side of the spine's groove, narrowing as they rise.
+put('lowerBack', torso * back * band(ax, 0.13, 0.86 - 0.28 * sm(4.2, 5.6, y), 0.05) * band(y, 3.42, 5.75, 0.08))
+# Latissimus dorsi: a wing. Its inner edge runs from the mid-back (under the lower trapezius)
+# down and out to the waist; its top edge rises from below the shoulder blade to the armpit;
+# round the side it shows as a wedge under the armpit.
+latTop = np.interp(ax, [0, 0.6, 1.2, 1.7, 2.1], [6.1, 6.22, 6.42, 6.78, 7.05])
+latIn = 0.2 + 0.6 * np.clip((6.1 - y) / 1.7, 0, 1)
+put('lats', torso * sm(-0.1, 0.15, -nz + 0.15 + 0.12 * sm(4.6, 6.4, y)) * band(ax, latIn, 2.25, 0.05) * sm(4.28, 4.44, y) * (1 - sm(latTop - 0.06, latTop + 0.06, y)))
+# Trapezius: a kite from the base of the skull down to the twelfth thoracic vertebra, out to
+# the tip of the shoulder at the level of the shoulder blade's spine.
+trapW = np.interp(y, [4.9, 5.6, 6.4, 7.2, 7.65, 8.05, 8.5, 9.1], [0.0, 0.42, 0.95, 1.55, 1.85, 1.35, 0.62, 0.42])
+diamond = ax < trapW
+put('traps', torso * back * (1 - sm(trapW - 0.07, trapW + 0.05, ax)) * band(y, 4.9, 8.2, 0.06))
 put('traps', sm(0.3, 0.6, torsoW + shW['.L'] + shW['.R']) * band(y, 7.5, 8.75, 0.06) * (1 - sm(1.75, 1.9, ax)) * sm(-0.2, 0.2, ny - nz) * (1 - sm(-0.05, 0.15, nz)) * sm(0.32, 0.42, ax))
-put('upperBack', torso * back * (~diamond) * band(ax, 0.3, 1.7, 0.06) * band(y, 6.05, 7.55, 0.06))
+# Upper back: the rhomboids between the shoulder blade and the spine (a parallelogram whose
+# outer edge is the blade's slanted inner border) and infraspinatus / teres over the blade.
+scapIn = 0.95 - 0.2 * np.clip((y - 6.1) / 1.3, 0, 1)
+rhomb = band(ax, 0.2, scapIn, 0.05) * band(y, 6.1, 7.4, 0.07)
+infra = 1 - sm(0.8, 1.05, np.hypot((ax - 1.32) / 0.62, (y - 6.72) / 0.55))
+put('upperBack', torso * back * np.maximum(rhomb, infra))
 put('glutes', sm(0.3, 0.6, torsoW + legW['.L'] + legW['.R']) * sm(0.05, 0.3, -nz) * band(y, 1.1, 3.3, 0.07) * band(ax, 0.1, 1.95, 0.05))
 put('hipFlexors', torso * sm(0.2, 0.45, nz) * band(y, 1.75, 3.05, 0.07) * band(ax, 0.82, 1.5, 0.06))
 
 for s in ('.L', '.R'):
     g = 1 if s == '.L' else -1
     side = (x * g) > 0
-    t, th, _ = thigh_coords(s)
+    t, _, _ = thigh_coords(s)
     lw = sm(0.3, 0.6, legW[s]) * side
-    put('quads', lw * band(t, 0.1, 0.93, 0.025) * band(th, -62, 100, 8))
-    put('adductors', lw * band(t, 0.02, 0.64, 0.04) * band(th, -158, -62, 8))
-    put('hamstrings', lw * band(t, 0.14, 0.9, 0.03) * sm(108, 124, np.abs(th)))
-    ts, ths, _ = limb(head('lowerleg01' + s), head('foot' + s), np.array([0, 0, 1.0]), g)
+    th = ring(t, legW[s], g)
+    # Quadriceps: the inner teardrop (vastus medialis) reaches lowest, the outer head ends
+    # higher, the middle (rectus femoris) narrows to the tendon above the kneecap.
+    qEnd = np.interp(th, [-80, -55, -30, -5, 20, 50, 90], [0.8, 0.93, 0.91, 0.85, 0.85, 0.81, 0.7])
+    qOut = 92 - 20 * sm(0.55, 0.85, t)
+    put('quads', lw * sm(0.07, 0.13, t) * (1 - sm(qEnd - 0.025, qEnd + 0.025, t)) * band(th, -78, qOut, 7))
+    # Adductors: the inner thigh, ending about two thirds of the way down.
+    put('adductors', lw * band(t, 0.02, 0.6, 0.04) * band(th, -150, -80, 7))
+    # Hamstrings: the back of the thigh between the adductors and the outer thigh's line,
+    # narrowing near the knee into the inner (semitendinosus) and outer (biceps femoris)
+    # cords either side of the knee's hollow.
+    hEnd = np.where(th < 0, 0.9, 0.87)
+    edge = np.where(th > 0, 118 + 16 * sm(0.6, 0.85, t), 148 + 8 * sm(0.6, 0.85, t))
+    hollow = 1 - sm(0.66, 0.78, t) * (1 - sm(8, 16, 180 - np.abs(th)))
+    put('hamstrings', lw * sm(0.11, 0.17, t) * (1 - sm(hEnd - 0.03, hEnd + 0.03, t)) * sm(edge - 6, edge + 6, np.abs(th)) * hollow)
+    ts, _, _ = limb(head('lowerleg01' + s), head('foot' + s), np.array([0, 0, 1.0]), g)
     sw = sm(0.3, 0.6, shinW[s]) * side
-    put('calves', sw * band(ts, 0.04, 0.64, 0.035) * sm(100, 118, np.abs(ths)))
+    ths = ring(ts, shinW[s], g)
+    # Calves: the two heads of gastrocnemius (the inner one bigger and reaching lower) meeting
+    # the Achilles tendon in a curve, with soleus showing either side lower down.
+    cEnd = np.interp(np.abs(ths), [95, 130, 165, 180], [0.42, 0.5, 0.56, 0.54]) + 0.07 * sm(-20, -100, ths)
+    wide = 100 + 32 * sm(0.3, 0.6, ts)
+    gas = sm(0.02, 0.07, ts) * (1 - sm(cEnd - 0.03, cEnd + 0.03, ts)) * sm(wide - 8, wide + 8, np.abs(ths))
+    sol = band(ts, 0.4, 0.68 - 0.06 * sm(20, 100, ths), 0.06) * band(np.abs(ths), 88, 124, 9)
+    put('calves', sw * np.maximum(gas, sol))
     # Arms: front of the upper arm is the side the elbow bends towards.
     sh, el, wr = head('upperarm01' + s), head('lowerarm01' + s), head('wrist' + s)
     ta, tha, ra = limb(sh, el, wr - el, g)
     aw = sm(0.3, 0.6, uarmW[s]) * side
-    put('biceps', aw * band(ta, 0.3, 0.9, 0.03) * band(tha, -58, 52, 9))
-    put('triceps', aw * band(ta, 0.22, 0.9, 0.03) * sm(108, 124, np.abs(tha)))
+    # Biceps: an oval belly, widest a little below halfway, narrowing to its tendon at the elbow.
+    bw = 30 + 26 * np.sin(np.pi * np.clip((ta - 0.28) / 0.66, 0, 1)) ** 0.8
+    put('biceps', aw * band(ta, 0.3, 0.9, 0.03) * band(tha + 3, -bw, bw, 8))
+    # Triceps: the horseshoe on the back of the arm; the lower middle is flat tendon.
+    put('triceps', aw * band(ta, 0.22, 0.9, 0.03) * sm(108 + 22 * sm(0.6, 0.9, ta), 124 + 22 * sm(0.6, 0.9, ta), np.abs(tha)))
     # Deltoid: the cap from the collarbone/shoulder blade to halfway down the upper arm.
     cap = sm(0.25, 0.5, uarmW[s] + wsum('shoulder01' + s)) * side * band(ta, -0.35, 0.44, 0.04) * (ra < 1.35) * (ax > 1.25)
     # The front deltoid stops at the groove where the chest begins.
@@ -357,8 +407,15 @@ for s in ('.L', '.R'):
     put('sideDelts', cap * band(tha, 30, 118, 10))
     put('rearDelts', cap * sm(118, 134, np.abs(tha)) * (tha > 0) + cap * sm(150, 165, np.abs(tha)))
     tf, thf, _ = limb(el, wr, sh - el, g)
-    put('forearms', sm(0.3, 0.6, farmW[s]) * side * band(tf, 0.04, 0.72, 0.04))
+    # Forearm muscles: bellies in the upper part, giving way to tendons towards the wrist
+    # (the thumb-side brachioradialis runs lowest).
+    _, thf2, _ = limb(el, wr, np.array([0, 0, 1.0]), g)
+    fEnd = 0.6 + 0.1 * np.cos(np.radians(thf2 - 90)) ** 2
+    put('forearms', sm(0.3, 0.6, farmW[s]) * side * sm(0.02, 0.07, tf) * (1 - sm(fEnd - 0.04, fEnd + 0.04, tf)))
 
+if os.environ.get('HUMAN_DUMP'):
+    tL, _, _ = thigh_coords('.L'); thL = ring(tL, legW['.L'], 1); tsL, _, _ = limb(head('lowerleg01.L'), head('foot.L'), np.array([0, 0, 1.0]), 1); thsL = ring(tsL, shinW['.L'], 1)
+    np.savez(os.environ['HUMAN_DUMP'], P=P, N=N, t=tL, th=thL, ts=tsL, ths=thsL, leg=legW['.L'], shin=shinW['.L'], **{'M_' + k: v for k, v in M.items()})
 # Smooth the regions over the surface. The renderer cuts each one at 0.5 per pixel,
 # so outlines come out crisp and smooth whatever the mesh density.
 for n in M:

@@ -24,6 +24,11 @@ export const BUILT_IN_EXERCISES: Exercise[] = [
   ex('clean', 'Power clean', 'fullBody'), ex('kb-swing', 'Kettlebell swing', 'fullBody'), ex('burpee', 'Burpee', 'fullBody', 'bodyweight'),
   ex('run', 'Treadmill run', 'cardio', 'time'), ex('bike', 'Stationary bike', 'cardio', 'time'), ex('row-erg', 'Rowing machine', 'cardio', 'time'),
   ex('jump-rope', 'Jump rope', 'cardio', 'time'),
+  // Added December 2026 (exercise library review): demonstrated in 3D only.
+  ex('incline-bench', 'Incline bench press', 'chest'), ex('db-bench', 'Dumbbell bench press', 'chest'),
+  ex('front-raise', 'Front raise', 'shoulders'), ex('preacher', 'Preacher curl', 'arms'),
+  ex('oh-tri-ext', 'Overhead triceps extension', 'arms'), ex('goblet', 'Goblet squat', 'legs'),
+  ex('cable-crunch', 'Cable crunch', 'core'),
 ];
 
 export function allExercises(custom: Exercise[]): Exercise[] {

@@ -38,9 +38,12 @@ const foreshortened = (d: Demo, key: 'armN' | 'armF' | 'legN' | 'legF') => d.key
 });
 
 describe('exercise demonstrations', () => {
-  it('every built-in exercise has a demo, and no demo is orphaned', () => {
+  // The 2D demos are the earlier system (no longer shown in the app). Exercises added in the
+  // December 2026 library review have only the 3D pipeline, so they have no 2D demo.
+  const ADDED_3D_ONLY = ['ex-incline-bench', 'ex-db-bench', 'ex-front-raise', 'ex-preacher', 'ex-oh-tri-ext', 'ex-goblet', 'ex-cable-crunch'];
+  it('every earlier built-in exercise has a 2D demo, and no demo is orphaned', () => {
     const ids = BUILT_IN_EXERCISES.map((e) => e.id);
-    expect(ids.filter((id) => !EXERCISE_DEMOS[id])).toEqual([]);
+    expect(ids.filter((id) => !EXERCISE_DEMOS[id] && !ADDED_3D_ONLY.includes(id))).toEqual([]);
     expect(Object.keys(EXERCISE_DEMOS).filter((id) => !ids.includes(id))).toEqual([]);
   });
 
@@ -136,10 +139,10 @@ describe('exercise demonstrations', () => {
   });
 
   it('paints at least one main muscle on every strength exercise, and nothing for pure cardio muscles', () => {
-    const none = BUILT_IN_EXERCISES.filter((e) => e.muscle !== 'cardio')
+    const none = BUILT_IN_EXERCISES.filter((e) => e.muscle !== 'cardio' && EXERCISE_DEMOS[e.id])
       .filter((e) => !visibleMuscles(EXERCISE_DEMOS[e.id], musclesOf(e.id)).some((m) => musclesOf(e.id).primary.includes(m)));
     expect(none.map((e) => e.id)).toEqual([]);
-    for (const e of BUILT_IN_EXERCISES.filter((x) => x.muscle !== 'cardio')) {
+    for (const e of BUILT_IN_EXERCISES.filter((x) => x.muscle !== 'cardio' && EXERCISE_DEMOS[x.id])) {
       const shapes = demoShapes(EXERCISE_DEMOS[e.id], stillTime(EXERCISE_DEMOS[e.id]), musclesOf(e.id));
       expect(shapes.some((s) => s.tone === 'work')).toBe(true);
     }

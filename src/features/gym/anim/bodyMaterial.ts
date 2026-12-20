@@ -65,7 +65,7 @@ uniform vec3 uShorts; uniform vec3 uWork; uniform vec3 uHelp; uniform float uSho
 varying float vAo; varying float vShorts; varying float vWork; varying float vHelp;
 float crisp(float v) { float w = fwidth(v) * 1.1 + 1e-4; return smoothstep(0.5 - w, 0.5 + w, v); }
 // A muscle's tint fades in over the outer part of its region: a soft but definite border.
-float soft(float v) { return smoothstep(0.3, 0.62, v); }
+float soft(float v) { return smoothstep(0.36, 0.58, v); }
 float vShortsMix;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float shorts = crisp(vShorts);
@@ -74,10 +74,8 @@ float work = soft(vWork) * uShow;
 float help = soft(vHelp) * (1.0 - work) * uShow;
 diffuseColor.rgb = mix(diffuseColor.rgb, uHelp, help * 0.85);
 diffuseColor.rgb = mix(diffuseColor.rgb, uWork, work * 0.88);
-// The shorts stay on top; a worked muscle under them (the glutes) tints the fabric clearly but
-// darker than bare skin, so it still reads as cloth.
-vec3 cloth = mix(uShorts, uWork, 0.58 * work + 0.3 * help);
-diffuseColor.rgb = mix(diffuseColor.rgb, cloth, shorts);
+// The shorts stay on top and are never tinted: highlighting marks muscle, not clothing.
+diffuseColor.rgb = mix(diffuseColor.rgb, uShorts, shorts);
 // Baked crease shading: muscle separations read under any light.
 diffuseColor.rgb *= mix(1.0, vAo, 0.95);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

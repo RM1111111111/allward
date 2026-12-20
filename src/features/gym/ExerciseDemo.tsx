@@ -72,9 +72,10 @@ function usePalette(): { palette: Palette; background: string } {
       shoe: mix(bg, ink, 0.6), sole: mix(bg, ink, 0.86),
       // Emerald for the main muscles (the brand green, a shade deeper so it sits in the lighting), a soft green for helpers.
       work: mix(gym, '#000000', 0.2), work2: mix(body, gym, 0.42), workFar: mix(bodyFar, gym, 0.55), work2Far: mix(bodyFar, gym, 0.28),
-      // Equipment: black rubber plates, polished steel, a black pad on a charcoal frame.
-      kit: mix(bg, '#000000', 0.1), kitDark: mix(bg, '#000000', 0.4), kitLight: mix(bg, '#FFFFFF', 0.82),
-      pad: mix(bg, '#000000', 0.15), frame: mix(bg, ink, 0.08), floor: mix(bg, ink, 0.07),
+      // Equipment: dark rubber plates and upholstery a shade lighter than the background (so
+      // they never vanish into it), polished steel, a charcoal frame.
+      kit: mix(bg, ink, 0.035), kitDark: mix(bg, '#000000', 0.4), kitLight: mix(bg, '#FFFFFF', 0.82),
+      pad: mix(bg, ink, 0.025), frame: mix(bg, ink, 0.15), floor: mix(bg, ink, 0.07),
       hi: '#FFFFFF', shade: '#000000',
     };
     return { palette, background: bg };
