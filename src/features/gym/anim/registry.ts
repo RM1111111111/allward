@@ -11,6 +11,8 @@ import { BUILT_IN_EXERCISES } from '../logic';
 import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
 import { benchPress } from './clips/benchPress';
+import { gluteBridge } from './clips/gluteBridge';
+import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
 import type { CameraAngle, Clip } from './types';
 
 export type AnimationStatus = 'verified' | 'inProduction';
@@ -48,13 +50,12 @@ interface ClipEntry { clip: Clip; asset: string; verifiedOn: string }
 /** Verified clips. Add an entry only after the clip passes every check and has been reviewed. */
 const VERIFIED: Record<string, ClipEntry> = {
   'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
+  'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
+  'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
 };
 
-/**
- * The next demonstrations to build, in order. "Single-leg box squat" is not in the
- * exercise library yet; it is added with its demonstration.
- */
-export const NEXT_CLIPS = ['ex-glute-bridge', 'single-leg-box-squat', 'ex-db-curl', 'ex-squat'] as const;
+/** The next demonstrations to build, in order. */
+export const NEXT_CLIPS = ['ex-glute-bridge', 'ex-single-leg-box-squat', 'ex-db-curl', 'ex-squat'] as const;
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {

@@ -6,9 +6,10 @@
  */
 import {
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
-  Mesh, MeshMatcapMaterial, MeshStandardMaterial, RGBAFormat, Shape, SRGBColorSpace, Vector2,
+  Mesh, MeshMatcapMaterial, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
+import type { KitLayout } from './types';
 
 export interface KitColours { steel: string; frame: string; plate: string; pad: string; rubber: string }
 
@@ -123,16 +124,14 @@ export function barbell(m: KitMaterials): Group {
   return g;
 }
 
-/** An upholstered pad: a rounded slab, `w` wide, `len` long (along z), `h` thick. */
-function pad(mat: Material, w: number, len: number, h: number): Mesh {
-  const r = 0.025;
+/** An upholstered pad: a rounded slab, `w` wide, `len` long (along z), `h` thick, its base at y = 0. */
+function pad(mat: Material, w: number, len: number, h: number, r = 0.025, bevel = 0.012): Mesh {
   const s = new Shape();
   s.moveTo(-w / 2 + r, 0);
   s.lineTo(w / 2 - r, 0); s.quadraticCurveTo(w / 2, 0, w / 2, r);
   s.lineTo(w / 2, h - r); s.quadraticCurveTo(w / 2, h, w / 2 - r, h);
   s.lineTo(-w / 2 + r, h); s.quadraticCurveTo(-w / 2, h, -w / 2, h - r);
   s.lineTo(-w / 2, r); s.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0);
-  const bevel = 0.012;
   const geo = new ExtrudeGeometry(s, { depth: len - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 8 });
   geo.translate(0, 0, -(len - bevel * 2) / 2);
   return shadowed(new Mesh(geo, mat));
@@ -181,6 +180,83 @@ export function flatBench(m: KitMaterials, hookY: number): Group {
     g.add(tube(m.brushed, 0.07, 0.012, 0.075, x, hookY - 0.03, RACK.z + s / 2 + 0.04));
     g.add(tube(m.brushed, 0.07, 0.045, 0.012, x, hookY - 0.012, RACK.z + s / 2 + 0.075));
     g.add(tube(m.rubber, 0.05, 0.04, 0.05, x, 0.02, RACK.z));
+    for (const o of g.children.slice(before)) o.userData.side = sx;
+  }
+  return g;
+}
+
+/** An exercise mat: thin dense rubber with rounded corners, lying on the floor. */
+export function exerciseMat(m: KitMaterials, l: NonNullable<KitLayout['mat']>): Group {
+  const g = new Group();
+  const p = pad(m.rubber, l.width, l.z1 - l.z0, l.thick, l.thick * 0.4, 0.003);
+  p.position.set(0, 0, (l.z0 + l.z1) / 2);
+  p.castShadow = false;
+  g.add(p);
+  return g;
+}
+
+/** A soft plyo box: a firm foam block with rounded edges and a grippy top panel. */
+export function plyoBox(m: KitMaterials, l: NonNullable<KitLayout['box']>): Group {
+  const g = new Group();
+  const body = pad(m.pad, l.width, l.depth, l.top - 0.012, 0.03, 0.012);
+  body.position.set(l.x ?? 0, 0, l.z);
+  const top = pad(m.rubber, l.width - 0.04, l.depth - 0.04, 0.012, 0.005, 0.004);
+  top.position.set(l.x ?? 0, l.top - 0.012, l.z);
+  g.add(body, top);
+  return g;
+}
+
+/**
+ * A hex dumbbell lying along its local x, centred on the middle of the handle: a knurled
+ * steel handle between two rubber hexagonal heads with steel end caps.
+ */
+export function dumbbell(m: KitMaterials, l: NonNullable<KitLayout['dumbbell']>): Group {
+  const g = new Group();
+  const h = l.handle / 2;
+  g.add(xCyl(m.steel, 0.0165, -h - 0.01, h + 0.01, 20));
+  for (const s of [-1, 1]) {
+    const head = xCyl(m.plate, l.headR, s * h, s * (h + l.headW), 6);
+    head.rotation.x = Math.PI / 6; // a flat face down, as a hex dumbbell rests
+    g.add(head);
+    g.add(xCyl(m.brushed, 0.028, s * (h + l.headW), s * (h + l.headW + 0.006), 20));
+    g.add(xCyl(m.brushed, 0.024, s * (h - 0.004), s * h, 20));
+  }
+  return g;
+}
+
+/** Turns a dumbbell (built along x) to lie along `axis`, centred at `at`. */
+export function placeDumbbell(g: Group, at: Vector3, axis: Vector3) {
+  g.position.copy(at);
+  g.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), axis.clone().normalize()));
+}
+
+/**
+ * Squat stands in front of the lifter (who has walked the bar back out of them): two
+ * uprights on floor bases, J-hooks facing the lifter at `hookY`, and safety arms reaching
+ * back under the bar's path at `l.safety`. Each side is tagged for see-through views.
+ */
+export function squatStands(m: KitMaterials, l: NonNullable<KitLayout['stands']>, hookY: number): Group {
+  const g = new Group();
+  const s = 0.07, top = hookY + 0.28;
+  for (const sx of [-1, 1]) {
+    const x = sx * l.x, before = g.children.length;
+    g.add(tube(m.frame, s, top, s, x, top / 2, l.z));                     // upright
+    g.add(tube(m.frame, 0.09, 0.05, 0.62, x, 0.025, l.z + 0.04));          // floor base
+    for (const dz of [-0.26, 0.32]) g.add(tube(m.rubber, 0.08, 0.01, 0.05, x, 0.005, l.z + dz));
+    for (let y = 0.45; y < top - 0.05; y += 0.065) {                       // holes down the face
+      const hole = new Mesh(new CylinderGeometry(0.009, 0.009, 0.004, 12), m.rubber);
+      hole.rotation.x = Math.PI / 2;
+      hole.position.set(x, y, l.z - s / 2 - 0.001);
+      g.add(hole);
+    }
+    // J-hook: a plate on the face with a cradle and a lip, facing the lifter (−z).
+    g.add(tube(m.brushed, 0.08, 0.12, 0.012, x, hookY + 0.02, l.z - s / 2 - 0.006));
+    g.add(tube(m.brushed, 0.08, 0.012, 0.075, x, hookY - 0.03, l.z - s / 2 - 0.04));
+    g.add(tube(m.brushed, 0.08, 0.045, 0.012, x, hookY - 0.012, l.z - s / 2 - 0.075));
+    // Safety arm: a steel tube with a rubber strip on top, back under the bar's path.
+    const len = l.z - l.safetyZ;
+    g.add(tube(m.frame, 0.05, 0.05, len, x, l.safety - 0.025, l.z - len / 2));
+    g.add(tube(m.rubber, 0.044, 0.008, len - 0.04, x, l.safety + 0.004, l.z - len / 2 - 0.02));
     for (const o of g.children.slice(before)) o.userData.side = sx;
   }
   return g;

@@ -67,16 +67,27 @@ export interface ArmGoal {
   elbow: Vector3;
   /** How far the hand tips back from the line of the forearm (radians). */
   wristBack: number;
+  /**
+   * 'grip' (default): the hand is closed round a bar or handle whose centre line passes
+   * through `grip`. 'flat': the hand lies open, palm down on a surface, and `grip` is the
+   * point under the middle of the palm. 'open': the same, held in the air with the fingers
+   * relaxed (`grip` is the middle of the palm), as when reaching forward for balance.
+   */
+  hand?: 'grip' | 'flat' | 'open';
 }
 
-/** What a planted foot does. */
+/** What a foot does: planted flat on the floor, or (with `ankle`) held off it. */
 export interface LegGoal {
-  /** The point on the floor straight under the ankle (world, m). */
+  /** The point on the floor straight under the ankle (world, m). For a raised foot, ignored. */
   sole: Vector3;
-  /** Which way the toes point, along the floor. */
+  /** Which way the toes point, along the floor (the vertical part is ignored). */
   toes: Vector3;
   /** Which way the front of the knee faces (a world direction). */
   knee: Vector3;
+  /** A raised foot: where the ankle joint is (world, m). */
+  ankle?: Vector3;
+  /** A raised foot: how far the toes are pulled up from flat (radians; negative points them). */
+  footPitch?: number;
 }
 
 export interface BodyGoal {
@@ -129,6 +140,8 @@ export interface Rig {
   handAcross: [Vector3, Vector3];
   handAlong: [Vector3, Vector3];
   palm: [Vector3, Vector3];
+  /** The middle of the palm's surface, from the hand pivot, in rest space (model units), per side. */
+  palmIn: [Vector3, Vector3];
   /** Rest direction of the foot along the floor (heel → toes) and the ankle's offset above the sole. */
   footFwd: [Vector3, Vector3];
   ankleAbove: [Vector3, Vector3];
@@ -145,6 +158,10 @@ const SIDES = ['.L', '.R'] as const;
 export const HAND_FIT = { along: 0.725, palmOut: 0.332, across: -0.369 };
 /** Finger curl round a bar (radians at the knuckle, middle and end joints of the fingers; thumb). */
 export const GRIP_CURL = { fingers: 1.603, tips: 1.914, ends: 1.179, thumb: 1.743, thumbIn: 0.787 };
+/** An open hand resting on a surface: fingers almost straight, thumb relaxed beside them. */
+export const FLAT_HAND = { fingers: -0.252, tips: 0.12, ends: 0.183, thumb: 0.324, thumbIn: -0.837, thumbOut: 0.149 };
+/** A relaxed open hand held in the air: fingers gently bent, thumb loosely beside them. */
+export const OPEN_HAND = { fingers: 0.18, tips: 0.25, ends: 0.12, thumb: 0.3, thumbIn: -0.5, thumbOut: 0.1 };
 /** How much of the hand's twist about the forearm the far half of the forearm takes. */
 export const FOREARM_SHARE = 0.5;
 
@@ -159,7 +176,7 @@ export function rigOf(model: HumanModel): Rig {
   model.bones.forEach((b, i) => (bone[b.name] = i));
   const pivot = (b: number) => new Vector3(...model.bones[b].pivot);
   const k = BODY_HEIGHT / (L.headTop[1] - L.sole[1]);
-  const gripIn: Vector3[] = [], handAcross: Vector3[] = [], handAlong: Vector3[] = [], palm: Vector3[] = [], footFwd: Vector3[] = [], ankleAbove: Vector3[] = [];
+  const gripIn: Vector3[] = [], handAcross: Vector3[] = [], handAlong: Vector3[] = [], palm: Vector3[] = [], palmIn: Vector3[] = [], footFwd: Vector3[] = [], ankleAbove: Vector3[] = [];
   SIDES.forEach((sd, i) => {
     const wrist = pivot(bone['hand' + sd]);
     const knuckles = lm('index' + sd).add(lm('pinky' + sd)).multiplyScalar(0.5);
@@ -173,6 +190,19 @@ export function rigOf(model: HumanModel): Rig {
       .add(p.clone().multiplyScalar(handLen * HAND_FIT.palmOut))
       .add(across.clone().multiplyScalar(handLen * HAND_FIT.across)));
     handAcross.push(across); handAlong.push(along); palm.push(p);
+    // The palm's surface: the furthest the hand's skin reaches on the palm side, halfway
+    // between the wrist and the knuckles.
+    const hb = bone['hand' + sd];
+    let depth = 0;
+    for (let v = 0; v < model.vertices; v++) {
+      let w = 0;
+      for (let j = 0; j < 4; j++) if (model.skinIndex[v * 4 + j] === hb) w += model.skinWeight[v * 4 + j] / 255;
+      if (w < 0.6) continue;
+      const q = new Vector3(model.positions[v * 3], model.positions[v * 3 + 1], model.positions[v * 3 + 2]).sub(wrist);
+      const a = q.dot(along) / handLen;
+      if (a > 0.35 && a < 0.65 && Math.abs(q.dot(across)) < handLen * 0.25) depth = Math.max(depth, q.dot(p));
+    }
+    palmIn.push(along.clone().multiplyScalar(handLen * 0.5).add(p.clone().multiplyScalar(depth)));
     const ankle = lm('ankle' + sd);
     const fwd = lm('toeTip' + sd).sub(lm('heel' + sd)); fwd.y = 0; fwd.normalize();
     footFwd.push(fwd);
@@ -183,7 +213,7 @@ export function rigOf(model: HumanModel): Rig {
     model, k, bone, lm, pivot,
     len: { upperArm: d('shoulder.L', 'elbow.L'), forearm: d('elbow.L', 'wrist.L'), thigh: d('hip.L', 'knee.L'), shin: d('knee.L', 'ankle.L') },
     gripIn: gripIn as [Vector3, Vector3], handAcross: handAcross as [Vector3, Vector3], handAlong: handAlong as [Vector3, Vector3],
-    palm: palm as [Vector3, Vector3], footFwd: footFwd as [Vector3, Vector3], ankleAbove: ankleAbove as [Vector3, Vector3],
+    palm: palm as [Vector3, Vector3], palmIn: palmIn as [Vector3, Vector3], footFwd: footFwd as [Vector3, Vector3], ankleAbove: ankleAbove as [Vector3, Vector3],
   };
   rigCache.set(model, r);
   return r;
@@ -203,6 +233,62 @@ function swingTwist(q: Quaternion, axis: Vector3): { swing: number; twist: numbe
   let t = angleOf(tw);
   if (t > 180) t = 360 - t;
   return { swing: angleOf(sw), twist: t };
+}
+
+/**
+ * The hand's rotation for a forearm direction: knuckles along `goal.axis` (across a bar, or
+ * across the surface an open hand lies on), the hand continuing the forearm, tipped back a little.
+ */
+function handTurn(R: Rig, i: number, goal: ArmGoal, df: Vector3): Quaternion {
+  if (goal.hand === 'flat') {
+    // An open hand lies on a level surface: along the forearm's line over the surface, tipped by `wristBack`.
+    const level = new Vector3(df.x, 0, df.z).normalize();
+    const along = level.multiplyScalar(Math.cos(goal.wristBack)).add(new Vector3(0, Math.sin(goal.wristBack), 0));
+    return aim(R.handAcross[i], R.handAlong[i], goal.axis, along);
+  }
+  const q0 = aim(R.handAcross[i], R.handAlong[i], goal.axis, df);
+  const back = R.palm[i].clone().negate().applyQuaternion(q0);
+  const along = df.clone().multiplyScalar(Math.cos(goal.wristBack)).add(back.multiplyScalar(Math.sin(goal.wristBack)));
+  return aim(R.handAcross[i], R.handAlong[i], goal.axis, along);
+}
+
+/**
+ * Where a hand holds (the handle's centre) when the wrist is at `wrist` and the forearm
+ * points along `df`, for a grip described by `goal` (its `grip` is ignored). Lets a clip
+ * move a hand round a fixed elbow, as in a curl.
+ */
+export function gripAt(model: HumanModel, side: 0 | 1, wrist: Vector3, df: Vector3, goal: Omit<ArmGoal, 'grip'>): Vector3 {
+  const R = rigOf(model);
+  const q = handTurn(R, side, { ...goal, grip: wrist }, df.clone().normalize());
+  return wrist.clone().add((goal.hand === 'flat' || goal.hand === 'open' ? R.palmIn[side] : R.gripIn[side]).clone().applyQuaternion(q).multiplyScalar(R.k));
+}
+
+/**
+ * Body segments' share of the body's mass and where along each segment its centre lies
+ * (adult averages, after Winter's tables). Sums to 1.
+ */
+export const SEGMENT_MASS = {
+  head: 0.081, trunk: 0.497, upperArm: 0.028, forearm: 0.016, hand: 0.006, thigh: 0.1, shin: 0.0465, foot: 0.0145,
+} as const;
+
+/** The body's centre of mass (world, m) for a solved pose. */
+export function centreOfMass(s: Solved): Vector3 {
+  const J = s.joints, m = SEGMENT_MASS;
+  const c = new Vector3();
+  const add = (p: Vector3, w: number) => c.add(p.clone().multiplyScalar(w));
+  const along = (a: Vector3, b: Vector3, f: number) => a.clone().lerp(b, f);
+  const hipC = along(J['hip.L'], J['hip.R'], 0.5), shC = along(J['shoulder.L'], J['shoulder.R'], 0.5);
+  add(J.headC, m.head);
+  add(along(hipC, shC, 0.5), m.trunk);
+  (['.L', '.R'] as const).forEach((sd, i) => {
+    add(along(J['shoulder' + sd], J['elbow' + sd], 0.436), m.upperArm);
+    add(along(J['elbow' + sd], J['wrist' + sd], 0.43), m.forearm);
+    add(along(J['wrist' + sd], s.grips[i], 0.5), m.hand);
+    add(along(J['hip' + sd], J['knee' + sd], 0.433), m.thigh);
+    add(along(J['knee' + sd], J['ankle' + sd], 0.433), m.shin);
+    add(along(J['heel' + sd], J['toe' + sd], 0.45), m.foot);
+  });
+  return c;
 }
 
 export function solveBody(model: HumanModel, g: BodyGoal): Solved {
@@ -264,14 +350,9 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const root = posed(bone['upperArm' + sd]);
     const lu = R.len.upperArm, lf = R.len.forearm;
 
-    const handQ = (df: Vector3) => {
-      // Knuckles across the bar; the hand continues the forearm, tipped back a little.
-      const q0 = aim(R.handAcross[i], R.handAlong[i], goal.axis, df);
-      const back = R.palm[i].clone().negate().applyQuaternion(q0);
-      const along = df.clone().multiplyScalar(Math.cos(goal.wristBack)).add(back.multiplyScalar(Math.sin(goal.wristBack)));
-      return aim(R.handAcross[i], R.handAlong[i], goal.axis, along);
-    };
-    const wristFor = (qh: Quaternion) => goal.grip.clone().sub(R.gripIn[i].clone().applyQuaternion(qh).multiplyScalar(k));
+    const handQ = (df: Vector3) => handTurn(R, i, goal, df);
+    const inHand = goal.hand === 'flat' || goal.hand === 'open' ? R.palmIn[i] : R.gripIn[i];
+    const wristFor = (qh: Quaternion) => goal.grip.clone().sub(inHand.clone().applyQuaternion(qh).multiplyScalar(k));
     let df = goal.grip.clone().sub(root).normalize();
     let qh = handQ(df);
     let ik = twoBone(root, wristFor(qh), lu, lf, goal.elbow);
@@ -296,15 +377,19 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const twist = new Quaternion(pr.x, pr.y, pr.z, rel.w);
     if (twist.lengthSq() > 1e-12) set('forearmTwist' + sd, qFore.clone().multiply(new Quaternion().slerp(twist.normalize(), FOREARM_SHARE)));
     // Fingers close round the bar: each joint turns about the knuckle line, towards the palm.
+    // (An open hand keeps only a slight natural bend.)
+    const curl: Record<'fingers' | 'tips' | 'ends' | 'thumb' | 'thumbIn', number> & { thumbOut?: number } = goal.hand === 'flat' ? FLAT_HAND : goal.hand === 'open' ? OPEN_HAND : GRIP_CURL;
     const curlAxis = R.handAcross[i].clone().multiplyScalar(-s);
-    const qFing = qh.clone().multiply(axisAngle(curlAxis, GRIP_CURL.fingers));
+    const qFing = qh.clone().multiply(axisAngle(curlAxis, curl.fingers));
     set('fingers' + sd, qFing);
-    const qTips = qFing.clone().multiply(axisAngle(curlAxis, GRIP_CURL.tips));
+    const qTips = qFing.clone().multiply(axisAngle(curlAxis, curl.tips));
     set('fingerTips' + sd, qTips);
-    set('fingerEnds' + sd, qTips.clone().multiply(axisAngle(curlAxis, GRIP_CURL.ends)));
-    set('thumb' + sd, qh.clone().multiply(axisAngle(R.handAlong[i].clone().multiplyScalar(s), GRIP_CURL.thumb)).multiply(axisAngle(curlAxis, GRIP_CURL.thumbIn)));
+    set('fingerEnds' + sd, qTips.clone().multiply(axisAngle(curlAxis, curl.ends)));
+    let qThumb = qh.clone().multiply(axisAngle(R.handAlong[i].clone().multiplyScalar(s), curl.thumb)).multiply(axisAngle(curlAxis, curl.thumbIn));
+    if (curl.thumbOut) qThumb = qh.clone().multiply(axisAngle(R.palm[i], s * curl.thumbOut)).multiply(qh.clone().invert()).multiply(qThumb);
+    set('thumb' + sd, qThumb);
 
-    out.grips[i] = R.pivot(bone['hand' + sd]).add(R.gripIn[i]).applyMatrix4(M[bone['hand' + sd]]);
+    out.grips[i] = R.pivot(bone['hand' + sd]).add(inHand).applyMatrix4(M[bone['hand' + sd]]);
     out.elbow[i] = deg(du.angleTo(df));
     const st = swingTwist(qFore.clone().invert().multiply(qh), R.handAlong[i]);
     out.wristBend[i] = st.swing; out.wristTwist[i] = st.twist;
@@ -321,9 +406,11 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const n0 = new Vector3().crossVectors(t0, s0).normalize();
     const root = posed(bone['thigh' + sd]);
     // A flat foot: the rest foot (flat, standing) turned about the vertical to point the toes.
+    // A raised foot is then pitched about its own across axis (toes up for positive).
     const toes = goal.toes.clone(); toes.y = 0; toes.normalize();
-    const qFoot = new Quaternion().setFromUnitVectors(R.footFwd[i], toes);
-    const ankle = goal.sole.clone().add(R.ankleAbove[i].clone().multiplyScalar(k));
+    let qFoot = new Quaternion().setFromUnitVectors(R.footFwd[i], toes);
+    if (goal.footPitch) qFoot = axisAngle(new Vector3().crossVectors(toes, Y), goal.footPitch).multiply(qFoot);
+    const ankle = goal.ankle?.clone() ?? goal.sole.clone().add(R.ankleAbove[i].clone().multiplyScalar(k));
     const ik = twoBone(root, ankle, R.len.thigh, R.len.shin, goal.knee);
     const dt = ik.mid.clone().sub(root).normalize(), ds = ik.end.clone().sub(ik.mid).normalize();
     // Rest hinge n0 = cross(thigh, shin) with the knee bulging forward, towards the pole: the same sense.
@@ -338,6 +425,8 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     out.joints['hip' + sd] = root;
     out.joints['knee' + sd] = ik.mid;
     out.joints['ankle' + sd] = ik.end;
+    out.joints['heel' + sd] = R.lm('heel' + sd).applyMatrix4(M[bone['foot' + sd]]);
+    out.joints['toe' + sd] = R.lm('toeTip' + sd).applyMatrix4(M[bone['foot' + sd]]);
   });
 
   // Anything not set follows its parent.

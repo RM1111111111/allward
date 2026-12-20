@@ -16,6 +16,7 @@ export const BUILT_IN_EXERCISES: Exercise[] = [
   ex('pushdown', 'Triceps pushdown', 'arms'), ex('skull', 'Skull crusher', 'arms'), ex('cgbp', 'Close-grip bench press', 'arms'),
   ex('squat', 'Back squat', 'legs'), ex('front-squat', 'Front squat', 'legs'), ex('leg-press', 'Leg press', 'legs'),
   ex('rdl', 'Romanian deadlift', 'legs'), ex('lunge', 'Walking lunge', 'legs'), ex('bss', 'Bulgarian split squat', 'legs'),
+  ex('single-leg-box-squat', 'Single-leg box squat', 'legs', 'bodyweight'),
   ex('leg-ext', 'Leg extension', 'legs'), ex('leg-curl', 'Leg curl', 'legs'), ex('calf', 'Calf raise', 'legs'),
   ex('hip-thrust', 'Hip thrust', 'glutes'), ex('glute-bridge', 'Glute bridge', 'glutes', 'bodyweight'),
   ex('plank', 'Plank', 'core', 'time'), ex('crunch', 'Crunch', 'core', 'bodyweight'), ex('hlr', 'Hanging leg raise', 'core', 'bodyweight'),

@@ -49,7 +49,7 @@ export interface ViewStudy {
   /** Points that must stay in shot: the figure's surface and the equipment, over the whole loop. */
   cloud: Vector3[];
   /** Per sampled moment: the joints to keep visible (with weights) and what could hide them. */
-  moments: { points: { p: Vector3; w: number; side: number }[]; arms: [Vector3, Vector3, Vector3][]; occluders: Occluder[] }[];
+  moments: { points: { p: Vector3; w: number; side: number }[]; arms: ([Vector3, Vector3, Vector3] | null)[]; occluders: Occluder[] }[];
   /** Points on the figure only, to judge how big it appears. */
   body: Vector3[];
 }
@@ -60,11 +60,17 @@ const D2R = Math.PI / 180;
 const MOMENTS = 12;
 const SURFACE_STRIDE = 97;
 
-/** Which joints matter, and how much. Shoulder, elbow and wrist matter most for the lifts. */
-const KEY_POINTS: [string, number][] = [
-  ['headC', 1], ['chest', 1.2], ['shoulder', 1.5], ['elbow', 1.5], ['wrist', 1.5], ['upperArm', 1], ['forearm', 1],
-  ['hip', 0.6], ['knee', 0.6], ['ankle', 0.5],
-];
+/** Which joints matter, and how much: for arm movements the arms, for leg movements the legs. */
+const KEY_POINTS: Record<'arms' | 'legs', [string, number][]> = {
+  arms: [
+    ['headC', 1], ['chest', 1.2], ['shoulder', 1.5], ['elbow', 1.5], ['wrist', 1.5], ['upperArm', 1], ['forearm', 1],
+    ['hip', 0.6], ['knee', 0.6], ['ankle', 0.5],
+  ],
+  legs: [
+    ['headC', 1], ['chest', 1], ['shoulder', 0.8], ['elbow', 0.5], ['wrist', 0.5],
+    ['hip', 1.5], ['knee', 1.5], ['ankle', 1.2], ['thigh', 1], ['shin', 1], ['toe', 0.6],
+  ],
+};
 
 export function directionOf(v: ViewDirection): Vector3 {
   const a = v.azimuth * D2R, e = v.elevation * D2R;
@@ -90,17 +96,24 @@ export function studyClip(model: HumanModel, clip: Clip): ViewStudy {
     for (const p of clip.extent(frame)) cloud.push(p);
     const J = pose.joints;
     const points: ViewStudy['moments'][number]['points'] = [];
-    for (const [name, wt] of KEY_POINTS) {
+    const focus = clip.focus ?? 'arms';
+    for (const [name, wt] of KEY_POINTS[focus]) {
       if (J[name]) { points.push({ p: J[name], w: wt, side: 0 }); continue; }
       (['.L', '.R'] as const).forEach((sd) => {
         const side = sd === '.L' ? 1 : -1;
         let p = J[name + sd];
         if (name === 'upperArm') p = J['shoulder' + sd]?.clone().lerp(J['elbow' + sd], 0.5);
         if (name === 'forearm') p = J['elbow' + sd]?.clone().lerp(J['wrist' + sd], 0.5);
+        if (name === 'thigh') p = J['hip' + sd]?.clone().lerp(J['knee' + sd], 0.5);
+        if (name === 'shin') p = J['knee' + sd]?.clone().lerp(J['ankle' + sd], 0.5);
         if (p) points.push({ p, w: wt, side });
       });
     }
-    const arms = (['.L', '.R'] as const).map((sd) => [J['shoulder' + sd], J['elbow' + sd], J['wrist' + sd]] as [Vector3, Vector3, Vector3]);
+    // The bending plane of the limbs that do the work (for a one-sided exercise, the working one only).
+    const chain = focus === 'arms' ? ['shoulder', 'elbow', 'wrist'] : ['hip', 'knee', 'ankle'];
+    const arms = (['.L', '.R'] as const)
+      .map((sd) => chain.map((c) => J[c + sd]) as [Vector3, Vector3, Vector3])
+      .map((c, i) => (clip.side && clip.side !== (i === 0 ? 1 : -1) ? null : c));
     moments.push({ points, arms, occluders: clip.occluders(frame) });
   }
   return { cloud, moments, body };
@@ -218,9 +231,12 @@ export function scoreView(study: ViewStudy, dir: ViewDirection, range: ViewRange
       total += wt;
       if (!blocked) seen += wt;
     }
-    m.arms.forEach(([s, e, w], i) => {
+    m.arms.forEach((limb, i) => {
+      if (!limb) return;
+      const [s, e, w] = limb;
       const side = i === 0 ? 1 : -1;
-      if (near !== 0 && side !== near) return;
+      // The near limb's plane; for a one-sided exercise, the working limb's from either side.
+      if (near !== 0 && side !== near && m.arms.every(Boolean)) return;
       const n = e.clone().sub(s).cross(w.clone().sub(e));
       if (n.lengthSq() < 1e-8) return;
       plane += Math.abs(n.normalize().dot(d));
@@ -229,7 +245,7 @@ export function scoreView(study: ViewStudy, dir: ViewDirection, range: ViewRange
   }
   const visible = seen / Math.max(total, 1e-9);
   const armClarity = planes ? plane / planes : 0;
-  // The bar travels up and down along the bench (the y–z plane): best seen from the side.
+  // Every clip moves in the body's front-to-back (y–z) plane: best seen from the side.
   const pathClarity = Math.abs(d.x);
   const clarity = 0.65 * armClarity + 0.35 * pathClarity;
   const height = Math.exp(-(((dir.elevation - range.preferElevation) / 14) ** 2));

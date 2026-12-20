@@ -269,10 +269,10 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
   });
 
   await run('gymExtras', async () => {
-    await go('/gym/exercise?id=ex-squat');
+    await go('/gym/exercise?id=ex-front-squat');
     check('guides: how-to for an exercise', await has('How to do it') && await has('Common mistakes') && await has('Quads'));
     check('guides: muscle map drawn', (await page.getByRole('img', { name: /Muscles worked/ }).count()) > 0);
-    check('demos: unverified exercise says its demonstration is in production', await has('3D demonstration in production') && (await page.getByRole('img', { name: /Animated demonstration of back squat/ }).count()) === 0);
+    check('demos: unverified exercise says its demonstration is in production', await has('3D demonstration in production') && (await page.getByRole('img', { name: /Animated demonstration of front squat/ }).count()) === 0);
     await go('/gym/exercise?id=ex-bench&tab=how');
     const demo = page.getByRole('img', { name: /Animated demonstration of bench press/ });
     check('demos: verified bench press demonstration shown', (await demo.count()) === 1);

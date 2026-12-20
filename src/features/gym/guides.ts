@@ -263,6 +263,14 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
   ], ['Keep your front knee in line with your toes.', 'Stay upright.'], [
     'Steps so short the front knee goes far past the toes.', 'Letting the front knee cave in.',
   ]),
+  'ex-single-leg-box-squat': g(['quads', 'glutes'], ['hamstrings', 'adductors', 'calves'], 'Plyo box or bench about knee height', [
+    'Stand just in front of a box about knee height. Shift onto one leg and lift the other foot just off the floor in front of you.',
+    'Reach your arms forward, then sit your hips back and down, bending the standing knee in line with your toes.',
+    'Lower under control until your glutes lightly touch the box. Do not sit down or rock back.',
+    'Drive through your whole standing foot to stand tall again. Finish your reps, then switch legs.',
+  ], ['Use a higher box to make it easier, and a lower one as you get stronger.', 'Keep your weight over the middle of the standing foot.'], [
+    'Dropping onto the box instead of touching it.', 'The standing knee caving inwards.', 'Swinging the free leg or arms for momentum.',
+  ]),
   'ex-bss': g(['quads', 'glutes'], ['adductors', 'hamstrings'], 'Bench, dumbbells optional', [
     'Stand a long step in front of a bench and rest the top of your back foot on it.',
     'Lower your back knee towards the floor by bending your front leg.',

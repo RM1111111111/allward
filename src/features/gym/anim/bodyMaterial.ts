@@ -10,13 +10,24 @@ import type { Muscle } from '../guides';
 
 export type Palette = Record<Tone, string>;
 
-export function maskOf(m: HumanModel, list: Muscle[]): Float32Array {
+/** Muscles that come in a left and a right one (limbs and shoulders), as opposed to the trunk's. */
+const PAIRED: ReadonlySet<Muscle> = new Set<Muscle>([
+  'glutes', 'quads', 'hamstrings', 'adductors', 'calves', 'hipFlexors', 'biceps', 'triceps', 'forearms', 'frontDelts', 'sideDelts', 'rearDelts',
+]);
+
+/**
+ * How much each vertex belongs to the listed muscles (0–1). With `side` (1 = the figure's
+ * left), paired muscles are taken from that side only, fading out across the midline.
+ */
+export function maskOf(m: HumanModel, list: Muscle[], side?: 1 | -1): Float32Array {
   const out = new Float32Array(m.vertices);
   for (const name of list) {
     const r = m.muscles[name];
     if (!r) continue;
+    const oneSide = side !== undefined && PAIRED.has(name);
     for (let i = 0; i < r.index.length; i++) {
-      const v = r.value[i] / 255;
+      let v = r.value[i] / 255;
+      if (oneSide) v *= Math.min(1, Math.max(0, (m.positions[r.index[i] * 3] * side + 0.3) / 0.6));
       if (v > out[r.index[i]]) out[r.index[i]] = v;
     }
   }
@@ -61,8 +72,9 @@ float work = soft(vWork) * uShow;
 float help = soft(vHelp) * (1.0 - work) * uShow;
 diffuseColor.rgb = mix(diffuseColor.rgb, uHelp, help * 0.85);
 diffuseColor.rgb = mix(diffuseColor.rgb, uWork, work * 0.88);
-// The shorts stay on top; a worked muscle under them tints the fabric a little.
-vec3 cloth = mix(uShorts, uWork, 0.3 * work + 0.14 * help);
+// The shorts stay on top; a worked muscle under them (the glutes) tints the fabric clearly but
+// darker than bare skin, so it still reads as cloth.
+vec3 cloth = mix(uShorts, uWork, 0.58 * work + 0.3 * help);
 diffuseColor.rgb = mix(diffuseColor.rgb, cloth, shorts);
 // Baked crease shading: muscle separations read under any light.
 diffuseColor.rgb *= mix(1.0, vAo, 0.95);`)

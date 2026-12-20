@@ -14,7 +14,7 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { barbell, disposeGroup, flatBench, kitMaterials, seeThrough } from './equipment';
+import { barbell, disposeGroup, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, seeThrough, squatStands } from './equipment';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
@@ -88,8 +88,8 @@ export function createClipScene(
   geo.setAttribute('skinWeight', new BufferAttribute(model.skinWeight, 4, true));
   geo.setAttribute('aAo', new BufferAttribute(model.ao, 1, true));
   geo.setAttribute('aShorts', new BufferAttribute(model.shorts, 1, true));
-  geo.setAttribute('aWork', new BufferAttribute(maskOf(model, muscles.primary), 1));
-  geo.setAttribute('aHelp', new BufferAttribute(maskOf(model, muscles.secondary.filter((m) => !muscles.primary.includes(m))), 1));
+  geo.setAttribute('aWork', new BufferAttribute(maskOf(model, muscles.primary, clip.side), 1));
+  geo.setAttribute('aHelp', new BufferAttribute(maskOf(model, muscles.secondary.filter((m) => !muscles.primary.includes(m)), clip.side), 1));
   const bodyMat = bodyMaterial(palette);
   const body = new SkinnedMesh(geo, bodyMat);
   const bones = model.bones.map(() => { const b = new Bone(); b.matrixAutoUpdate = false; return b; });
@@ -105,9 +105,16 @@ export function createClipScene(
   const kit = new Group();
   scene.add(kit);
   let bar: Group | undefined;
+  const bells: Group[] = [];
   const first = prepared.sample(0);
-  if (clip.equipment.includes('flatBench')) kit.add(flatBench(mats, first.props.hooks ?? 1.1));
-  if (clip.equipment.includes('barbell')) { bar = barbell(mats); kit.add(bar); }
+  const has = (k: Clip['equipment'][number]) => clip.equipment.includes(k);
+  const layout = prepared.kit ?? clip.kit;
+  if (has('flatBench')) kit.add(flatBench(mats, first.props.hooks ?? 1.1));
+  if (has('mat') && layout?.mat) kit.add(exerciseMat(mats, layout.mat));
+  if (has('box') && layout?.box) kit.add(plyoBox(mats, layout.box));
+  if (has('squatStands') && layout?.stands) kit.add(squatStands(mats, layout.stands, first.props.hooks ?? 1.4));
+  if (has('barbell')) { bar = barbell(mats); kit.add(bar); }
+  if (has('dumbbells') && layout?.dumbbell) for (let i = 0; i < 2; i++) { const d = dumbbell(mats, layout.dumbbell); bells.push(d); kit.add(d); }
 
   // ── Floor: charcoal, a little lighter under the bench, fading into the background so there
   // is no visible edge; soft contact shadows on top. ──
@@ -160,6 +167,7 @@ export function createClipScene(
     const pose = solveBody(model, frame.body);
     bones.forEach((b, i) => { b.matrix.fromArray(pose.matrices, i * 16); });
     if (bar && frame.props.bar) bar.position.copy(frame.props.bar);
+    frame.props.dumbbells?.forEach((d, i) => bells[i] && placeDumbbell(bells[i], d.at, d.axis));
     renderer.render(scene, camera);
   };
 

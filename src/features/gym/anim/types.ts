@@ -21,6 +21,23 @@ export interface PropState {
   bar?: Vector3;
   /** Height of the rack's J-hooks (m). */
   hooks?: number;
+  /** Dumbbells: the centre of each handle (world, m) and the handle's direction, [left, right]. */
+  dumbbells?: { at: Vector3; axis: Vector3 }[];
+  /** Where a box placed to suit the figure stands (its centre, m). */
+  boxZ?: number;
+  boxX?: number;
+}
+
+/** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
+export interface KitLayout {
+  /** An exercise mat on the floor: centred on x = 0, from z0 to z1. */
+  mat?: { width: number; z0: number; z1: number; thick: number };
+  /** A plyo box: centred on `x` (0 if not given) and `z`, `top` high. */
+  box?: { width: number; depth: number; top: number; z: number; x?: number };
+  /** Squat stands: two uprights at ±x and z, J-hooks at `hooks` (from the props), safety arms at `safety`, reaching back to `safetyZ`. */
+  stands?: { x: number; z: number; safety: number; safetyZ: number };
+  /** Dumbbell size: handle length between the heads, head radius and width. */
+  dumbbell?: { handle: number; headR: number; headW: number };
 }
 
 export interface ClipFrame {
@@ -32,9 +49,11 @@ export interface ClipFrame {
 export interface PreparedClip {
   /** The pose and equipment at a point in the loop (0–1). */
   sample: (t: number) => ClipFrame;
+  /** Equipment placed to suit this figure, in place of the clip's own `kit`. */
+  kit?: KitLayout;
 }
 
-export type EquipmentKind = 'flatBench' | 'barbell';
+export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
@@ -42,6 +61,15 @@ export interface Clip {
   /** Seconds for one repetition at normal speed. */
   seconds: number;
   equipment: EquipmentKind[];
+  /** Sizes and places of the fixed equipment (bench and barbell sizes are fixed elsewhere). */
+  kit?: KitLayout;
+  /**
+   * Which limbs do the movement, for choosing the camera (their bending plane should face it,
+   * and their joints count most). Arms if not given.
+   */
+  focus?: 'arms' | 'legs';
+  /** For one-sided exercises: the working side (1 = the figure's left). Only that side's limb muscles are highlighted. */
+  side?: 1 | -1;
   /** Directions to search for each angle; the least obstructed, clearest one is used. */
   views: Record<CameraAngle, ViewRange>;
   /** Vertical field of view, degrees. */

@@ -347,6 +347,13 @@ export const EXERCISE_DEMOS: Record<string, Demo> = {
       { hip: [108, 126], torso: -88, armN: fk(94, 90), legN: to(144, AY, -1), legF: to(72, 166, -1), footN: 0, footF: 60, hold: 0.15, move: 0.95 },
     ],
   },
+  'ex-single-leg-box-squat': {
+    ms: 3000,
+    keys: [
+      stand({ hip: [116, 89], torso: -87, armN: fk(94, 90), legN: to(124, AY, -1), move: 1.15 }),
+      stand({ hip: [92, 128], torso: -52, armN: fk(94, 90), legN: to(124, AY, -1), hold: 0.15, move: 0.9 }),
+    ],
+  },
   'ex-bss': {
     ms: 3000,
     kit: flatBench(22, 54, 132),
