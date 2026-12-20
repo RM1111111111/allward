@@ -14,6 +14,7 @@ import { backSquat } from './clips/backSquat';
 import { benchPress } from './clips/benchPress';
 import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
+import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
 import type { CameraAngle, Clip } from './types';
 
@@ -55,6 +56,7 @@ const VERIFIED: Record<string, ClipEntry> = {
   'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
   'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
   'ex-squat': { clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20' },
+  'ex-pushup': { clip: pushUp, asset: 'src/features/gym/anim/clips/pushUp.ts', verifiedOn: '2026-12-20' },
   'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
 };
 

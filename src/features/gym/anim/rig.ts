@@ -79,6 +79,12 @@ export interface ArmGoal {
    * not given. A curl gives the elbow, since there the upper arm stays still while the hand moves.
    */
   shoulderAim?: Vector3;
+  /**
+   * For a 'flat' hand: the way the fingers point along the surface, held whatever the forearm
+   * does (as when the hands are planted for a push-up). If not given, the forearm's line over
+   * the surface.
+   */
+  palmAlong?: Vector3;
 }
 
 /** What a foot does: planted flat on the floor, or (with `ankle`) held off it. */
@@ -247,7 +253,7 @@ function swingTwist(q: Quaternion, axis: Vector3): { swing: number; twist: numbe
 function handTurn(R: Rig, i: number, goal: ArmGoal, df: Vector3): Quaternion {
   if (goal.hand === 'flat') {
     // An open hand lies on a level surface: along the forearm's line over the surface, tipped by `wristBack`.
-    const level = new Vector3(df.x, 0, df.z).normalize();
+    const level = (goal.palmAlong ?? df).clone().setY(0).normalize();
     const along = level.multiplyScalar(Math.cos(goal.wristBack)).add(new Vector3(0, Math.sin(goal.wristBack), 0));
     return aim(R.handAcross[i], R.handAlong[i], goal.axis, along);
   }
