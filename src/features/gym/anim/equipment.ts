@@ -207,6 +207,29 @@ export function plyoBox(m: KitMaterials, l: NonNullable<KitLayout['box']>): Grou
 }
 
 /**
+ * A plain flat bench, as used for dumbbell work: a padded top on a steel beam, with an upright
+ * and a cross-foot at each end (rubber caps on the floor).
+ */
+export function utilityBench(m: KitMaterials, l: NonNullable<KitLayout['bench']>): Group {
+  const g = new Group();
+  const zc = (l.z0 + l.z1) / 2, len = l.z1 - l.z0;
+  const thick = 0.08;
+  const p = pad(m.pad, l.width, len, thick);
+  p.position.set(l.x, l.top - thick, zc);
+  g.add(p);
+  const s = 0.06;
+  const beamY = l.top - thick - 0.03 - s / 2;
+  g.add(tube(m.frame, l.width - 0.13, 0.03, len - 0.1, l.x, l.top - thick - 0.015, zc));
+  g.add(tube(m.frame, s, s, len - 0.15, l.x, beamY, zc));
+  for (const z of [l.z0 + 0.12, l.z1 - 0.12]) {
+    g.add(tube(m.frame, s, beamY, s, l.x, beamY / 2, z));
+    g.add(tube(m.frame, 0.46, 0.05, 0.07, l.x, 0.025, z));
+    for (const x of [-0.22, 0.22]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, l.x + x, 0.006, z));
+  }
+  return g;
+}
+
+/**
  * A hex dumbbell lying along its local x, centred on the middle of the handle: a knurled
  * steel handle between two rubber hexagonal heads with steel end caps.
  */

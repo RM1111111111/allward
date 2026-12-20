@@ -13,6 +13,8 @@ export type Palette = Record<Tone, string>;
 /** Muscles that come in a left and a right one (limbs and shoulders), as opposed to the trunk's. */
 const PAIRED: ReadonlySet<Muscle> = new Set<Muscle>([
   'glutes', 'quads', 'hamstrings', 'adductors', 'calves', 'hipFlexors', 'biceps', 'triceps', 'forearms', 'frontDelts', 'sideDelts', 'rearDelts',
+  // The back's muscles each come as a left and a right one too: a one-arm pull works its own side's.
+  'lats', 'upperBack', 'traps',
 ]);
 
 /**

@@ -40,6 +40,8 @@ export interface KitLayout {
   stands?: { x: number; z: number; safety: number; safetyZ: number };
   /** Dumbbell size: handle length between the heads, head radius and width. */
   dumbbell?: { handle: number; headR: number; headW: number };
+  /** A plain flat bench (no rack): its pad centred on `x`, from z0 to z1, `top` high. */
+  bench?: { x: number; z0: number; z1: number; top: number; width: number };
 }
 
 export interface ClipFrame {
@@ -55,7 +57,7 @@ export interface PreparedClip {
   kit?: KitLayout;
 }
 
-export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands';
+export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

@@ -111,8 +111,8 @@ export interface BodyGoal {
   /** Neck and head nod (positive = chin down), radians. */
   neck: number;
   head: number;
-  /** Shoulder blades pulled back and down, radians. */
-  retract: number;
+  /** Shoulder blades pulled back and down, radians. `retract` may be [left, right] for one-arm work. */
+  retract: number | [number, number];
   depress: number;
   /** [left, right] */
   arms: [ArmGoal, ArmGoal];
@@ -348,7 +348,8 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const goal = g.arms[i];
     const s = i === 0 ? 1 : -1;
     // Shoulder blade: back (about the body's up axis) and down (about its forward axis).
-    const qClav = local(qChest, axisAngle(Y, s * g.retract).multiply(axisAngle(Z, -s * g.depress)));
+    const back = typeof g.retract === 'number' ? g.retract : g.retract[i];
+    const qClav = local(qChest, axisAngle(Y, s * back).multiply(axisAngle(Z, -s * g.depress)));
     set('clavicle' + sd, qClav);
     const sh0 = R.lm('shoulder' + sd), el0 = R.lm('elbow' + sd), wr0 = R.pivot(bone['hand' + sd]);
     const u0 = el0.clone().sub(sh0).normalize(), f0 = wr0.clone().sub(el0).normalize();
