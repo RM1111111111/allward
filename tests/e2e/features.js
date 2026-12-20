@@ -329,6 +329,16 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await shot('exercise-demo-full');
     await btn('Close full screen').click(); await page.waitForTimeout(400);
     check('demos: full screen closes back to the page', (await page.getByRole('button', { name: 'Full screen' }).count()) === 1);
+    // Every other verified demonstration shows in 3D and moves too.
+    for (const [id, name] of [['ex-glute-bridge', 'glute bridge'], ['ex-single-leg-box-squat', 'single-leg box squat'], ['ex-db-curl', 'dumbbell curl'], ['ex-squat', 'back squat']]) {
+      await go(`/gym/exercise?id=${id}&tab=how`);
+      const d = page.getByRole('img', { name: new RegExp(`Animated demonstration of ${name}\\.`) });
+      const shown = (await d.count()) === 1 && (await d.locator('canvas').count()) === 1;
+      let moves = false;
+      if (shown) { const a = (await d.screenshot()).toString('base64'); await page.waitForTimeout(500); moves = (await d.screenshot()).toString('base64') !== a; }
+      check(`demos: ${name} shown in 3D and moving`, shown && moves);
+      await shot(`exercise-demo-${id.slice(3)}`);
+    }
     await go('/gym/exercise?id=ex-pullup&tab=how');
     await shot('exercise-guide');
     await go('/gym');

@@ -1,6 +1,32 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Four more verified 3D exercise demonstrations (Dec 2026)
+- **Glute bridge:**
+  - lying on a new exercise mat, hands flat at the sides;
+  - the hips rise to a straight shoulder–hip–knee line with vertical shins at the top;
+  - back, head and feet rest on the mat;
+  - 14 checks.
+- **Single-leg box squat** (new to the exercise library, with its guide):
+  - sit back on one leg to lightly touch a 45 cm plyo box, the other leg held out in front;
+  - the centre of mass stays over the standing foot throughout;
+  - only the working leg is highlighted;
+  - 14 checks.
+- **Dumbbell curl:**
+  - hex dumbbells, palms forward, elbows still at the sides, no swinging;
+  - the dumbbells are centred in the hands and clear the thighs;
+  - body and dumbbells balanced over the feet;
+  - 14 checks.
+- **Barbell back squat:**
+  - high-bar, to parallel, in front of new squat stands with J-hooks and safety arms set just below the bar's lowest point;
+  - the bar rests on the upper back, knees track over the toes, heels stay down;
+  - the trunk lean is fitted for a natural ankle bend, with body and bar balanced over mid-foot;
+  - 16 checks.
+- **Shared:**
+  - the rig gained open and flat hands, a raised free foot, heel and toe points, a centre-of-mass estimate and elbow-led shoulders for curls;
+  - the camera can focus on the legs and on one side;
+  - new clip check helpers;
+  - the browser test now checks that each new demonstration shows in 3D and moves.
 ### Changed — Bench press demonstration refined to a commercial standard (Dec 2026)
 - **Character:**
   - a matte light-grey anatomical finish with black athletic shorts (the shorts a rougher fabric);

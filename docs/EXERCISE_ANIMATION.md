@@ -1,6 +1,13 @@
 # Exercise demonstrations: 3D animation system
 
-Status (20 Dec 2026): **bench press verified and refined to the commercial standard** (character, grip, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
+Status (20 Dec 2026): **five exercises verified**:
+- bench press;
+- glute bridge;
+- single-leg box squat (new to the library);
+- dumbbell curl;
+- barbell back squat.
+
+Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
 ## Why the previous demos didn't work
 
@@ -45,6 +52,46 @@ Muscle regions follow the anatomy. The chest (pectoralis major) fans from the br
 - **Camera:** 3/4 view from the foot end at about 45° round and 30° up, chosen because nothing hides the head, chest, shoulders, elbows or wrists at any point of the rep (from lower or more side-on, the near plate covers the chest and head at the bottom). Front view from the foot end. Side view from straight side-on, with the near plate, sleeve, collar and rack upright drawn see-through: no solid side position keeps the chest clear of the plate.
 - **Muscles:** chest is the main muscle; triceps and front shoulders assist.
 
+## The second batch: glute bridge, single-leg box squat, dumbbell curl, back squat
+
+None of these reuse the bench press movement. Each clip is authored on its own and fitted to the figure the first time it is used. Shared support added to `rig.ts`:
+- open and flat hands;
+- a raised (free) foot with its own ankle and toe angle;
+- the shoulder following the elbow (for curls);
+- heel and toe joints;
+- a centre-of-mass estimate from standard segment masses (Winter's tables).
+
+`camera.ts` gained a leg focus (hip–knee–ankle plane and the thigh, shin and toe as key points) and one-sided clips. `equipment.ts` gained an exercise mat, a plyo box, hex dumbbells and squat stands with J-hooks and safety arms.
+
+| Clip | Set-up and movement | Fitted to the figure | Camera |
+|---|---|---|---|
+| `clips/gluteBridge.ts` (3.8 s) | Lying on a mat, knees bent, feet flat and hip-width, arms flat at the sides. Hips rise until shoulders, hips and knees line up, a short squeeze, a slow lowering. | The upper back and head rest on the mat; the glutes touch it at the bottom; the feet are placed so the shins are vertical at the top; the hands rest flat with a 12° elbow bend. | 3/4 from the side, low (so the glutes read), side and front. |
+| `clips/singleLegBoxSquat.ts` (4.0 s) | Standing on the left leg in front of a 45 cm box, the right leg held out in front. Sit back until the glutes lightly touch the box, then stand. Arms reach forward for balance. | The centre of mass stays over the middle of the standing foot at every depth (the pelvis shifts to keep it there). The box is placed 6 cm behind the heel. The free foot stays clear of the floor. Only the working (left) leg is highlighted. | 3/4 from the front-left, side, front. |
+| `clips/dumbbellCurl.ts` (3.5 s) | Standing, a 12.5 kg-style hex dumbbell in each hand, palms forward. The forearms swing up round still elbows to about 125°, a short squeeze with the little finger turned up a touch, a 2 s lowering. | The upper arms hang about 11° out, so the dumbbells clear the thighs. Each dumbbell is centred in the hand (measured from the hand's mesh). The body stands so that, with the dumbbells' weight, it balances over the feet across the rep. It does not sway, so the elbows stay put. | 3/4 from the front-right, side, front. |
+| `clips/backSquat.ts` (4.0 s) | High-bar squat. Bar on the upper back, hands at the bar's rings with elbows down, feet a little wider than the hips with toes out 25°. Down to parallel (thighs level) and back up, in front of squat stands with safety arms set just below the lowest bar position. | Where the bar rests is found from the skin of the upper back. The trunk lean at the bottom (about 48°) is chosen so the ankles bend about 34°. At each depth the hips move back just enough to keep the body and bar balanced over mid-foot. The bar sits slightly diagonally across each palm, as it does with the forearms angled out to the hands. | 3/4 from the front-right with the near upright and plate drawn see-through (any solid 3/4 position has an upright across the body); side with the near side see-through; front between the uprights. |
+
+Rig change for the squat: with the elbow tightly bent, the hand's turn and the forearm's line could swap back and forth between two answers. The solver now settles them in half steps. This runs only when the usual five passes leave the grip off target, so earlier clips are unchanged (their tests pass as before).
+
+Each clip has its own test file. Shared helpers are in `tests/helpers/clipChecks.ts`:
+- real bone lengths;
+- a seamless loop;
+- smoothness;
+- no stops over 0.35 s;
+- the camera.
+
+| Tests | Count | Exercise-specific checks |
+|---|---|---|
+| `gym-clip-glute-bridge.test.ts` | 14 | Back and head on the mat, nothing more than 4 mm into it (hands 9 mm, see limits); feet and hands fixed; shoulders don't slide; a straight line at the top; vertical shins; hips rise over 20 cm. |
+| `gym-clip-box-squat.test.ts` | 14 | Centre of mass within 1 cm of mid-foot and always between heel and toes; the standing foot never moves; the free foot stays over 2 cm up; the glutes touch the box without sinking in; the knee follows the toe line; the free leg clears the standing leg; one-sided highlight. |
+| `gym-clip-db-curl.test.ts` | 14 | Elbows move under 5 mm and stay by the sides; trunk, head and feet still (no swinging); balance with the dumbbells; dumbbells centred in the hands and never through the body; palms forward; elbow 10°→125°. |
+| `gym-clip-back-squat.test.ts` | 16 | Body and bar balanced over mid-foot within 1 cm; bar path within 10 cm front to back; heels and feet never move; the bar rests on the back (touching within 6 mm, never more than 3 mm in), above and behind the shoulders, well below the head; hands on the bar within 2 mm, elbows below it; thighs level at the bottom; the knees over the toes in the lower half and never moving inward; flat back; lean 35–52°; the safety arms 4–10 cm under the bar's lowest point; the lifter clear of the stands. |
+
+Visual review: every clip from all three angles at the start, middle and end of the movement. Close-ups were also checked:
+- bridge: hands and the mat contact;
+- box squat: box contact and the free foot;
+- curl: grip and dumbbell centring;
+- squat: the bar on the back from behind, both sides of the grip, and the bottom position.
+
 ## Verification (`tests/gym-anim.test.ts`, 19 checks; `tests/gym-camera.test.ts`, 9 checks)
 
 Run on 120 frames, with full mesh checks on 24 of them:
@@ -65,7 +112,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: only the bench press is verified. Its muscles are chest as main, triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the five clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -79,16 +126,24 @@ Play/pause, restart, speed (0.5×, 1×, 1.5×), a progress bar that names the cu
 
 1. Write `clips/<name>.ts`. Author it in metres, put the equipment where it really is, and set its contacts (which body parts touch what) and phases. Fit anything body-dependent in `prepare`.
 2. Add any new equipment to `equipment.ts` at real sizes.
-3. Add checks to `tests/gym-anim.test.ts`: contacts, grips, joint ranges, loop, smoothness and equipment clearance. Give the clip its own camera ranges, solids (`occluders`) and extent; never reuse another exercise's movement.
+3. Add a `tests/gym-clip-<name>.test.ts` using `tests/helpers/clipChecks.ts`, plus its own checks: contacts, grips, balance, joint ranges, loop, smoothness and equipment clearance. Give the clip its own camera ranges, solids (`occluders`) and extent; never reuse another exercise's movement.
 4. Review it visually from every camera angle.
 5. Only then add it to `VERIFIED` in `registry.ts`.
 
-Next, in order: glute bridge, single-leg box squat (to be added to the library with its clip), dumbbell curl, barbell back squat.
+The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat) is done. The next batch is to be chosen with the founder.
+
+## Known limits
+
+- Glute bridge: the fleshy base of the thumb presses about 8 mm into the mat (the tests allow 9 mm for hands). It reads as the hand resting under its own weight.
+- Back squat: the wrists bend up to about 29° (within the natural range).
+- Back squat: the 3/4 view shows the near upright and plate see-through, because a solid upright would cross the body from every 3/4 direction.
+- Dumbbell curl: both arms curl together. The guide also allows alternating, which is not animated.
+- None of the five has been checked on a real phone yet.
 
 ## Performance
 
 - Posing the full body: about 0.06 ms per frame (measured on a desktop CPU).
-- Fitting the clip: about 35 ms, once. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
+- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms (its lean and balance searches solve the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
 - The figure is skinned on the GPU.
 - The clip renders at up to 60 fps while visible and stops when the screen is hidden, the app is in the background, or the user pauses.
 - The body model is part of the app bundle, but it is decoded (about 9 ms) only when a verified demonstration is first opened, and cached after that.
