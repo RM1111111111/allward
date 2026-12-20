@@ -1,6 +1,29 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Fourth batch of verified 3D exercise demonstrations (Dec 2026)
+- **Dumbbell lateral raise:**
+  - standing, both arms rise out to the sides in the shoulder blades' plane to level with the shoulders, leading with the elbows;
+  - the shoulders are held down (they rise under 2.5 cm) and the body does not swing;
+  - 18 checks.
+- **Romanian deadlift:**
+  - a hip hinge with a barbell: the knees hold the same soft 20° bend while the hips travel back about 15 cm and drop only about 1.5 cm;
+  - the bar slides down just in front of the legs to 5 cm below the knees, balanced over mid-foot;
+  - 19 checks.
+- **Bulgarian split squat:**
+  - left leg working, the top of the right foot on a flat bench, a dumbbell in each hand;
+  - down until the front thigh is about level and the back knee is 6 cm off the floor, with about three quarters of the weight on the front foot;
+  - the back foot rests on the pad by its skin; the bench is placed so the shin never passes through it;
+  - 20 checks.
+- **Pull-up:**
+  - a new free-standing pull-up station, its bar height fitted to the figure;
+  - from a dead hang, the shoulders set down and back first, then the elbows drive down until the chin reaches the bar;
+  - no swinging (the weight stays straight under the bar), legs still, and the face passes behind the bar;
+  - 19 checks.
+- **Shared:**
+  - a small solver for fits that must meet several conditions at once;
+  - the browser test checks that all four show in 3D and move.
+
 ### Added — Third batch of verified 3D exercise demonstrations (Dec 2026)
 - **Push-up:**
   - a high plank on the mat, the rigid body pivoting about the toes;

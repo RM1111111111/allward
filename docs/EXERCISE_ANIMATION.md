@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (20 Dec 2026): **nine exercises verified**:
+Status (20 Dec 2026): **thirteen exercises verified**:
 - bench press;
 - glute bridge;
 - single-leg box squat (new to the library);
@@ -9,7 +9,11 @@ Status (20 Dec 2026): **nine exercises verified**:
 - push-up;
 - conventional deadlift;
 - standing barbell overhead press;
-- one-arm dumbbell row.
+- one-arm dumbbell row;
+- dumbbell lateral raise;
+- Romanian deadlift;
+- Bulgarian split squat;
+- pull-up.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -126,6 +130,41 @@ Visual review: every clip from all three angles (3/4, side, front), at the start
 - overhead press: the rack, the bar passing the face, and the lockout;
 - row: the hanging stretch, mid-pull, the dumbbell at the waist, and the lowering.
 
+## The fourth batch: lateral raise, Romanian deadlift, Bulgarian split squat, pull-up
+
+Chosen by the lead engineer when the founder again said "you pick": a shoulder isolation move, a hip hinge that is not a deadlift, a one-legged squat on a bench, and the first hanging exercise (no floor contact). None reuses another clip's movement.
+
+Shared changes:
+- `clips/common.ts`: a small damped Newton solver (`newton`) for fits that must meet several conditions at once. It was first written for the Romanian deadlift and is now shared with the split squat and pull-up.
+- `equipment.ts`, `types.ts`, `scene.ts`: a free-standing pull-up station (bar, two uprights, floor feet and braces). Each side is tagged so the near side can be drawn see-through.
+
+| Clip | Set-up and movement | Fitted to the figure | Camera |
+|---|---|---|---|
+| `clips/lateralRaise.ts` (3.2 s) | Standing, light dumbbells, palms in, knees soft. Both arms rise out to the sides about 25° in front of the body's side line (the shoulder blades' plane), leading with the elbows and keeping a 16° bend, to level with the shoulders. A short pause, then a 1.7 s lowering. The shoulders are held down. | Knees almost straight; each dumbbell centred in the hand; the body placed so that, with the dumbbells, it balances over the middle of the feet across the rep. | 3/4 from the front-left, a little above; side; front. |
+| `clips/romanianDeadlift.ts` (4.0 s) | Standing tall with the bar at the hips, overhand, feet hip-width. A hip hinge: the hips push back about 15 cm and the trunk tips to about 75°, back flat, the bar sliding down the thighs to 5 cm below the knees. The knees keep the same 20° bend all the way. Then the hips drive forward. | At each depth, four conditions solved together (hip height and place, trunk lean, bar position): straight arms, knees at their set bend, the bar 6 mm in front of the legs, and lifter and bar balanced over mid-foot. | 3/4 from the front-left with see-through near plates; side; front. |
+| `clips/bulgarianSplitSquat.ts` (4.0 s) | Left leg working: the top of the right foot rests laces-down on a flat bench, a dumbbell hangs in each hand. The front knee and hip bend and the back knee sinks until the front thigh is about level and the back knee is 6 cm off the floor, the trunk leaning to about 26°. Then the front leg drives up. | The stride and the bottom position are solved together (front thigh 4° below level, back knee 6 cm off the floor, weight shared). At every depth about three quarters of the weight (with the dumbbells) is over the front foot. The back foot rests on the pad by its skin. The bench end is placed so the back shin never passes through it. | 3/4 from the front leg's side; side; front. Only the front leg is highlighted. |
+| `clips/pullUp.ts` (3.6 s) | Overhand grip a little wider than the shoulders. From a dead hang (arms straight, shoulders up), the shoulders set down and back first, then the elbows drive down until the chin reaches the top of the bar. A short hold, then a 1.9 s lowering. Legs still, knees soft, toes pointed. | The hang is where the elbows are at 8°; the top is where the chin reaches the bar's top. At every height the weight hangs straight under the bar, and the body leans back only as far as the face, neck and chest need to clear the bar by 1.5 cm. The bar's height is set so the toes are 12 cm off the floor in the hang (2.34 m for this figure). | 3/4 from behind-left (the lats and shoulder blades), near upright see-through; side; front. |
+
+| Tests | Count | Exercise-specific checks |
+|---|---|---|
+| `gym-clip-lateral-raise.test.ts` | 18 | No swinging (hips, head and feet still, only a small forward tip); no shrug (shoulders rise under 2.5 cm); balance with the dumbbells over the feet; the same slight elbow bend all the way; arms from by the sides to level with the shoulders, no higher; out to the sides in the shoulder blades' plane, both arms alike; leading with the elbows at the top; wrists straight; grips within 2 mm, centred; dumbbells 1.5 cm clear of the body and well off the floor; lowering slower than raising. |
+| `gym-clip-rdl.test.ts` | 19 | Hands on the bar within 3 mm, just outside the legs, overhand; the bar 2–15 mm in front of the legs in every frame; at the bottom 4–7 cm below the knees and never near the floor; balanced over mid-foot within 1.5 cm; the knees within 2° of their set bend throughout; a hinge, not a squat (hips back more than 10 cm, their height changing under 3 cm, shins close to vertical); upright at the top, trunk 65–85° at the bottom; straight arms; flat back, head in line; feet planted; lowering slower than rising. |
+| `gym-clip-bss.test.ts` | 20 | The top of the back foot on the pad by its skin (within 3 mm), the foot not moving; the front foot flat and still, a long step from the bench (heel more than 40 cm from it); nothing sinking into the pad or floor; the weight at its set share and at least 1.5 cm inside where the feet touch; front thigh 0–10° below level at the bottom with the back knee 5–10 cm off the floor; standing tall at the top; the front knee over the toes and not past them; a lean under 32°; arms hanging straight; dumbbells neutral, centred and 1 cm clear of the body; joint ranges (back ankle under 65°); lowering slower than rising. |
+| `gym-clip-pullup.test.ts` | 19 | Both hands on the bar within 2 mm, overhand, wider than the shoulders but under 1.5 times their width; the station at the fitted bar height (2.1–2.6 m); feet always clear of the floor; face, neck, chest and legs never touching the bar; the chin over the bar at the top with the face behind it; a dead hang at the start (arms straight, shoulders up); shoulders set before the elbows pull; elbows bending steadily to 140–162°; no swinging (weight within 5 mm of straight under the bar); legs still; a lean back under 15°; lowering slower than rising. |
+
+Visual review: every clip from all three angles at the start, the end of the movement and points between:
+- lateral raise: arms down, half-way and level with the shoulders;
+- Romanian deadlift: standing, half-way down and the bottom;
+- split squat: standing, half-way and the bottom, plus a close-up of the back foot on the bench;
+- pull-up: the dead hang, mid-pull and chin at the bar, plus close-ups of the head, arms and bar.
+
+Problems found in review and fixed before verifying:
+- split squat: the back shin passed through the bench's front corner at the bottom;
+- split squat: the dumbbells came within 6 mm of the thighs;
+- split squat: the back ankle was pointed about 83° (beyond a real ankle) until the foot was tipped onto the toes and the top knee softened (now at most about 62°);
+- pull-up: the bar was drawn at floor level;
+- pull-up: the head tipped too far back, and the elbows flared too wide, which bent the wrists.
+
 ## Verification (`tests/gym-anim.test.ts`, 19 checks; `tests/gym-camera.test.ts`, 9 checks)
 
 Run on 120 frames, with full mesh checks on 24 of them:
@@ -146,7 +185,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: the nine clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the thirteen clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -164,7 +203,7 @@ Play/pause, restart, speed (0.5×, 1×, 1.5×), a progress bar that names the cu
 4. Review it visually from every camera angle.
 5. Only then add it to `VERIFIED` in `registry.ts`.
 
-The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat) and the third (push-up, deadlift, overhead press, one-arm dumbbell row) are done. The next batch is to be chosen with the founder.
+The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat), the third (push-up, deadlift, overhead press, one-arm dumbbell row) and the fourth (lateral raise, Romanian deadlift, Bulgarian split squat, pull-up) are done. The next batch is to be chosen with the founder.
 
 ## Known limits
 
@@ -176,12 +215,16 @@ The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat)
 - Overhead press: the bar path leans back about 8° from vertical (the tests allow under 9° and never forward). In the rack the bar is held about 8 cm in front of the shoulders: a wrist and elbow angle the model can reach comfortably.
 - Dumbbell row: only the left arm is animated. The guide says to switch sides.
 - Dumbbell row: the elbow bends about 118° at the top (the forearm hangs straight down under it), a little more than some coaches cue.
-- None of the nine has been checked on a real phone yet.
+- Romanian deadlift: shown with a barbell only. The guide also allows dumbbells.
+- Bulgarian split squat: only the left leg works. The guide says to switch legs. The back ankle reaches about 62° of pointing at the top, which is towards the end of a normal range.
+- Pull-up: the elbows bend up to about 159° at the top, with the forearm folded against the upper arm. That is close to the limit for a muscular arm, but it is what bringing the chin to the bar takes with this figure's proportions. The chin reaches the top of the bar; it does not go well over it.
+- Pull-up: the figure is small in its frame, because the frame must hold the whole body hanging from a 2.3 m bar.
+- None of the thirteen has been checked on a real phone yet.
 
 ## Performance
 
 - Posing the full body: about 0.06 ms per frame (measured on a desktop CPU).
-- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
+- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms, lateral raise about 50 ms, Romanian deadlift about 150 ms, Bulgarian split squat about 80 ms, pull-up about 65 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
 - The figure is skinned on the GPU.
 - The clip renders at up to 60 fps while visible and stops when the screen is hidden, the app is in the background, or the user pauses.
 - The body model is part of the app bundle, but it is decoded (about 9 ms) only when a verified demonstration is first opened, and cached after that.
