@@ -26,6 +26,8 @@ export interface PropState {
   /** Where a box placed to suit the figure stands (its centre, m). */
   boxZ?: number;
   boxX?: number;
+  /** Where squat stands placed to suit the figure stand (for the camera to see round them). */
+  stands?: KitLayout['stands'];
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */

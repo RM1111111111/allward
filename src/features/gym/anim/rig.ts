@@ -366,6 +366,14 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
       qh = handQ(df);
       ik = twoBone(root, wristFor(qh), lu, lf, goal.elbow);
     }
+    // With the elbow tightly bent, the hand's turn and the forearm's line can feed each other
+    // back and forth without settling; if so, settle them gently (half a step at a time).
+    const miss = () => ik.end.clone().add(inHand.clone().applyQuaternion(handQ(ik.end.clone().sub(ik.mid).normalize())).multiplyScalar(k)).distanceTo(goal.grip);
+    for (let it = 0; it < 60 && miss() > 2e-4; it++) {
+      df = df.clone().add(ik.end.clone().sub(ik.mid).normalize()).normalize();
+      qh = handQ(df);
+      ik = twoBone(root, wristFor(qh), lu, lf, goal.elbow);
+    }
     const du = ik.mid.clone().sub(root).normalize();
     df = ik.end.clone().sub(ik.mid).normalize();
     // Rest hinge n0 is cross(upper, fore); the solved hinge is cross(pole, reach), the same sense.

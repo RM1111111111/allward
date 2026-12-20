@@ -10,6 +10,7 @@
 import { BUILT_IN_EXERCISES } from '../logic';
 import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
+import { backSquat } from './clips/backSquat';
 import { benchPress } from './clips/benchPress';
 import { dumbbellCurl } from './clips/dumbbellCurl';
 import { gluteBridge } from './clips/gluteBridge';
@@ -53,11 +54,12 @@ const VERIFIED: Record<string, ClipEntry> = {
   'ex-bench': { clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20' },
   'ex-glute-bridge': { clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20' },
   'ex-db-curl': { clip: dumbbellCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-20' },
+  'ex-squat': { clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20' },
   'ex-single-leg-box-squat': { clip: singleLegBoxSquat, asset: 'src/features/gym/anim/clips/singleLegBoxSquat.ts', verifiedOn: '2026-12-20' },
 };
 
-/** The next demonstrations to build, in order. */
-export const NEXT_CLIPS = ['ex-glute-bridge', 'ex-single-leg-box-squat', 'ex-db-curl', 'ex-squat'] as const;
+/** The next demonstrations to build, in order (the last batch is done; the next is chosen with the founder). */
+export const NEXT_CLIPS: readonly string[] = [];
 
 export const EXERCISE_ASSETS: Record<string, ExerciseAsset> = Object.fromEntries(
   BUILT_IN_EXERCISES.map((e) => {
