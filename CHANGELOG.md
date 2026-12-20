@@ -1,6 +1,33 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Third batch of verified 3D exercise demonstrations (Dec 2026)
+- **Push-up:**
+  - a high plank on the mat, the rigid body pivoting about the toes;
+  - elbows angle back about 45° from the body; the chest stops about 5 cm above the mat;
+  - palms and toes rest on the mat by their skin and never slide;
+  - 17 checks.
+- **Conventional deadlift:**
+  - from the floor to an upright lockout, the bar over mid-foot and close to the legs throughout;
+  - hip height, hip position and trunk angle are solved together so the arms stay straight and the body and bar stay balanced;
+  - the bar starts just clear of the shins;
+  - 18 checks.
+- **Standing overhead press:**
+  - from the front of the shoulders to lockout over mid-foot;
+  - the head moves back for the bar and then through under it; the bar clears the face by at least 1.5 cm (3.3 cm at its closest);
+  - 16 checks.
+- **One-arm dumbbell row:**
+  - knee and hand on a new plain flat bench, the other foot planted wide and a little back, back flat;
+  - the elbow drives up and back past the trunk, the shoulder blade drawing back, then a slow lowering to a full stretch;
+  - balance is checked against where the knee, shin, hand and foot actually touch;
+  - only the working side's back, rear shoulder and biceps are highlighted;
+  - 21 checks.
+- **Shared:**
+  - flat hands can keep their fingers pointing a set way;
+  - each shoulder blade can be moved on its own;
+  - scenes can hold one dumbbell;
+  - the back muscles count as left and right for one-sided highlighting;
+  - the browser test checks that all four show in 3D and move.
 ### Added — Four more verified 3D exercise demonstrations (Dec 2026)
 - **Glute bridge:**
   - lying on a new exercise mat, hands flat at the sides;

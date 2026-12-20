@@ -1,11 +1,15 @@
 # Exercise demonstrations: 3D animation system
 
-Status (20 Dec 2026): **five exercises verified**:
+Status (20 Dec 2026): **nine exercises verified**:
 - bench press;
 - glute bridge;
 - single-leg box squat (new to the library);
 - dumbbell curl;
-- barbell back squat.
+- barbell back squat;
+- push-up;
+- conventional deadlift;
+- standing barbell overhead press;
+- one-arm dumbbell row.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -92,6 +96,36 @@ Visual review: every clip from all three angles at the start, middle and end of 
 - curl: grip and dumbbell centring;
 - squat: the bar on the back from behind, both sides of the grip, and the bottom position.
 
+## The third batch: push-up, deadlift, overhead press, one-arm dumbbell row
+
+Chosen by the lead engineer when the founder said "you pick": one floor bodyweight press, one heavy hinge, one standing press and one one-sided pull, so that the library covers each main movement pattern. None reuses another clip's movement.
+
+Shared changes:
+- `rig.ts`: a flat hand can hold its fingers' direction on the surface (`palmAlong`) whatever the forearm does. Shoulder-blade retraction can differ left and right (for one-arm work).
+- `equipment.ts`: a plain flat bench (no rack) for dumbbell work.
+- `scene.ts`: as many dumbbells as the clip holds (one for the row).
+- `bodyMaterial.ts`: the lats, upper back and traps count as left and right muscles, so one-sided clips highlight only the working side's back.
+
+| Clip | Set-up and movement | Fitted to the figure | Camera |
+|---|---|---|---|
+| `clips/pushUp.ts` (3.0 s) | High plank on a mat, hands a little wider than the shoulders, fingers forward, toes tucked. The rigid body pivots about the toes; elbows angle back about 45° from the body; the chest stops about 5 cm from the mat; 1.4 s down, 1.1 s up. | Palms and toes rest on the mat by their skin. The hands go under the shoulders of the top position. The top is where the elbows are almost straight (8°), the bottom where the chest is 5 cm off the mat. | 3/4 from the front-left, raised; side; from the head end, raised. |
+| `clips/deadlift.ts` (4.5 s) | Conventional pull from the floor: feet under the hips, hands just outside the legs, bar over mid-foot. Hips start above the knees with the shoulders a little in front of the bar; the bar rises close to the legs to an upright lockout, then is lowered under control. | A three-way solve (hip height, hip position, trunk angle) keeps the arms straight, the shoulders ahead of the bar and the body and bar balanced over mid-foot. Where the bar starts is searched so it just clears the shins; it touches the thighs at lockout. | 3/4 from the front-left with near equipment see-through; side; front. |
+| `clips/overheadPress.ts` (3.5 s) | Standing, the bar on the front of the shoulders with the elbows a little in front. The head moves back to let the bar pass the face, then through once it has passed; lockout over mid-foot with the biceps by the ears; a slow lowering. | The rack position comes from the skin of the front shoulders. At lockout the bar is over mid-foot and the shoulders under it; on the way up the lean is searched so the bar clears the face by at least 2.5 cm. | 3/4 from the front-left with see-through bar ends; side; front. |
+| `clips/dumbbellRow.ts` (3.0 s) | Right knee and right hand on a flat bench, left foot planted wide and a little back, back flat. The left elbow drives up and back past the trunk with the forearm hanging under it, the shoulder blade drawing back; a short squeeze; a 1.5 s lowering to a full stretch. | The knee and palm rest on the pad by their skin. The trunk angle lets the supporting arm brace almost straight (10°). The dumbbell is centred in the hand. Balance: the body and dumbbell stay at least 4 cm inside the area where the knee, shin, hand and foot actually touch. | 3/4 from the working side, in front and a little above; side; front. Only the working side is highlighted. |
+
+| Tests | Count | Exercise-specific checks |
+|---|---|---|
+| `gym-clip-push-up.test.ts` | 17 | Palms and toes on the mat within 4 mm and never sliding; nothing else touching; a straight line shoulders–hips–ankles within 2 cm; hands under and just outside the shoulders; elbows 30–55° from the body; chest 5 cm from the mat at the bottom; lowering slower than pushing. |
+| `gym-clip-deadlift.test.ts` | 18 | Hands on the bar within 3 mm, just outside the legs; the plates start on the floor over mid-foot (within 4 cm); the bar path within 5° of vertical; the bar close to the shins and thighs (within 4.5 cm) without passing into them; body and bar balanced over mid-foot within 1.5 cm; straight arms; a flat back with the head in line; hips above the knees and shoulders in front of the bar at the start; an upright lockout with straight knees; knees over the toes; a brief stop on the floor; lowering no faster than lifting. |
+| `gym-clip-overhead-press.test.ts` | 16 | Hands just outside the shoulders, overhand; the bar path within 9° of vertical and never forward, ending over mid-foot; the bar at least 1 cm from the body and 1.5 cm from the face in every frame (the fit aims for 2.5 cm; the closest pass measured 3.3 cm); straight arms at lockout with the shoulders under the bar (within 2 cm); balanced over the feet; knees soft, feet planted, a small lean only; the head moves back for the bar, then through; lowering slower than pressing. |
+| `gym-clip-db-row.test.ts` | 21 | Knee and palm on the pad within 4 mm, the foot flat on the floor, none of them moving; nothing sinking into the pad or floor; balance inside the real skin contacts by at least 4 cm; a flat, level back that does not twist; the head in line; the elbow from almost straight to 95–125°, rising past the back, close to the body, and bending steadily (no overshoot); the dumbbell clear of the body (1 cm), the bench and the floor; one-sided highlighting. |
+
+Visual review: every clip from all three angles (3/4, side, front), at the start and top of the movement and at points in between:
+- push-up: the top, the lowering and the bottom;
+- deadlift: the start against the shins, mid-pull from the side, and the lockout;
+- overhead press: the rack, the bar passing the face, and the lockout;
+- row: the hanging stretch, mid-pull, the dumbbell at the waist, and the lowering.
+
 ## Verification (`tests/gym-anim.test.ts`, 19 checks; `tests/gym-camera.test.ts`, 9 checks)
 
 Run on 120 frames, with full mesh checks on 24 of them:
@@ -112,7 +146,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: the five clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the nine clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -130,7 +164,7 @@ Play/pause, restart, speed (0.5×, 1×, 1.5×), a progress bar that names the cu
 4. Review it visually from every camera angle.
 5. Only then add it to `VERIFIED` in `registry.ts`.
 
-The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat) is done. The next batch is to be chosen with the founder.
+The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat) and the third (push-up, deadlift, overhead press, one-arm dumbbell row) are done. The next batch is to be chosen with the founder.
 
 ## Known limits
 
@@ -138,12 +172,16 @@ The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat)
 - Back squat: the wrists bend up to about 29° (within the natural range).
 - Back squat: the 3/4 view shows the near upright and plate see-through, because a solid upright would cross the body from every 3/4 direction.
 - Dumbbell curl: both arms curl together. The guide also allows alternating, which is not animated.
-- None of the five has been checked on a real phone yet.
+- Deadlift: the fit is the slowest (about 0.5 s on a desktop CPU), because it solves the body several thousand times. It runs once, when the demonstration first opens.
+- Overhead press: the bar path leans back about 8° from vertical (the tests allow under 9° and never forward). In the rack the bar is held about 8 cm in front of the shoulders: a wrist and elbow angle the model can reach comfortably.
+- Dumbbell row: only the left arm is animated. The guide says to switch sides.
+- Dumbbell row: the elbow bends about 118° at the top (the forearm hangs straight down under it), a little more than some coaches cue.
+- None of the nine has been checked on a real phone yet.
 
 ## Performance
 
 - Posing the full body: about 0.06 ms per frame (measured on a desktop CPU).
-- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms (its lean and balance searches solve the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
+- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
 - The figure is skinned on the GPU.
 - The clip renders at up to 60 fps while visible and stops when the screen is hidden, the app is in the background, or the user pauses.
 - The body model is part of the app bundle, but it is decoded (about 9 ms) only when a verified demonstration is first opened, and cached after that.
