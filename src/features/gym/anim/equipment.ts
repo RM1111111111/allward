@@ -15,6 +15,7 @@ import { cablePulley } from './clips/cableRope';
 import { AB_WHEEL } from './clips/abWheel';
 import { MED_BALL } from './clips/russianTwist';
 import { KB } from './clips/kettlebellSwing';
+import { HANDLE as ROPE_HANDLE } from './clips/jumpRope';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -1281,6 +1282,38 @@ export function rowingMachine(m: KitMaterials, l: NonNullable<KitLayout['erg']>)
     const L = new Vector3(l.handle.half, 0, 0);
     stretch(bar, e.handle.clone().sub(L), e.handle.clone().add(L));
     [1, -1].forEach((s, i) => stretch(grips[i], e.handle.clone().add(new Vector3(s * 0.12, 0, 0)), e.handle.clone().add(new Vector3(s * (l.handle.half + 0.005), 0, 0))));
+  };
+  return g;
+}
+
+/**
+ * A skipping rope: two foam-gripped handles and the rope between them, drawn as a chain of short
+ * segments that `update(props)` lays along the rope's points each frame.
+ */
+export function skippingRope(m: KitMaterials, n: number): Group {
+  const g = new Group();
+  const handles = [0, 1].map(() => {
+    const h = new Group();
+    const grip = new Mesh(new CylinderGeometry(ROPE_HANDLE.r, ROPE_HANDLE.r * 0.85, ROPE_HANDLE.half * 2, 16), m.rubber);
+    h.add(shadowed(grip));
+    for (const e of [-1, 1]) {
+      const cap = new Mesh(new CylinderGeometry(ROPE_HANDLE.r * 0.9, ROPE_HANDLE.r * 0.9, 0.012, 16), m.frame);
+      cap.position.y = e * (ROPE_HANDLE.half + 0.006);
+      h.add(shadowed(cap));
+    }
+    g.add(h);
+    return h;
+  });
+  const segs = Array.from({ length: n }, () => stretchRod(m.steel, 0.004));
+  g.add(...segs);
+  g.userData.update = (props: PropState) => {
+    const r = props.jumpRope;
+    if (!r) return;
+    r.handles.forEach((hd, i) => {
+      handles[i].position.copy(hd.at);
+      handles[i].quaternion.setFromUnitVectors(UP, hd.axis.clone().normalize());
+    });
+    segs.forEach((c, k) => { if (r.rope[k + 1]) stretch(c, r.rope[k], r.rope[k + 1]); });
   };
   return g;
 }

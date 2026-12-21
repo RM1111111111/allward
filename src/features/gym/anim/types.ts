@@ -54,6 +54,8 @@ export interface PropState {
   kettlebell?: { at: Vector3; up: Vector3 };
   /** A rowing machine: the seat's middle (depth, m), the handle's middle (world, m), and the machine's ends (for the camera). */
   erg?: { seatZ: number; handle: Vector3; ends: [Vector3, Vector3] };
+  /** A skipping rope: each handle's middle and line (towards its top) [left, right], and the rope's points from the left handle's end to the right's (world, m). */
+  jumpRope?: { handles: [{ at: Vector3; axis: Vector3 }, { at: Vector3; axis: Vector3 }]; rope: Vector3[] };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -168,7 +170,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

@@ -47,6 +47,7 @@ import { abWheelRollout } from './clips/abWheel';
 import { russianTwist } from './clips/russianTwist';
 import { kettlebellSwing } from './clips/kettlebellSwing';
 import { rowingMachine } from './clips/rowingMachine';
+import { jumpRope } from './clips/jumpRope';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -327,6 +328,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Both hands overhand on the handle (fixed, 2 mm), which runs level; seated on the sliding seat; the balls of the feet strapped to the plates.',
     start: 'At the catch: shins near vertical, trunk forward from the hips, arms straight, heels a little off the plates.',
   },
+  'ex-jump-rope': {
+    clip: jumpRope, asset: 'src/features/gym/anim/clips/jumpRope.ts', verifiedOn: '2026-12-21',
+    grip: 'A handle upright in each fist (fixed, 2 mm), elbows by the sides; the wrists turn the rope in small circles.',
+    start: 'Landing on the balls of the feet, heels off the floor, the rope coming over the head.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -381,7 +387,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
   'ex-run': ['Treadmill model; captured motion recommended for running (airborne phase)'],
   'ex-bike': ['Stationary bike model'],
-  'ex-jump-rope': ['Rope model; captured motion recommended (repeated small jumps)'],
 };
 
 /** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */
