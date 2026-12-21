@@ -9,7 +9,7 @@
 - **Muscle highlighting:**
   - regions redrawn along real anatomical borders (lats, trapezius, erectors, quads, hamstrings, calves, biceps, triceps, abs);
   - emerald for the main muscles, soft green for assisting ones, grey for the rest;
-  - clothing is never tinted, so the glutes, under the shorts, show little green; they are still named in the muscle list.
+  - muscles under the shorts show through the fabric, a shade deeper than on skin, so the glutes are visible where they work (chosen by the founder).
 - **Lighting and equipment:** a brighter ground fill and kick light; plates with a sheen, lighter rim and moulded ring; equipment a shade lighter than the background.
 - **Registry:** every exercise now has an audit class (Verified, four kinds of "needs correction", or Missing animation) and these fields:
   - grip constraints;

@@ -181,7 +181,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 **Muscle highlighting.**
 - Regions redrawn along real borders: lats as wings, trapezius as a kite, erector columns, the quad teardrop, hamstring cords, the two heads of the calf, oval biceps, the triceps horseshoe and rib-arched abs. Leg angles are measured round the flesh, not the bone.
 - Emerald for the main muscles, a softer green for assisting ones, and the plain grey figure for the rest, with slightly crisper borders.
-- Clothing is never tinted. As a result, the glutes, which sit under the black shorts, show little or no green, even where they are the main muscle (glute bridge, hip thrust, leg press). They are still named in the muscle list under the demonstration.
+- Muscles under the shorts show through the fabric, a shade deeper than on skin, so the shorts still read as clothing. The founder chose this on 21 Dec 2026 so the glutes show where they are the main muscle (glute bridge, hip thrust, leg press, squats). An earlier version kept clothing untinted, which hid the glutes.
 - The highlight toggle is unchanged.
 
 **Lighting and equipment.** Key, fill and rim lights and contact shadows, as before, plus:
@@ -285,7 +285,6 @@ The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat)
 - Bulgarian split squat: only the left leg works. The guide says to switch legs. The back ankle reaches about 62° of pointing at the top, which is towards the end of a normal range.
 - Pull-up: the elbows bend up to about 159° at the top, with the forearm folded against the upper arm. That is close to the limit for a muscular arm, but it is what bringing the chin to the bar takes with this figure's proportions. The chin reaches the top of the bar; it does not go well over it.
 - Pull-up: the figure is small in its frame, because the frame must hold the whole body hanging from a 2.3 m bar.
-- Glutes under the shorts: highlighting never tints clothing, so the glutes show little green even where they are the main muscle (glute bridge, hip thrust, leg press). They are named in the muscle list.
 - Barbell row: elbows bend up to about 150° at the top.
 - Hip thrust: the fit is among the slowest (about 0.4 s), because it places the back on the bench edge at every height.
 - Lat pulldown: the front angle is a front diagonal; the machine's column blocks a straight front view.
