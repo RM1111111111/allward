@@ -14,6 +14,7 @@ import { EZ, EZ_LINE } from './clips/ezBar';
 import { cablePulley } from './clips/cableRope';
 import { AB_WHEEL } from './clips/abWheel';
 import { MED_BALL } from './clips/russianTwist';
+import { KB } from './clips/kettlebellSwing';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -929,6 +930,32 @@ export function medicineBall(m: KitMaterials): Group {
     g.quaternion.copy(p.ball.turn);
   };
   return g;
+}
+
+/**
+ * A cast-iron kettlebell: a ball with a flat base, two horns rising from it and the handle
+ * across their tops. Built with the handle up (+y) along x; `update` places and turns it.
+ */
+export function kettlebell(m: KitMaterials): Group {
+  const g = new Group();
+  const ball = shadowed(new Mesh(new SphereGeometry(KB.r, 40, 28), m.plate));
+  ball.scale.set(1, 0.96, 1);
+  g.add(ball);
+  g.add(placeY(xCyl(m.plate, KB.r * 0.62, -0.002, 0.002, 32), -KB.r * 0.93, true));
+  const top = KB.handleUp;
+  for (const s of [-1, 1]) g.add(rod(m.plate, KB.handleR, new Vector3(s * KB.handleHalf * 0.9, KB.r * 0.55, 0), new Vector3(s * KB.handleHalf, top - 0.012, 0), 16));
+  g.add(placeY(xCyl(m.plate, KB.handleR, -KB.handleHalf - 0.008, KB.handleHalf + 0.008, 20), top));
+  g.userData.update = (p: PropState) => {
+    if (!p.kettlebell) return;
+    g.position.copy(p.kettlebell.at);
+    g.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), p.kettlebell.up.clone().normalize());
+  };
+  return g;
+}
+function placeY(mesh: Mesh, y: number, flat = false): Mesh {
+  mesh.position.y = y;
+  if (flat) mesh.rotation.set(0, 0, 0);
+  return mesh;
 }
 
 /**

@@ -50,6 +50,8 @@ export interface PropState {
   wheel?: { at: Vector3; spin: number };
   /** A medicine ball held in both hands: its centre (world, m) and how it is turned. */
   ball?: { at: Vector3; turn: Quaternion };
+  /** A kettlebell: its ball's centre (world, m), and the way from the ball to the handle. */
+  kettlebell?: { at: Vector3; up: Vector3 };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -150,7 +152,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

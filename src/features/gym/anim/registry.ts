@@ -45,6 +45,7 @@ import { legExtension } from './clips/legExtension';
 import { legCurl } from './clips/legCurl';
 import { abWheelRollout } from './clips/abWheel';
 import { russianTwist } from './clips/russianTwist';
+import { kettlebellSwing } from './clips/kettlebellSwing';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -315,6 +316,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Palms flat on the sides of a medicine ball (fixed, 2 mm); seat and feet on the mat; the ball beside each hip at the ends of the turn.',
     start: 'Sitting, knees bent and heels down, leaning back with a long back, the ball held over the lap.',
   },
+  'ex-kb-swing': {
+    clip: kettlebellSwing, asset: 'src/features/gym/anim/clips/kettlebellSwing.ts', verifiedOn: '2026-12-21',
+    grip: 'Both hands overhand on the handle (fixed, 2 mm), arms straight; feet planted a little wider than the hips.',
+    start: 'At the back of the swing: hips hinged with a flat back, the bell between the legs behind the knees.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -366,7 +372,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
-  'ex-kb-swing': ['Kettlebell model; captured motion recommended for the hip snap'],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
   'ex-run': ['Treadmill model; captured motion recommended for running (airborne phase)'],
   'ex-bike': ['Stationary bike model'],
