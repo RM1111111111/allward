@@ -33,6 +33,9 @@ import { latPulldown } from './clips/latPulldown';
 import { legPress } from './clips/legPress';
 import { chinUp, pullUp } from './clips/pullUp';
 import { hangingLegRaise } from './clips/hangingLegRaise';
+import { dips } from './clips/dips';
+import { plank } from './clips/plank';
+import { crunch } from './clips/crunch';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -243,6 +246,21 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (2 mm).',
     start: 'Still, straight-armed hang, legs together and feet clear of the floor.',
   },
+  'ex-dips': {
+    clip: dips, asset: 'src/features/gym/anim/clips/dips.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms facing in on parallel bars about shoulder-width apart, both hands fixed to the bars (2 mm).',
+    start: 'Supported on straight arms, shoulders down, knees bent with the feet behind.',
+  },
+  'ex-plank': {
+    clip: plank, asset: 'src/features/gym/anim/clips/plank.ts', verifiedOn: '2026-12-21',
+    grip: 'Forearms flat on the mat, elbows under the shoulders, hands flat; toes tucked under.',
+    start: 'Straight line from head to heels, held with one slow breath.',
+  },
+  'ex-crunch': {
+    clip: crunch, asset: 'src/features/gym/anim/clips/crunch.ts', verifiedOn: '2026-12-21',
+    grip: 'Fingertips resting lightly by the head behind the ears, elbows out; feet flat, knees bent.',
+    start: 'Lying on the back on the mat, lower back and head resting on it.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -291,7 +309,6 @@ const VERIFIED: Record<string, ClipEntry> = {
  * (a professionally recorded animation) is recommended instead of an authored substitute.
  */
 const REQUIREMENTS: Record<string, string[]> = {
-  'ex-dips': ['Dip station model'],
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
   'ex-face-pull': ['Cable station with a rope attachment'],
@@ -300,8 +317,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
-  'ex-plank': [],
-  'ex-crunch': [],
   'ex-cable-crunch': ['Cable station with a rope attachment'],
   'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
   'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],

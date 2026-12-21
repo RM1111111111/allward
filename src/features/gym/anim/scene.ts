@@ -14,7 +14,7 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, seeThrough, squatStands, utilityBench } from './equipment';
+import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, dipStation, seeThrough, squatStands, utilityBench } from './equipment';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
@@ -115,6 +115,7 @@ export function createClipScene(
   if (has('box') && layout?.box) kit.add(plyoBox(mats, layout.box));
   if (has('utilityBench') && layout?.bench) kit.add(utilityBench(mats, layout.bench));
   if (has('pullUpBar') && layout?.pullUpBar) kit.add(pullUpStation(mats, layout.pullUpBar));
+  if (has('dipStation') && layout?.dipStation) kit.add(dipStation(mats, layout.dipStation));
   if (has('squatStands') && layout?.stands) kit.add(squatStands(mats, layout.stands, first.props.hooks ?? 1.4));
   if (has('crossBench') && layout?.crossBench) kit.add(crossBench(mats, layout.crossBench));
   if (has('adjBench') && layout?.adjBench) kit.add(adjustableBench(mats, layout.adjBench));

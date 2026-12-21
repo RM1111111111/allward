@@ -51,6 +51,8 @@ export interface KitLayout {
   bench?: { x: number; z0: number; z1: number; top: number; width: number };
   /** A free-standing pull-up station: a bar along x at height `y` and depth `z`, on uprights at ±`half`. */
   pullUpBar?: { y: number; z: number; half: number; r: number };
+  /** A dip station: two parallel bars along z at ±`half`, `y` high, centred on `z`, `len` long. */
+  dipStation?: { y: number; z: number; half: number; r: number; len: number };
   /**
    * An adjustable bench: a flat seat from the hinge (at `hingeZ`) forward to +z, and a back pad
    * rising from the hinge towards −z at `angle` (radians above horizontal); pads `width` wide and
@@ -105,7 +107,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

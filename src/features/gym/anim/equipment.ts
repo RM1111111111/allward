@@ -477,6 +477,38 @@ export function pullUpStation(m: KitMaterials, l: NonNullable<KitLayout['pullUpB
   return g;
 }
 
+/**
+ * A free-standing dip station: two parallel steel bars running front to back with rubber grips,
+ * each held up by an upright at either end on a floor rail, the two sides joined low at the
+ * front. Each side is tagged for see-through views.
+ */
+export function dipStation(m: KitMaterials, l: NonNullable<KitLayout['dipStation']>): Group {
+  const g = new Group();
+  const s = 0.06;
+  for (const sx of [-1, 1]) {
+    const x = sx * l.half, before = g.children.length;
+    const bar = new Mesh(new CylinderGeometry(l.r, l.r, l.len, 24), m.steel);
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(x, l.y, l.z);
+    g.add(shadowed(bar));
+    const grip = new Mesh(new CylinderGeometry(l.r + 0.005, l.r + 0.005, 0.3, 24), m.rubber);
+    grip.rotation.x = Math.PI / 2;
+    grip.position.set(x, l.y, l.z);
+    g.add(shadowed(grip));
+    for (const dz of [-1, 1]) {
+      const z = l.z + dz * (l.len / 2 - s / 2);
+      g.add(tube(m.frame, s, l.y - l.r, s, x + sx * 0.02, (l.y - l.r) / 2, z));     // upright
+      g.add(tube(m.brushed, s + 0.012, 0.05, s + 0.012, x + sx * 0.02, l.y - 0.03, z)); // collar under the bar
+    }
+    g.add(tube(m.frame, 0.08, 0.05, l.len + 0.2, x + sx * 0.02, 0.025, l.z));            // floor rail
+    for (const dz of [-1, 1]) g.add(tube(m.rubber, 0.09, 0.012, 0.06, x + sx * 0.02, 0.006, l.z + dz * (l.len / 2 + 0.05)));
+    for (const o of g.children.slice(before)) o.userData.side = sx;
+  }
+  // The low cross brace at the front.
+  g.add(tube(m.frame, l.half * 2 + 0.04, 0.05, 0.05, 0, 0.16, l.z + l.len / 2 - s / 2));
+  return g;
+}
+
 /** A thin cable (unit length along y) stretched between two points each frame. */
 function cable(mat: Material): Mesh {
   const m = new Mesh(new CylinderGeometry(0.0035, 0.0035, 1, 8), mat);
