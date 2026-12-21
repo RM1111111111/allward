@@ -802,6 +802,75 @@ export function rowStation(m: KitMaterials, l: NonNullable<KitLayout['row']>): G
   return g;
 }
 
+/** Where each pulley of a cable crossover is (world): on the inner face of its column, [left, right]. */
+export const crossoverPulleys = (l: NonNullable<KitLayout['crossover']>): [Vector3, Vector3] =>
+  [new Vector3(l.x - 0.07, l.pulleyY, l.z), new Vector3(-l.x + 0.07, l.pulleyY, l.z)];
+
+/**
+ * A cable crossover: two columns facing each other across the lifter, each a steel frame with
+ * its pulley on the inner track and a weight stack behind; a single (D) handle on each cable,
+ * the stacks rising as the cables are drawn out.
+ */
+export function crossoverStation(m: KitMaterials, l: NonNullable<KitLayout['crossover']>): Group {
+  const g = new Group();
+  const top = 2.25, s = 0.08;
+  const pulleys = crossoverPulleys(l);
+  const towers = [1, -1].map((side) => {
+    // Built facing −z with the track at local z = 0, then turned to face the middle.
+    const t = new Group();
+    t.position.set(side * l.x, 0, l.z);
+    t.rotation.y = side * Math.PI / 2;
+    t.add(tube(m.frame, 0.62, 0.05, 0.62, 0, 0.025, 0.2));
+    for (const sx of [-1, 1]) for (const dz of [0.0, 0.42]) t.add(tube(m.rubber, 0.07, 0.012, 0.07, sx * 0.27, 0.006, dz));
+    t.add(tube(m.frame, s, top, s, 0, top / 2, 0));
+    for (const sx of [-1, 1]) t.add(tube(m.frame, 0.05, top, 0.05, sx * 0.25, top / 2, 0.22));
+    t.add(tube(m.frame, 0.56, s, 0.5, 0, top, 0.2));
+    t.add(tube(m.brushed, 0.1, 0.16, 0.05, 0, l.pulleyY, -0.035));
+    const wheel = pulleyWheel(m, 0.045);
+    wheel.position.set(0, l.pulleyY, -0.07);
+    t.add(wheel);
+    const plateH = 0.045, n = 14, stackBase = 0.07, rodTop = 1.3;
+    for (const x of [-0.13, 0.13]) {
+      const r = new Mesh(new CylinderGeometry(0.01, 0.01, rodTop - 0.05, 12), m.steel);
+      r.position.set(x, 0.05 + (rodTop - 0.05) / 2, 0.22);
+      t.add(shadowed(r));
+    }
+    t.add(tube(m.rubber, 0.3, 0.02, 0.14, 0, stackBase - 0.01, 0.22));
+    const lifted = new Group();
+    for (let i = 0; i < n; i++) (i >= n - 5 ? lifted : t).add(tube(m.plate, 0.3, plateH - 0.004, 0.14, 0, stackBase + plateH * (i + 0.5), 0.22));
+    const stackTop = stackBase + plateH * n;
+    lifted.add(tube(m.brushed, 0.024, 0.06, 0.024, 0, stackTop + 0.03, 0.22));
+    t.add(lifted);
+    const down = cable(m.rubber);
+    t.add(down);
+    t.userData.side = side;
+    g.add(t);
+    return { lifted, down, stackTop };
+  });
+  const runs = [0, 1].map(() => cable(m.rubber));
+  const clips = [0, 1].map(() => tube(m.brushed, 0.025, 0.04, 0.025, 0, 0, 0));
+  const frames = [0, 1, 2, 3].map(() => stretchRod(m.steel, 0.007));
+  const grips = [0, 1].map(() => stretchRod(m.rubber, 0.017));
+  g.add(...runs, ...clips, ...frames, ...grips);
+  g.userData.update = (props: PropState) => {
+    const h = props.dHandles;
+    if (!h) return;
+    [0, 1].forEach((i) => {
+      clips[i].position.copy(h.clip[i]);
+      stretch(runs[i], pulleys[i], h.clip[i]);
+      const rise = Math.max(0, pulleys[i].distanceTo(h.clip[i]) - l.rest) / 2;
+      const tw = towers[i];
+      tw.lifted.position.y = rise;
+      stretch(tw.down, new Vector3(0, top - s / 2, 0.22), new Vector3(0, tw.stackTop + 0.06 + rise, 0.22));
+      const a = h.grips[i].clone().addScaledVector(h.axis[i], 0.06), b = h.grips[i].clone().addScaledVector(h.axis[i], -0.06);
+      stretch(grips[i], a, b);
+      stretch(frames[i * 2], h.clip[i], a);
+      stretch(frames[i * 2 + 1], h.clip[i], b);
+    });
+  };
+  return g;
+}
+
 /** A rotation taking local x, y, z to these (right-handed) world axes. */
 const basisQ = (x: Vector3, y: Vector3, z: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
 /** A steel tube of square section `w` from a to b. */
