@@ -44,6 +44,8 @@ export interface PropState {
   vHandle?: { clip: Vector3; grips: [Vector3, Vector3]; axis: [Vector3, Vector3] };
   /** One single (D) handle in each hand: where its cable hooks on, the grip's middle and line [left, right] (world, m). */
   dHandles?: { clip: [Vector3, Vector3]; grips: [Vector3, Vector3]; axis: [Vector3, Vector3] };
+  /** A leg machine's roller pad: its centre (world, m); the lever turns about the machine's pivot to carry it. */
+  roller?: Vector3;
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -76,6 +78,18 @@ export interface KitLayout {
    * pulleys at `pulleyY`; the cable's length from each pulley at rest.
    */
   crossover?: { x: number; z: number; pulleyY: number; rest: number };
+  /**
+   * A leg machine with a lever turning about the knees' line (x) at `pivotY`, `pivotZ`, carrying a
+   * roller pad of radius `padR` at the end of its arm. `extension`: a seat (`seatTop`, seatZ0–seatZ1)
+   * and a back pad leaning back `backAngle` radians, its face at `backZ` at seat height. `curl`: a
+   * lying pad (`padTop`, padZ0–padZ1) with handles in front of it at `handleY`, `handleZ`.
+   * `rest`: the lever's angle (radians) when the stack rests.
+   */
+  legMachine?: {
+    kind: 'extension' | 'curl'; pivotY: number; pivotZ: number; padR: number; rest: number;
+    seatTop?: number; seatZ0?: number; seatZ1?: number; backAngle?: number; backZ?: number;
+    padTop?: number; padZ0?: number; padZ1?: number; handleY?: number; handleZ?: number;
+  };
   /** A dip station: two parallel bars along z at ±`half`, `y` high, centred on `z`, `len` long. */
   dipStation?: { y: number; z: number; half: number; r: number; len: number };
   /**
@@ -132,7 +146,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

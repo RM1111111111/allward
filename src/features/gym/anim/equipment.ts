@@ -871,6 +871,113 @@ export function crossoverStation(m: KitMaterials, l: NonNullable<KitLayout['cros
   return g;
 }
 
+/** A lever's turn about x (radians) for a roller at `d` from the pivot (in the y–z plane): 0 hangs straight down. */
+export const leverAngle = (d: Vector3) => Math.atan2(d.z, -d.y);
+
+/**
+ * A leg extension or lying leg curl machine: a steel frame with the seat and back pad (or the
+ * lying pad and its handles), a lever on the right turning about the knees' line with a roller
+ * pad across the legs at its end, and a weight stack beside it that rises as the lever turns.
+ */
+export function legMachine(m: KitMaterials, l: NonNullable<KitLayout['legMachine']>): Group {
+  const g = new Group();
+  const S = 0.06, side = -0.3;
+  const pivot = new Vector3(0, l.pivotY, l.pivotZ);
+  if (l.kind === 'extension') {
+    const top = l.seatTop!, z0 = l.seatZ0!, z1 = l.seatZ1!, thick = 0.08;
+    const seat = pad(m.pad, 0.4, z1 - z0, thick);
+    seat.position.set(0, top - thick, (z0 + z1) / 2);
+    g.add(seat);
+    g.add(tube(m.frame, 0.12, 0.06, z1 - z0 + 0.5, 0, 0.03, (z0 + z1) / 2 - 0.1));
+    g.add(tube(m.frame, S, top - thick - 0.06, S, 0, (top - thick) / 2, (z0 + z1) / 2));
+    for (const z of [z0 - 0.3, z1 + 0.05]) g.add(tube(m.frame, 0.56, 0.05, 0.07, 0, 0.025, z));
+    // The back pad, its face leaning back from the seat's back edge.
+    const len = 0.62, a = l.backAngle!;
+    const back = new Group();
+    const inner = pad(m.pad, 0.4, len, 0.08);
+    inner.rotation.x = -Math.PI / 2;
+    inner.position.y = len / 2 + 0.04;
+    back.add(inner);
+    back.position.set(0, top, l.backZ!);
+    back.rotation.x = -a;
+    g.add(back);
+    const behind = new Vector3(0, top + 0.3 * Math.cos(a), l.backZ! - 0.3 * Math.sin(a) - 0.1);
+    g.add(strut(m.frame, new Vector3(0, 0.06, z0 - 0.25), behind, S));
+    // Hand grips beside the seat.
+    for (const x of [-1, 1]) {
+      g.add(strut(m.frame, new Vector3(x * 0.22, top - thick - 0.02, 0.0), new Vector3(x * 0.27, top + 0.06, 0.0), 0.035));
+      g.add(rod(m.rubber, 0.017, new Vector3(x * 0.27, top + 0.06, -0.06), new Vector3(x * 0.27, top + 0.06, 0.1)));
+    }
+    // The pivot's housing on the right, up from the front of the frame.
+    g.add(strut(m.frame, new Vector3(side - 0.04, 0.06, z1 + 0.05), new Vector3(side - 0.04, l.pivotY, l.pivotZ), S));
+  } else {
+    const top = l.padTop!, z0 = l.padZ0!, z1 = l.padZ1!, thick = 0.08;
+    const bench = pad(m.pad, 0.36, z1 - z0, thick);
+    bench.position.set(0, top - thick, (z0 + z1) / 2);
+    g.add(bench);
+    g.add(tube(m.frame, 0.12, 0.06, z1 - z0 + 0.6, 0, 0.03, (z0 + z1) / 2));
+    for (const z of [z0 + 0.15, z1 - 0.15]) {
+      g.add(tube(m.frame, S, top - thick - 0.06, S, 0, (top - thick) / 2, z));
+      g.add(tube(m.frame, 0.56, 0.05, 0.07, 0, 0.025, z));
+    }
+    // Handles in front, under the end of the pad.
+    const hy = l.handleY!, hz = l.handleZ!;
+    g.add(strut(m.frame, new Vector3(0, top - thick - 0.02, z1 - 0.1), new Vector3(0, hy, hz), S));
+    g.add(xCyl(m.frame, 0.016, -0.24, 0.24));
+    g.children[g.children.length - 1].position.set(0, hy, hz);
+    for (const x of [-1, 1]) g.add(rod(m.rubber, 0.018, new Vector3(x * 0.15, hy, hz), new Vector3(x * 0.25, hy, hz)));
+    g.add(strut(m.frame, new Vector3(side - 0.04, 0.06, z0 - 0.05), new Vector3(side - 0.04, l.pivotY, l.pivotZ), S));
+  }
+  // The lever: an arm from the pivot (outside the right leg) to the roller across both legs.
+  const cam = xCyl(m.brushed, 0.07, side - 0.07, side - 0.02, 32);
+  cam.position.set(side - 0.045, pivot.y, pivot.z);
+  g.add(cam);
+  const lever = new Group();
+  lever.position.copy(pivot);
+  const arm = new Mesh(new BoxGeometry(0.035, 1, 0.05), m.frame);
+  arm.position.set(side, -0.5, 0);
+  lever.add(shadowed(arm));
+  const along = new Mesh(new CylinderGeometry(0.014, 0.014, 1, 12), m.steel);
+  along.rotation.z = Math.PI / 2;
+  lever.add(shadowed(along));
+  const roller = xCyl(m.pad, l.padR, -0.2, 0.2, 32);
+  lever.add(roller);
+  for (const x of [-0.205, 0.205]) {
+    const cap = xCyl(m.brushed, l.padR * 0.5, x - 0.004, x + 0.004, 16);
+    lever.add(cap);
+  }
+  g.add(lever);
+  // The weight stack beside the machine.
+  const stackX = side - 0.32, stackZ = l.pivotZ - 0.15;
+  for (const x of [-0.13, 0.13]) {
+    const r = new Mesh(new CylinderGeometry(0.01, 0.01, 1.05, 12), m.steel);
+    r.position.set(stackX, 0.575, stackZ + x);
+    g.add(shadowed(r));
+  }
+  for (const z of [-0.2, 0.2]) g.add(tube(m.frame, 0.05, 1.25, 0.05, stackX, 0.625, stackZ + z));
+  g.add(tube(m.frame, 0.16, 0.05, 0.46, stackX, 1.25, stackZ));
+  const plateH = 0.045, n = 10;
+  const lifted = new Group();
+  for (let i = 0; i < n; i++) (i >= n - 4 ? lifted : g).add(tube(m.plate, 0.14, plateH - 0.004, 0.3, stackX, 0.07 + plateH * (i + 0.5), stackZ));
+  g.add(lifted);
+  g.userData.update = (props: PropState) => {
+    const r = props.roller;
+    if (!r) return;
+    const d = r.clone().sub(pivot);
+    d.x = 0;
+    const len = d.length(), a = leverAngle(d);
+    lever.rotation.x = -a;
+    arm.scale.y = len + 0.03;
+    arm.position.y = -(len + 0.03) / 2;
+    along.scale.y = 0.2 - side;
+    along.position.set((0.2 + side) / 2, -len, 0);
+    roller.position.set(0, -len, 0);
+    lever.children.slice(3).forEach((c) => { c.position.y = -len; });
+    lifted.position.y = Math.max(0, Math.abs(a - l.rest)) * 0.12;
+  };
+  return g;
+}
+
 /** A rotation taking local x, y, z to these (right-handed) world axes. */
 const basisQ = (x: Vector3, y: Vector3, z: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
 /** A steel tube of square section `w` from a to b. */

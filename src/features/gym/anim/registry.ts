@@ -41,6 +41,7 @@ import { facePull } from './clips/facePull';
 import { cableCrunch } from './clips/cableCrunch';
 import { seatedRow } from './clips/seatedRow';
 import { cableFly } from './clips/cableFly';
+import { legExtension } from './clips/legExtension';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -291,6 +292,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'A single handle in each hand, thumbs up, both hands fixed to them; short split stance, feet planted, back heel up.',
     start: 'Standing between the columns, leaning forward a little, arms out wide at shoulder height with a slight bend in the elbows.',
   },
+  'ex-leg-ext': {
+    clip: legExtension, asset: 'src/features/gym/anim/clips/legExtension.ts', verifiedOn: '2026-12-21',
+    grip: 'Hands on the grips beside the seat (fixed, 2 mm); back on the pad; the roller on the front of the lower shins.',
+    start: 'Seated, knees at the seat’s front edge in line with the pivot, bent about a right angle.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -341,7 +347,6 @@ const VERIFIED: Record<string, ClipEntry> = {
 const REQUIREMENTS: Record<string, string[]> = {
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
-  'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
   'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
   'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],
