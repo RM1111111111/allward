@@ -31,10 +31,10 @@ export function ropeFor(arms: BodyGoal['arms'], pulley: Vector3): NonNullable<Pr
   return { clip, via, ends };
 }
 
-/** A column placed for a rope's clip positions: its rest length the shortest cable over the movement. */
+/** A column placed for a rope's clip positions: its rest length the shortest cable over the movement (less 2 mm, so samples between those given never fall short of it). */
 export function columnFor(x: number, z: number, pulleyY: number, clips: Vector3[]): NonNullable<KitLayout['cable']> {
   const l = { x, z, pulleyY, rest: 0 };
   const at = cablePulley(l);
-  l.rest = Math.min(...clips.map((c) => at.distanceTo(c)));
+  l.rest = Math.min(...clips.map((c) => at.distanceTo(c))) - 0.002;
   return l;
 }

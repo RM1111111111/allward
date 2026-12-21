@@ -38,6 +38,7 @@ import { plank } from './clips/plank';
 import { crunch } from './clips/crunch';
 import { pushdown } from './clips/pushdown';
 import { facePull } from './clips/facePull';
+import { cableCrunch } from './clips/cableCrunch';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -273,6 +274,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Rope on a cable at about head height, palms facing each other, both hands fixed to its strands; feet planted.',
     start: 'Standing tall facing the column, arms reaching straight out towards the pulley.',
   },
+  'ex-cable-crunch': {
+    clip: cableCrunch, asset: 'src/features/gym/anim/clips/cableCrunch.ts', verifiedOn: '2026-12-21',
+    grip: 'Rope on a high cable, fists beside the jaw with palms in and elbows in front, both hands fixed to its strands; knees and the tops of the feet on the mat.',
+    start: 'Kneeling facing the column, thighs upright under the hips, trunk leaning forward a little.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -327,7 +333,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
-  'ex-cable-crunch': ['Cable station with a rope attachment'],
   'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
   'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],
   'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],

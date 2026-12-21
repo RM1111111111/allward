@@ -168,7 +168,7 @@ export function fitFacePull(model: HumanModel): Fit {
     const dy = COLUMN.pulleyY - c0.y;
     col = { ...col, z: c0.z + Math.sqrt(Math.max(0, COLUMN.slack ** 2 - dy * dy)) + 0.07 };
   }
-  f.column = columnFor(0, col.z, COLUMN.pulleyY, [0, 0.25, 0.5, 0.75, 1].map((p) => clipAt(p, col)));
+  f.column = columnFor(0, col.z, COLUMN.pulleyY, Array.from({ length: 41 }, (_, k) => clipAt(k / 40, col)));
   fitCache.set(model, f);
   return f;
 }

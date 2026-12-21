@@ -115,7 +115,7 @@ export function fitPushdown(model: HumanModel): Fit {
   const clipAt = (p: number, col: NonNullable<KitLayout['cable']>) => ropeFor(goalFor(model, new Vector3(0, f.pelvisY, f.z), p).arms, cablePulley(col)).clip;
   let col = { x: 0, z: 0.5, pulleyY: COLUMN.pulleyY, rest: 0 };
   for (let it = 0; it < 3; it++) col = { ...col, z: clipAt(0, col).z + COLUMN.ahead + 0.07 };
-  f.column = columnFor(0, col.z, COLUMN.pulleyY, [0, 0.25, 0.5, 0.75, 1].map((p) => clipAt(p, col)));
+  f.column = columnFor(0, col.z, COLUMN.pulleyY, Array.from({ length: 41 }, (_, k) => clipAt(k / 40, col)));
   fitCache.set(model, f);
   return f;
 }
