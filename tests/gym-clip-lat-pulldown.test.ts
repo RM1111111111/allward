@@ -114,7 +114,7 @@ describe('lat pulldown clip: machine, bar and cable', () => {
   test('the weight stack rises half as far as the bar comes down, and the cable follows the bar', () => {
     const g = latPulldownMachine(kitMaterials({ steel: '#ccc', frame: '#444', plate: '#222', pad: '#333', rubber: '#111' }), machine);
     const meshes = () => { const out: Mesh[] = []; g.traverse((o) => { if (o instanceof Mesh) out.push(o); }); return out; };
-    const at = (bar: Vector3) => { g.userData.update(bar); g.updateMatrixWorld(true); return meshes().map((m) => m.getWorldPosition(new Vector3()).y); };
+    const at = (bar: Vector3) => { g.userData.update({ bar }); g.updateMatrixWorld(true); return meshes().map((m) => m.getWorldPosition(new Vector3()).y); };
     const top = at(f.top), bottom = at(f.bottom);
     const rises = top.map((y, i) => bottom[i] - y).filter((d) => Math.abs(d) > 1e-6);
     // The lifted plates rise by half the travel; the cable's two moving runs change length.

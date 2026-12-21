@@ -30,6 +30,9 @@ export interface PropState {
   stands?: KitLayout['stands'];
   /** Where a lat pulldown machine placed to suit the figure stands (for the camera). */
   pulldown?: KitLayout['pulldown'];
+  /** A leg press sled's travel up its rails (m), and the machine placed to suit the figure. */
+  sled?: number;
+  legPress?: KitLayout['legPress'];
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -58,6 +61,17 @@ export interface KitLayout {
     barTopY: number; barZ: number; pulleyY: number; pulleyR: number; columnZ: number; stackZ: number;
     bar: { r: number; straight: number; end: number; drop: number };
   };
+  /**
+   * A 45° leg press: the back pad leaning back `recline` from vertical and the seat rising
+   * `seatRise` (radians), their faces given by distances along their normals (see legPress.ts);
+   * the sled's rails at `rail`, the footplate's face at plate0 + travel along them, its centre
+   * at travel 0, the travel at the top and the bottom; the head rest's face and middle; the handles beside the seat.
+   */
+  legPress?: {
+    recline: number; seatRise: number; rail: number; back: number; seat: number;
+    headRest: number; headUp: number;
+    plate0: number; top: number; bottom: number; plateCentre: Vector3; handles: [Vector3, Vector3];
+  };
 }
 
 export interface ClipFrame {
@@ -74,7 +88,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

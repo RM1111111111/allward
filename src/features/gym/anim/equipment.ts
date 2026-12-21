@@ -7,10 +7,11 @@
 import {
   BufferAttribute,
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
-  Mesh, MeshMatcapMaterial, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
+  Matrix4, Mesh, MeshMatcapMaterial, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
-import type { KitLayout } from './types';
+import type { KitLayout, PropState } from './types';
+import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
 export interface KitColours { steel: string; frame: string; plate: string; pad: string; rubber: string }
 
@@ -460,7 +461,9 @@ export function latPulldownMachine(m: KitMaterials, l: NonNullable<KitLayout['pu
   g.add(drop, down);
   const bar = latBar(m, l.bar);
   g.add(bar);
-  g.userData.update = (at: Vector3) => {
+  g.userData.update = (props: PropState) => {
+    const at = props.bar;
+    if (!at) return;
     bar.position.copy(at);
     // A 2:1 cable: the stack rises half as far as the bar comes down.
     const rise = Math.max(0, l.barTopY - at.y) / 2;
@@ -468,6 +471,101 @@ export function latPulldownMachine(m: KitMaterials, l: NonNullable<KitLayout['pu
     stretch(drop, p1.clone().setY(l.pulleyY - l.pulleyR * 0.2), at.clone().setY(at.y + l.bar.r + 0.05));
     stretch(down, new Vector3(0, l.pulleyY, l.stackZ), new Vector3(0, stackTop + 0.06 + rise, l.stackZ));
   };
+  return g;
+}
+
+/** A rotation taking local x, y, z to these (right-handed) world axes. */
+const basisQ = (x: Vector3, y: Vector3, z: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
+/** A steel tube of square section `w` from a to b. */
+function strut(mat: Material, a: Vector3, b: Vector3, w: number): Mesh {
+  const d = b.clone().sub(a), m = new Mesh(new BoxGeometry(w, d.length(), w), mat);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(UP, d.normalize());
+  return shadowed(m);
+}
+
+/**
+ * A 45° leg press, built to suit the figure: a reclined back pad and seat on a frame, two
+ * rails rising at 45° from beside the seat, and the sled on them: a rubber-faced footplate on
+ * a carriage with a weight horn each side carrying two plates. `update(props)` slides the sled
+ * to its travel. The horns and plates on each side are tagged for see-through views.
+ */
+export function legPressMachine(m: KitMaterials, l: NonNullable<KitLayout['legPress']>): Group {
+  const g = new Group();
+  const X = new Vector3(1, 0, 0);
+  // Where the back pad's face meets the seat's (in the y–z plane).
+  const det = TRUNK_OUT.y * SEAT_UP.z - TRUNK_OUT.z * SEAT_UP.y;
+  const J = new Vector3(0, (l.back * SEAT_UP.z - TRUNK_OUT.z * l.seat) / det, (TRUNK_OUT.y * l.seat - l.back * SEAT_UP.y) / det);
+  const h = 0.08;
+  const backPad = pad(m.pad, 0.52, 0.86, h, 0.03, 0.012);
+  backPad.quaternion.copy(basisQ(X, TRUNK_OUT, TRUNK_UP.clone().negate()));
+  backPad.position.copy(J).addScaledVector(TRUNK_UP, 0.46).addScaledVector(TRUNK_OUT, -h);
+  const seatPad = pad(m.pad, 0.5, 0.46, h, 0.03, 0.012);
+  seatPad.quaternion.copy(basisQ(X, SEAT_UP, SEAT_ALONG));
+  seatPad.position.copy(J).addScaledVector(SEAT_ALONG, 0.25).addScaledVector(SEAT_UP, -h);
+  // A head rest built out from the back pad to meet the back of the head.
+  const hd = Math.max(h, l.headRest - l.back + h);
+  const headPad = pad(m.pad, 0.28, 0.24, hd, 0.03, 0.012);
+  headPad.quaternion.copy(backPad.quaternion);
+  headPad.position.set(0, 0, 0).addScaledVector(TRUNK_UP, l.headUp).addScaledVector(TRUNK_OUT, l.headRest - hd);
+  g.add(backPad, seatPad, headPad);
+  // Seat frame: boards under the pads, posts to a floor beam.
+  const under = (p: Vector3, n: Vector3, d = 0.13) => p.clone().addScaledVector(n, -d);
+  const seatLo = under(J.clone().addScaledVector(SEAT_ALONG, 0.25), SEAT_UP);
+  const backHi = under(J.clone().addScaledVector(TRUNK_UP, 0.7), TRUNK_OUT);
+  const corner = under(under(J, SEAT_UP, 0.1), TRUNK_OUT, 0.1);
+  g.add(strut(m.frame, corner, backHi, 0.07), strut(m.frame, corner, under(J.clone().addScaledVector(SEAT_ALONG, 0.45), SEAT_UP), 0.07));
+  g.add(strut(m.frame, new Vector3(0, 0.03, seatLo.z), seatLo, 0.07));
+  g.add(strut(m.frame, new Vector3(0, 0.03, backHi.z), backHi, 0.06));
+  // Handles beside the seat, on arms from its frame.
+  for (const [i, sx] of [[0, 1], [1, -1]] as const) {
+    const hd = l.handles[i];
+    const grip = new Mesh(new CylinderGeometry(0.017, 0.017, 0.16, 16), m.rubber);
+    grip.position.copy(hd);
+    grip.quaternion.setFromUnitVectors(UP, HANDLE_AXIS);
+    g.add(shadowed(grip));
+    const foot = hd.clone().addScaledVector(HANDLE_AXIS, -0.12);
+    g.add(strut(m.steel, hd.clone().addScaledVector(HANDLE_AXIS, -0.08), foot, 0.02));
+    g.add(strut(m.frame, foot, new Vector3(sx * 0.2, foot.y - 0.06, foot.z), 0.03));
+  }
+  // Rails: under the sled's path, from below the bottom to past the top.
+  const railAt = (s: number, x: number) => plateAt(l, s).setX(x).addScaledVector(ALONG, 0.14).addScaledVector(PLATE_UP, -0.38);
+  const r0 = l.bottom - 0.3, r1 = l.top + 0.75;
+  for (const x of [-0.24, 0.24]) {
+    g.add(strut(m.steel, railAt(r0, x), railAt(r1, x), 0.045));
+    for (const s of [r0 + 0.05, r1 - 0.05]) { const a = railAt(s, x); g.add(strut(m.frame, new Vector3(x, 0.03, a.z), a, 0.06)); }
+  }
+  // Floor beams joining the seat to the rails, with rubber feet.
+  const zs = [Math.min(seatLo.z, backHi.z) - 0.1, railAt(r1, 0).z + 0.05];
+  for (const x of [-0.24, 0.24]) g.add(tube(m.frame, 0.07, 0.05, zs[1] - zs[0], x, 0.025, (zs[0] + zs[1]) / 2));
+  for (const z of zs) g.add(tube(m.frame, 0.62, 0.05, 0.08, 0, 0.025, z));
+  // The sled: local x across, y up the rails, z down the plate's face.
+  const sled = new Group();
+  sled.quaternion.copy(basisQ(X, ALONG, PLATE_UP.clone().negate()));
+  sled.add(tube(m.rubber, 0.72, 0.008, 0.62, 0, -0.004, 0));     // grip face
+  sled.add(tube(m.frame, 0.72, 0.03, 0.62, 0, 0.015, 0));        // plate
+  sled.add(tube(m.frame, 0.56, 0.22, 0.12, 0, 0.14, 0.3));       // carriage over the rails
+  sled.add(tube(m.frame, 0.08, 0.2, 0.5, 0, 0.12, 0.05));        // spine behind the plate
+  const plate = plateGeometry();
+  for (const sx of [-1, 1]) {
+    const before = sled.children.length;
+    const horn = xCyl(m.steel, BAR.sleeveR, sx * 0.28, sx * 0.62, 20);
+    horn.position.y = 0.17;
+    horn.position.z = 0.2;
+    sled.add(horn);
+    for (const k of [0, 1]) {
+      const p = shadowed(new Mesh(plate, m.plateMoulded));
+      p.position.set(sx * (0.34 + 0.0235 + k * 0.05), 0.17, 0.2);
+      sled.add(p);
+    }
+    for (const o of sled.children.slice(before)) o.userData.side = sx;
+  }
+  g.add(sled);
+  g.userData.update = (props: PropState) => {
+    if (props.sled === undefined) return;
+    sled.position.copy(plateAt(l, props.sled));
+  };
+  g.userData.update({ sled: l.top });
   return g;
 }
 
