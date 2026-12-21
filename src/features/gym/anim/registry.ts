@@ -15,12 +15,16 @@ import { bulgarianSplitSquat } from './clips/bulgarianSplitSquat';
 import { barbellRow } from './clips/barbellRow';
 import { benchPress } from './clips/benchPress';
 import { deadlift } from './clips/deadlift';
-import { dumbbellCurl } from './clips/dumbbellCurl';
+import { dumbbellCurl, hammerCurl } from './clips/dumbbellCurl';
+import { barbellCurl } from './clips/barbellCurl';
+import { overheadTricepsExtension } from './clips/overheadTricepsExtension';
+import { gobletSquat } from './clips/gobletSquat';
+import { calfRaise } from './clips/calfRaise';
 import { gluteBridge } from './clips/gluteBridge';
 import { hipThrust } from './clips/hipThrust';
 import { overheadPress } from './clips/overheadPress';
 import { dumbbellRow } from './clips/dumbbellRow';
-import { lateralRaise } from './clips/lateralRaise';
+import { frontRaise, lateralRaise, rearDeltFly } from './clips/lateralRaise';
 import { latPulldown } from './clips/latPulldown';
 import { legPress } from './clips/legPress';
 import { pullUp } from './clips/pullUp';
@@ -124,6 +128,41 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Underhand, each dumbbell centred in the hand; elbows fixed by the sides.',
     start: 'Standing, arms hanging, palms forward.',
   },
+  'ex-hammer': {
+    clip: hammerCurl, asset: 'src/features/gym/anim/clips/dumbbellCurl.ts', verifiedOn: '2026-12-21',
+    grip: 'Neutral (palms facing in, thumbs up), each dumbbell centred in the hand; elbows fixed by the sides.',
+    start: 'Standing, arms hanging, palms facing the thighs.',
+  },
+  'ex-curl': {
+    clip: barbellCurl, asset: 'src/features/gym/anim/clips/barbellCurl.ts', verifiedOn: '2026-12-21',
+    grip: 'Underhand, hands shoulder-width on one rigid bar; elbows fixed just in front of the sides.',
+    start: 'Standing tall, arms hanging, bar resting just in front of the thighs.',
+  },
+  'ex-front-raise': {
+    clip: frontRaise, asset: 'src/features/gym/anim/clips/lateralRaise.ts', verifiedOn: '2026-12-21',
+    grip: 'Overhand, each dumbbell centred in the hand, handles across; elbows softly bent and held.',
+    start: 'Standing tall, dumbbells hanging in front of the thighs, palms facing the body.',
+  },
+  'ex-oh-tri-ext': {
+    clip: overheadTricepsExtension, asset: 'src/features/gym/anim/clips/overheadTricepsExtension.ts', verifiedOn: '2026-12-21',
+    grip: 'Both hands on one dumbbell: a fist either side of the handle, the top head resting on them; upper arms fixed beside the head.',
+    start: 'Standing tall, the dumbbell held overhead on almost straight arms.',
+  },
+  'ex-goblet': {
+    clip: gobletSquat, asset: 'src/features/gym/anim/clips/gobletSquat.ts', verifiedOn: '2026-12-21',
+    grip: 'Both hands under the top head of one dumbbell (a fist either side of the handle), held against the chest; feet planted.',
+    start: 'Standing tall, feet a little wider than the hips, toes turned out, the dumbbell upright at the chest.',
+  },
+  'ex-rear-delt': {
+    clip: rearDeltFly, asset: 'src/features/gym/anim/clips/lateralRaise.ts', verifiedOn: '2026-12-21',
+    grip: 'Neutral, each dumbbell centred in the hand; elbows softly bent and held; feet planted.',
+    start: 'Hinged forward about 60°, back flat, knees soft, dumbbells hanging under the chest.',
+  },
+  'ex-calf': {
+    clip: calfRaise, asset: 'src/features/gym/anim/clips/calfRaise.ts', verifiedOn: '2026-12-21',
+    grip: 'Neutral, a dumbbell in each hand at the sides; the balls of the feet on the step, toes fixed flat.',
+    start: 'Standing tall on a low step, heels hanging off its back edge and lowered for a stretch.',
+  },
   'ex-squat': {
     clip: backSquat, asset: 'src/features/gym/anim/clips/backSquat.ts', verifiedOn: '2026-12-20',
     grip: 'Bar on the upper back; hands at the rings, elbows down, fixed to the bar (2 mm); feet planted.',
@@ -207,20 +246,14 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
   'ex-db-shoulder': ['Upright bench model'],
   'ex-face-pull': ['Cable station with a rope attachment'],
-  'ex-rear-delt': [],
-  'ex-curl': [],
-  'ex-hammer': [],
   'ex-preacher': ['Preacher bench and EZ-bar models'],
   'ex-pushdown': ['Cable station with a straight bar or rope'],
   'ex-skull': ['EZ-bar model'],
-  'ex-oh-tri-ext': [],
   'ex-cgbp': [],
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
-  'ex-goblet': [],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
-  'ex-calf': ['Calf raise step or machine'],
   'ex-plank': [],
   'ex-crunch': [],
   'ex-hlr': [],

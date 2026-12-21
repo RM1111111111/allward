@@ -1,5 +1,9 @@
 /**
- * Dumbbell curl (both arms together), authored in real 3D (metres).
+ * Dumbbell curl and hammer curl (both arms together), authored in real 3D (metres).
+ *
+ * The two share the movement and differ in the grip: the curl turns the palms forward (and
+ * the little finger up a touch at the top), the hammer curl keeps the palms facing each
+ * other, thumbs up, the whole way, which shifts work onto the brachialis and forearm.
  *
  * Set-up: standing tall, feet hip-width apart, a dumbbell in each hand with the arms
  * hanging at the sides, palms facing forward.
@@ -29,6 +33,8 @@ export const MASS = { body: 80, dumbbell: 12.5 };
 export const FEET = { half: 0.12, out: 0.1 };
 /** Elbow bend at the bottom and the top (degrees). */
 export const ELBOW = { bottom: 10, top: 128 };
+/** Palms forward (curl) or facing each other, thumbs up (hammer curl). */
+export type CurlGrip = 'supinated' | 'neutral';
 
 const X = new Vector3(1, 0, 0);
 
@@ -61,15 +67,17 @@ export function forearmDir(upper: Vector3, side: 1 | -1, p: number): Vector3 {
  * Each hand's goal: the upper arm held still in its hanging line from the shoulder (so the
  * elbow stays put), the forearm swung up to this point of the curl, the dumbbell in the hand.
  */
-function arms(model: HumanModel, f: Pick<Fit, 'upper'>, shoulders: [Vector3, Vector3], p: number): BodyGoal['arms'] {
+function arms(model: HumanModel, f: Pick<Fit, 'upper'>, shoulders: [Vector3, Vector3], p: number, grip: CurlGrip): BodyGoal['arms'] {
   const R = rigOf(model);
   return [0, 1].map((i) => {
     const s = i === 0 ? 1 : -1;
     const elbow = shoulders[i].clone().add(f.upper[i].clone().multiplyScalar(R.len.upperArm));
     const df = forearmDir(f.upper[i], s as 1 | -1, p);
-    // Palms forward (supinated); at the top the little finger turns up a touch.
-    const across = new Vector3(-s, 0, 0);
-    const handle = across.clone().sub(df.clone().multiplyScalar(across.dot(df))).normalize().applyAxisAngle(df, s * 0.18 * p);
+    // Palms forward (supinated), the little finger turning up a touch at the top; or palms in,
+    // thumbs up (neutral), the handle running front to back and the thumb leading.
+    const across = grip === 'neutral' ? df.clone().cross(new Vector3(1, 0, 0)) : new Vector3(-s, 0, 0);
+    const turn = grip === 'neutral' ? 0 : s * 0.18 * p;
+    const handle = across.clone().sub(df.clone().multiplyScalar(across.dot(df))).normalize().applyAxisAngle(df, turn);
     // The elbow's point faces where the elbow is, off the shoulder–wrist line.
     const wrist = elbow.clone().add(df.clone().multiplyScalar(R.len.forearm));
     const goal = { axis: handle, elbow: elbow.clone().sub(shoulders[i]), wristBack: 0.08, shoulderAim: elbow };
@@ -77,7 +85,7 @@ function arms(model: HumanModel, f: Pick<Fit, 'upper'>, shoulders: [Vector3, Vec
   }) as BodyGoal['arms'];
 }
 
-function goalFor(model: HumanModel, f: Pick<Fit, 'upper'>, pelvis: Vector3, p: number): BodyGoal {
+function goalFor(model: HumanModel, f: Pick<Fit, 'upper'>, pelvis: Vector3, p: number, grip: CurlGrip): BodyGoal {
   const leg = (s: number) => ({
     sole: new Vector3(s * FEET.half, 0, 0),
     toes: new Vector3(s * FEET.out, 0, 1),
@@ -100,7 +108,7 @@ function goalFor(model: HumanModel, f: Pick<Fit, 'upper'>, pelvis: Vector3, p: n
   // The shoulders shift a little with the arms (the shoulder blades follow them): settle them, then place the arms.
   for (let it = 0; it < 3; it++) {
     const s = solveBody(model, g);
-    g.arms = arms(model, f, [s.joints['shoulder.L'], s.joints['shoulder.R']], p);
+    g.arms = arms(model, f, [s.joints['shoulder.L'], s.joints['shoulder.R']], p, grip);
   }
   return g;
 }
@@ -119,10 +127,10 @@ export function systemCentre(s: Solved, bells: Vector3[]): Vector3 {
   return c.multiplyScalar(1 / (MASS.body + MASS.dumbbell * bells.length));
 }
 
-const fitCache = new WeakMap<HumanModel, Fit>();
+const fitCache: Record<CurlGrip, WeakMap<HumanModel, Fit>> = { supinated: new WeakMap(), neutral: new WeakMap() };
 
-export function fitCurl(model: HumanModel): Fit {
-  const hit = fitCache.get(model);
+export function fitCurl(model: HumanModel, grip: CurlGrip = 'supinated'): Fit {
+  const hit = fitCache[grip].get(model);
   if (hit) return hit;
   // Upper arms hang by the sides (about 11° out, so the dumbbells clear the thighs), a touch in front of the trunk's midline.
   const f: Fit = { pelvisY: 0.95, upper: [new Vector3(0.2, -1, 0.05).normalize(), new Vector3(-0.2, -1, 0.05).normalize()], z: 0, centre: 0 };
@@ -130,12 +138,12 @@ export function fitCurl(model: HumanModel): Fit {
   let lo = 0.7, hi = 1.2;
   for (let it = 0; it < 20; it++) {
     const y = (lo + hi) / 2;
-    if (solveBody(model, goalFor(model, f, new Vector3(0, y, 0), 0)).knee[0] > 4) lo = y; else hi = y;
+    if (solveBody(model, goalFor(model, f, new Vector3(0, y, 0), 0, grip)).knee[0] > 4) lo = y; else hi = y;
   }
   f.pelvisY = lo;
   // The middle of the hand along the handle: the hand's span round the handle, halved.
   {
-    const g = goalFor(model, f, new Vector3(0, f.pelvisY, 0), 0);
+    const g = goalFor(model, f, new Vector3(0, f.pelvisY, 0), 0, grip);
     const s = solveBody(model, g), R = rigOf(model);
     const hand = verticesOf(model, ['hand', 'fingers', 'fingerTips', 'fingerEnds', 'thumb'].map((n) => R.bone[n + '.L']), 0.1);
     const w = skinVertices(model, s.matrices, hand);
@@ -155,13 +163,13 @@ export function fitCurl(model: HumanModel): Fit {
   for (let it = 0; it < 4; it++) {
     let off = 0;
     for (let j = 0; j <= STEPS; j++) {
-      const g = goalFor(model, f, new Vector3(0, f.pelvisY, f.z), j / STEPS);
+      const g = goalFor(model, f, new Vector3(0, f.pelvisY, f.z), j / STEPS, grip);
       const s = solveBody(model, g);
       off += midFeet(s).z - systemCentre(s, bellsOf(f, g)).z;
     }
     f.z += off / (STEPS + 1);
   }
-  fitCache.set(model, f);
+  fitCache[grip].set(model, f);
   return f;
 }
 
@@ -170,15 +178,16 @@ function bellsOf(f: Pick<Fit, 'centre'>, g: BodyGoal): Vector3[] {
   return g.arms.map((a) => a.grip.clone().add(a.axis.clone().normalize().multiplyScalar(f.centre)));
 }
 
-export function frameAt(model: HumanModel, p: number): ClipFrame {
-  const f = fitCurl(model);
-  const body = goalFor(model, f, new Vector3(0, f.pelvisY, f.z), p);
+export function frameAt(model: HumanModel, p: number, grip: CurlGrip = 'supinated'): ClipFrame {
+  const f = fitCurl(model, grip);
+  const body = goalFor(model, f, new Vector3(0, f.pelvisY, f.z), p, grip);
   const at = bellsOf(f, body);
   return { body, props: { dumbbells: body.arms.map((a, i) => ({ at: at[i], axis: a.axis.clone().normalize() })) } };
 }
 
-export const dumbbellCurl: Clip = {
-  id: 'ex-db-curl',
+function curlClip(id: string, grip: CurlGrip): Clip {
+  return {
+  id,
   seconds: 3.5,
   equipment: ['dumbbells'],
   kit: { dumbbell: DUMBBELL },
@@ -208,7 +217,11 @@ export const dumbbellCurl: Clip = {
     return pts;
   },
   prepare(model: HumanModel): PreparedClip {
-    fitCurl(model);
-    return { sample: (t: number) => frameAt(model, curlAt(t)) };
+    fitCurl(model, grip);
+    return { sample: (t: number) => frameAt(model, curlAt(t), grip) };
   },
-};
+  };
+}
+
+export const dumbbellCurl = curlClip('ex-db-curl', 'supinated');
+export const hammerCurl = curlClip('ex-hammer', 'neutral');

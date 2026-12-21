@@ -86,5 +86,51 @@ export function humanModel(): HumanModel {
     shorts: view('shorts', Uint8Array),
     muscles,
   };
+  addToes(cached);
   return cached;
+}
+
+/**
+ * Splits each foot at the ball (the joints at the base of the toes): a `toes` bone, child of
+ * the foot, takes the skin in front of that line, blended over a few centimetres. It follows
+ * the foot unless a pose bends it, so a heel can rise while the toes stay flat (calf raise,
+ * the back foot of a lunge).
+ */
+function addToes(m: HumanModel) {
+  const L = m.landmarks;
+  const bones = [...m.bones];
+  const skinIndex = new Uint8Array(m.skinIndex), skinWeight = new Uint8Array(m.skinWeight);
+  for (const sd of ['.L', '.R']) {
+    const foot = bones.findIndex((b) => b.name === 'foot' + sd);
+    if (foot < 0 || bones.some((b) => b.name === 'toes' + sd)) continue;
+    const ball = L['toe' + sd], heel = L['heel' + sd], tip = L['toeTip' + sd];
+    const toes = bones.length;
+    bones.push({ name: 'toes' + sd, parent: foot, pivot: [ball[0], ball[1], ball[2]] });
+    // Along the foot, level: heel to toe tip.
+    let fx = tip[0] - heel[0], fz = tip[2] - heel[2];
+    const fl = Math.hypot(fx, fz); fx /= fl; fz /= fl;
+    const at = (x: number, z: number) => (x - ball[0]) * fx + (z - ball[2]) * fz;
+    for (let v = 0; v < m.vertices; v++) {
+      let slot = -1, free = -1;
+      for (let k = 0; k < 4; k++) {
+        const j = v * 4 + k;
+        if (skinWeight[j] > 0 && skinIndex[j] === foot) slot = j;
+        else if (skinWeight[j] === 0 && free < 0) free = j;
+      }
+      if (slot < 0) continue;
+      // Blend from 0.15 dm behind the ball to 0.3 dm in front of it.
+      const d = at(m.positions[v * 3], m.positions[v * 3 + 2]);
+      const t = Math.min(1, Math.max(0, (d + 0.15) / 0.45));
+      const b = t * t * (3 - 2 * t);
+      if (b <= 0) continue;
+      const w = skinWeight[slot], moved = Math.round(w * b);
+      if (moved === w || free < 0) { if (b > 0.5) skinIndex[slot] = toes; continue; }
+      skinWeight[slot] = w - moved;
+      skinIndex[free] = toes;
+      skinWeight[free] = moved;
+    }
+  }
+  m.bones = bones;
+  m.skinIndex = skinIndex;
+  m.skinWeight = skinWeight;
 }

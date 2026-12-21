@@ -36,6 +36,26 @@ export const LEAN = 0.08;
  */
 export const RAISE = { bottom: 10, top: 88, plane: 25, elbow: 16 };
 
+/**
+ * A straight-arm dumbbell raise: the plane the arms move in (degrees in front of the body's side
+ * line: 25 = lateral raise, 90 = front raise), the angles out from hanging, the held elbow bend,
+ * the trunk's forward tip, and how far the elbows lead upward as the arms rise.
+ */
+export interface RaiseSpec {
+  bottom: number; top: number; plane: number; elbow: number; lean: number; lead: number;
+  /** Knee bend held through the set (degrees), the head's tilt in line with the trunk, and the top's label. */
+  knee?: number; neck?: number; topLabel?: string;
+}
+const LATERAL: RaiseSpec = { ...RAISE, lean: LEAN, lead: 0.35 };
+/** Front raise: straight forward, palms facing the thighs (then the floor), to shoulder height. */
+export const FRONT: RaiseSpec = { bottom: 20, top: 86, plane: 90, elbow: 12, lean: 0, lead: 0 };
+/**
+ * Rear delt fly: hinged forward about 60° with a flat back and soft knees, the dumbbells hanging
+ * under the chest, palms in; the arms rise straight out to the sides until in line with the
+ * shoulders, palms ending down, the elbows' soft bend held.
+ */
+export const REAR: RaiseSpec = { bottom: 6, top: 80, plane: 0, elbow: 18, lean: 1.05, lead: 0.3, knee: 22, neck: -0.14, topLabel: 'Arms out' };
+
 const X = new Vector3(1, 0, 0);
 const UP = new Vector3(0, 1, 0);
 const D2R = Math.PI / 180;
@@ -57,28 +77,28 @@ interface Fit {
 }
 
 /** The plane the arm moves in, for a side (1 = left): its outward direction and its normal (forward-ish). */
-function planeOf(s: number) {
-  const a = RAISE.plane * D2R;
+function planeOf(s: number, spec: RaiseSpec = LATERAL) {
+  const a = spec.plane * D2R;
   return { out: new Vector3(s * Math.cos(a), 0, Math.sin(a)), normal: new Vector3(-s * Math.sin(a), 0, Math.cos(a)) };
 }
 
 /** The upper arm's direction (from the shoulder) at a point of the raise. */
-export function upperArmDir(s: number, p: number): Vector3 {
-  const th = (RAISE.bottom + (RAISE.top - RAISE.bottom) * p) * D2R;
-  return planeOf(s).out.multiplyScalar(Math.sin(th)).addScaledVector(UP, -Math.cos(th)).normalize();
+export function upperArmDir(s: number, p: number, spec: RaiseSpec = LATERAL): Vector3 {
+  const th = (spec.bottom + (spec.top - spec.bottom) * p) * D2R;
+  return planeOf(s, spec).out.multiplyScalar(Math.sin(th)).addScaledVector(UP, -Math.cos(th)).normalize();
 }
 
 /** Where each hand holds, from where the shoulders are: the upper arm on its line, the forearm bent a little forward of it. */
-function arms(model: HumanModel, shoulders: [Vector3, Vector3], p: number): BodyGoal['arms'] {
+function arms(model: HumanModel, shoulders: [Vector3, Vector3], p: number, spec: RaiseSpec): BodyGoal['arms'] {
   const R = rigOf(model);
   return [0, 1].map((i) => {
     const s = i === 0 ? 1 : -1;
-    const { normal } = planeOf(s);
-    const u = upperArmDir(s, p);
+    const { normal } = planeOf(s, spec);
+    const u = upperArmDir(s, p, spec);
     // The point of the elbow faces back, turning up a little as the arm rises ("lead with the elbows").
-    const point = normal.clone().negate().addScaledVector(UP, 0.35 * smoother(p)).normalize();
+    const point = normal.clone().negate().addScaledVector(UP, spec.lead * smoother(p)).normalize();
     const bendTo = point.clone().negate().addScaledVector(u, point.dot(u)).normalize();
-    const b = RAISE.elbow * D2R;
+    const b = spec.elbow * D2R;
     const df = u.clone().multiplyScalar(Math.cos(b)).addScaledVector(bendTo, Math.sin(b)).normalize();
     const elbow = shoulders[i].clone().addScaledVector(u, R.len.upperArm);
     const wrist = elbow.clone().addScaledVector(df, R.len.forearm);
@@ -88,7 +108,7 @@ function arms(model: HumanModel, shoulders: [Vector3, Vector3], p: number): Body
   }) as BodyGoal['arms'];
 }
 
-function goalFor(model: HumanModel, pelvis: Vector3, p: number): BodyGoal {
+function goalFor(model: HumanModel, pelvis: Vector3, p: number, spec: RaiseSpec): BodyGoal {
   const leg = (s: number) => ({
     sole: new Vector3(s * FEET.half, 0, 0),
     toes: new Vector3(s * FEET.out, 0, 1),
@@ -96,9 +116,9 @@ function goalFor(model: HumanModel, pelvis: Vector3, p: number): BodyGoal {
   });
   const g: BodyGoal = {
     pelvis: pelvis.clone(),
-    orient: axisAngle(X, LEAN),
+    orient: axisAngle(X, spec.lean),
     spine: [0, 0, 0, 0, 0],
-    neck: 0.02,
+    neck: spec.neck ?? 0.02,
     head: 0,
     retract: 0.06,
     // The shoulders held down, more so as the arms rise, so the traps don't take over.
@@ -112,7 +132,7 @@ function goalFor(model: HumanModel, pelvis: Vector3, p: number): BodyGoal {
   // The shoulders shift a little with the arms: settle them, then place the arms.
   for (let it = 0; it < 3; it++) {
     const s = solveBody(model, g);
-    g.arms = arms(model, [s.joints['shoulder.L'], s.joints['shoulder.R']], p);
+    g.arms = arms(model, [s.joints['shoulder.L'], s.joints['shoulder.R']], p, spec);
   }
   return g;
 }
@@ -136,22 +156,23 @@ function bellsOf(f: Pick<Fit, 'centre'>, g: BodyGoal): Vector3[] {
   return g.arms.map((a) => a.grip.clone().addScaledVector(a.axis.clone().normalize(), f.centre));
 }
 
-const fitCache = new WeakMap<HumanModel, Fit>();
+const fitCache = new Map<RaiseSpec, WeakMap<HumanModel, Fit>>();
 
-export function fitLateralRaise(model: HumanModel): Fit {
-  const hit = fitCache.get(model);
+export function fitLateralRaise(model: HumanModel, spec: RaiseSpec = LATERAL): Fit {
+  if (!fitCache.has(spec)) fitCache.set(spec, new WeakMap());
+  const hit = fitCache.get(spec)!.get(model);
   if (hit) return hit;
   const f: Fit = { pelvisY: 0.95, z: 0, centre: 0 };
-  // Knees almost straight (about 4°).
+  // Knees almost straight (about 4°), or at the spec's bend.
   let lo = 0.7, hi = 1.2;
   for (let it = 0; it < 20; it++) {
     const y = (lo + hi) / 2;
-    if (solveBody(model, goalFor(model, new Vector3(0, y, 0), 0)).knee[0] > 4) lo = y; else hi = y;
+    if (solveBody(model, goalFor(model, new Vector3(0, y, spec.knee ? -0.1 * spec.lean : 0), 0, spec)).knee[0] > (spec.knee ?? 4)) lo = y; else hi = y;
   }
   f.pelvisY = lo;
   // The middle of the hand along the handle: the hand's span round the handle, halved.
   {
-    const g = goalFor(model, new Vector3(0, f.pelvisY, 0), 0);
+    const g = goalFor(model, new Vector3(0, f.pelvisY, 0), 0, spec);
     const s = solveBody(model, g), R = rigOf(model);
     const hand = verticesOf(model, ['hand', 'fingers', 'fingerTips', 'fingerEnds', 'thumb'].map((n) => R.bone[n + '.L']), 0.1);
     const w = skinVertices(model, s.matrices, hand);
@@ -168,60 +189,93 @@ export function fitLateralRaise(model: HumanModel): Fit {
   // the feet. The body does not sway with the dumbbells (that would be the swinging the guide
   // warns against): the shift is a few centimetres, well inside the feet.
   const STEPS = 6;
-  for (let it = 0; it < 4; it++) {
-    let off = 0;
-    for (let j = 0; j <= STEPS; j++) {
-      const g = goalFor(model, new Vector3(0, f.pelvisY, f.z), j / STEPS);
-      const s = solveBody(model, g);
-      off += midFeet(s).z - systemCentre(s, bellsOf(f, g)).z;
+  const balance = () => {
+    for (let it = 0; it < 4; it++) {
+      let off = 0;
+      for (let j = 0; j <= STEPS; j++) {
+        const g = goalFor(model, new Vector3(0, f.pelvisY, f.z), j / STEPS, spec);
+        const s = solveBody(model, g);
+        off += midFeet(s).z - systemCentre(s, bellsOf(f, g)).z;
+      }
+      f.z += off / (STEPS + 1);
     }
-    f.z += off / (STEPS + 1);
+  };
+  balance();
+  // With bent knees, the knees' bend and the balance depend on each other: settle them together.
+  if (spec.knee) {
+    for (let round = 0; round < 4; round++) {
+      let klo = 0.6, khi = 1.1;
+      for (let it = 0; it < 20; it++) {
+        const y = (klo + khi) / 2;
+        if (solveBody(model, goalFor(model, new Vector3(0, y, f.z), 0, spec)).knee[0] > spec.knee) klo = y; else khi = y;
+      }
+      f.pelvisY = klo;
+      balance();
+    }
   }
-  fitCache.set(model, f);
+  fitCache.get(spec)!.set(model, f);
   return f;
 }
 
-export function frameAt(model: HumanModel, p: number): ClipFrame {
-  const f = fitLateralRaise(model);
-  const body = goalFor(model, new Vector3(0, f.pelvisY, f.z), p);
+export function frameAt(model: HumanModel, p: number, spec: RaiseSpec = LATERAL): ClipFrame {
+  const f = fitLateralRaise(model, spec);
+  const body = goalFor(model, new Vector3(0, f.pelvisY, f.z), p, spec);
   const at = bellsOf(f, body);
   return { body, props: { dumbbells: body.arms.map((a, i) => ({ at: at[i], axis: a.axis.clone().normalize() })) } };
 }
 
-export const lateralRaise: Clip = {
-  id: 'ex-lateral',
-  seconds: 3.2,
-  equipment: ['dumbbells'],
-  kit: { dumbbell: LIGHT_DUMBBELL },
-  aspect: 6 / 5,
-  phases: [
-    { until: PHASES.bottom, label: 'Arms down' },
-    { until: PHASES.up, label: 'Raising' },
-    { until: PHASES.top, label: 'Shoulder height' },
-    { until: PHASES.down, label: 'Lowering' },
-    { until: 1, label: 'Arms down' },
-  ],
-  fov: 30,
-  views: {
-    // In front and to one side, a little above: both arms' arc out to shoulder height reads,
-    // and the near arm is not hidden behind the body.
-    threeQuarter: { azimuth: [[30, 65]], elevation: [5, 25], preferElevation: 12, preferAzimuth: [48] },
-    side: { azimuth: [[-10, 10]], elevation: [0, 20], preferElevation: 6, preferAzimuth: [0] },
-    front: { azimuth: [[80, 100]], elevation: [0, 20], preferElevation: 6, preferAzimuth: [90] },
-  },
-  occluders(): Occluder[] {
-    return [];
-  },
-  extent(frame: ClipFrame): Vector3[] {
-    const pts: Vector3[] = [];
-    for (const d of frame.props.dumbbells ?? []) {
-      const half = LIGHT_DUMBBELL.handle / 2 + LIGHT_DUMBBELL.headW;
-      for (const s of [-1, 1]) pts.push(d.at.clone().addScaledVector(d.axis, s * half));
-    }
-    return pts;
-  },
-  prepare(model: HumanModel): PreparedClip {
-    fitLateralRaise(model);
-    return { sample: (t: number) => frameAt(model, raiseAt(t)) };
-  },
-};
+function raiseClip(id: string, spec: RaiseSpec, views: Clip['views']): Clip {
+  return {
+    id,
+    seconds: 3.2,
+    equipment: ['dumbbells'],
+    kit: { dumbbell: LIGHT_DUMBBELL },
+    aspect: 6 / 5,
+    phases: [
+      { until: PHASES.bottom, label: 'Arms down' },
+      { until: PHASES.up, label: 'Raising' },
+      { until: PHASES.top, label: spec.topLabel ?? 'Shoulder height' },
+      { until: PHASES.down, label: 'Lowering' },
+      { until: 1, label: 'Arms down' },
+    ],
+    fov: 30,
+    views,
+    occluders(): Occluder[] {
+      return [];
+    },
+    extent(frame: ClipFrame): Vector3[] {
+      const pts: Vector3[] = [];
+      for (const d of frame.props.dumbbells ?? []) {
+        const half = LIGHT_DUMBBELL.handle / 2 + LIGHT_DUMBBELL.headW;
+        for (const s of [-1, 1]) pts.push(d.at.clone().addScaledVector(d.axis, s * half));
+      }
+      return pts;
+    },
+    prepare(model: HumanModel): PreparedClip {
+      fitLateralRaise(model, spec);
+      return { sample: (t: number) => frameAt(model, raiseAt(t), spec) };
+    },
+  };
+}
+
+export const lateralRaise = raiseClip('ex-lateral', LATERAL, {
+  // In front and to one side, a little above: both arms' arc out to shoulder height reads,
+  // and the near arm is not hidden behind the body.
+  threeQuarter: { azimuth: [[30, 65]], elevation: [5, 25], preferElevation: 12, preferAzimuth: [48] },
+  side: { azimuth: [[-10, 10]], elevation: [0, 20], preferElevation: 6, preferAzimuth: [0] },
+  front: { azimuth: [[80, 100]], elevation: [0, 20], preferElevation: 6, preferAzimuth: [90] },
+});
+
+export const frontRaise = raiseClip('ex-front-raise', FRONT, {
+  // From in front and to one side: the arms' arc forward to shoulder height reads against the body.
+  threeQuarter: { azimuth: [[25, 60]], elevation: [5, 25], preferElevation: 12, preferAzimuth: [40] },
+  side: { azimuth: [[-10, 10]], elevation: [0, 20], preferElevation: 6, preferAzimuth: [0] },
+  front: { azimuth: [[75, 105]], elevation: [5, 25], preferElevation: 12, preferAzimuth: [90] },
+});
+
+export const rearDeltFly = raiseClip('ex-rear-delt', REAR, {
+  // In front and to one side, from a little above: both arms sweep out from under the chest.
+  threeQuarter: { azimuth: [[30, 65]], elevation: [12, 35], preferElevation: 24, preferAzimuth: [45] },
+  side: { azimuth: [[-10, 10]], elevation: [0, 25], preferElevation: 10, preferAzimuth: [0] },
+  front: { azimuth: [[75, 105]], elevation: [10, 35], preferElevation: 22, preferAzimuth: [90] },
+});

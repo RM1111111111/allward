@@ -39,8 +39,9 @@ describe('human figure data', () => {
     }
     // Parents always come before their children (the solver relies on it).
     model.bones.forEach((b, i) => expect(b.parent).toBeLessThan(i));
-    // 30 driven bones plus a twist bone in each forearm and an end-joint bone in each hand.
-    expect(model.bones.length).toBe(34);
+    // 30 driven bones plus a twist bone in each forearm, an end-joint bone in each hand, and
+    // the toes of each foot (split off at the ball).
+    expect(model.bones.length).toBe(36);
   });
 
   test('every muscle the guides name (except heart & lungs) has a region on the body', () => {

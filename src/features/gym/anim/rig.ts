@@ -99,6 +99,11 @@ export interface LegGoal {
   ankle?: Vector3;
   /** A raised foot: how far the toes are pulled up from flat (radians; negative points them). */
   footPitch?: number;
+  /**
+   * A planted foot up on its toes: how far the heel is raised (radians), the foot turning about
+   * the ball while the toes stay flat where they were (`sole` is the flat foot's point under the ankle).
+   */
+  heelRaise?: number;
 }
 
 export interface BodyGoal {
@@ -428,9 +433,17 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     // A flat foot: the rest foot (flat, standing) turned about the vertical to point the toes.
     // A raised foot is then pitched about its own across axis (toes up for positive).
     const toes = goal.toes.clone(); toes.y = 0; toes.normalize();
-    let qFoot = new Quaternion().setFromUnitVectors(R.footFwd[i], toes);
+    const qFlat = new Quaternion().setFromUnitVectors(R.footFwd[i], toes);
+    let qFoot = qFlat.clone();
     if (goal.footPitch) qFoot = axisAngle(new Vector3().crossVectors(toes, Y), goal.footPitch).multiply(qFoot);
-    const ankle = goal.ankle?.clone() ?? goal.sole.clone().add(R.ankleAbove[i].clone().multiplyScalar(k));
+    let ankle = goal.ankle?.clone() ?? goal.sole.clone().add(R.ankleAbove[i].clone().multiplyScalar(k));
+    if (goal.heelRaise && !goal.ankle) {
+      // Up on the toes: the foot turns about the ball, which stays where the flat foot put it.
+      const ball = R.lm('toe' + sd).sub(R.lm('ankle' + sd)).applyQuaternion(qFlat).multiplyScalar(k).add(ankle);
+      const lift = axisAngle(new Vector3().crossVectors(toes, Y), -goal.heelRaise);
+      qFoot = lift.clone().multiply(qFlat);
+      ankle = ankle.sub(ball).applyQuaternion(lift).add(ball);
+    }
     const ik = twoBone(root, ankle, R.len.thigh, R.len.shin, goal.knee);
     const dt = ik.mid.clone().sub(root).normalize(), ds = ik.end.clone().sub(ik.mid).normalize();
     // Rest hinge n0 = cross(thigh, shin) with the knee bulging forward, towards the pole: the same sense.
@@ -440,13 +453,16 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const qShin = aim(s0, n0, ds, hinge);
     set('shin' + sd, qShin);
     set('foot' + sd, qFoot);
+    const toeBone = bone['toes' + sd];
+    if (toeBone !== undefined) set('toes' + sd, goal.heelRaise && !goal.ankle ? qFlat : qFoot);
     out.knee[i] = deg(dt.angleTo(ds));
     out.ankle[i] = angleOf(qShin.clone().invert().multiply(qFoot));
     out.joints['hip' + sd] = root;
     out.joints['knee' + sd] = ik.mid;
     out.joints['ankle' + sd] = ik.end;
     out.joints['heel' + sd] = R.lm('heel' + sd).applyMatrix4(M[bone['foot' + sd]]);
-    out.joints['toe' + sd] = R.lm('toeTip' + sd).applyMatrix4(M[bone['foot' + sd]]);
+    out.joints['toe' + sd] = R.lm('toeTip' + sd).applyMatrix4(M[toeBone ?? bone['foot' + sd]]);
+    out.joints['ball' + sd] = R.lm('toe' + sd).applyMatrix4(M[bone['foot' + sd]]);
   });
 
   // Anything not set follows its parent.
@@ -486,6 +502,8 @@ export function skinVertices(model: HumanModel, matrices: Float32Array, verts: A
 /** Vertices mostly carried by the given bones (weight ≥ min). */
 export function verticesOf(model: HumanModel, bones: number[], min = 0.5): Uint32Array {
   const set = new Set(bones);
+  // A foot includes its toes (split off at the ball so a heel can rise; see humanData.ts).
+  model.bones.forEach((b, i) => { if (b.name.startsWith('toes.') && set.has(b.parent)) set.add(i); });
   const out: number[] = [];
   for (let v = 0; v < model.vertices; v++) {
     let w = 0;
