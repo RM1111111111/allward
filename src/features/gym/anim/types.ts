@@ -55,6 +55,8 @@ export interface PropState {
   /** A rowing machine: the seat's middle (depth, m), the handle's middle (world, m), and the machine's ends (for the camera). */
   erg?: { seatZ: number; handle: Vector3; ends: [Vector3, Vector3] };
   /** A skipping rope: each handle's middle and line (towards its top) [left, right], and the rope's points from the left handle's end to the right's (world, m). */
+  /** A treadmill's belt: how far it has run (m), for its markings to move with it. */
+  treadmill?: { belt: number };
   jumpRope?: { handles: [{ at: Vector3; axis: Vector3 }, { at: Vector3; axis: Vector3 }]; rope: Vector3[] };
 }
 
@@ -143,6 +145,8 @@ export interface KitLayout {
    * (its axle's height and depth, its radius; the chain leaves it at the handle's height); the
    * handle's half-length and radius.
    */
+  /** A treadmill along z: the belt's top `deckY` high, from z0 (back) to z1 (front), `width` across. */
+  treadmill?: { deckY: number; z0: number; z1: number; width: number };
   erg?: {
     seatTop: number; seatLen: number; seatWidth: number; seatThick: number; railZ0: number;
     foot: { y: number; z: number; tilt: number; half: number; strapAlong: number; strapUp: number };
@@ -170,7 +174,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope' | 'treadmill';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

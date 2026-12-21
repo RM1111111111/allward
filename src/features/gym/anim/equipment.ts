@@ -1317,3 +1317,45 @@ export function skippingRope(m: KitMaterials, n: number): Group {
   };
   return g;
 }
+
+/**
+ * A treadmill: a deck on a low frame with side rails, the belt (its cross markings run back with
+ * it, `update(props)`), a motor hood at the front, and uprights to a console with handrails.
+ */
+export function treadmill(m: KitMaterials, l: NonNullable<KitLayout['treadmill']>): Group {
+  const g = new Group();
+  const len = l.z1 - l.z0, zc = (l.z0 + l.z1) / 2, half = l.width / 2;
+  // The frame and the side rails, the belt's top just above them.
+  g.add(tube(m.frame, l.width + 0.16, l.deckY - 0.05, len + 0.1, 0, (l.deckY - 0.05) / 2 + 0.01, zc));
+  for (const x of [-1, 1]) g.add(tube(m.frame, 0.07, 0.035, len + 0.1, x * (half + 0.045), l.deckY + 0.004, zc));
+  g.add(tube(m.rubber, l.width, 0.03, len, 0, l.deckY - 0.015, zc));
+  for (const z of [l.z0 + 0.05, l.z1 - 0.05]) for (const x of [-1, 1]) g.add(tube(m.rubber, 0.08, 0.012, 0.08, x * (half + 0.03), 0.006, z));
+  // The belt's markings: thin strips across, a fixed spacing apart, moving back with the belt.
+  const gap = 0.16, n = Math.floor(len / gap);
+  const strips = Array.from({ length: n }, () => tube(m.frame, l.width - 0.04, 0.002, 0.01, 0, l.deckY + 0.001, 0));
+  g.add(...strips);
+  // The motor hood, the uprights and the console with its handrails.
+  const hood = l.z1 + 0.14;
+  g.add(tube(m.frame, l.width + 0.16, 0.14, 0.3, 0, l.deckY + 0.02, hood));
+  const top = new Vector3(0, 1.2, l.z1 + 0.28);
+  for (const x of [-1, 1]) {
+    g.add(strut(m.frame, new Vector3(x * (half + 0.05), l.deckY + 0.05, hood + 0.1), new Vector3(x * (half + 0.03), top.y - 0.05, top.z), 0.05));
+    g.add(strut(m.steel, new Vector3(x * (half + 0.04), 1.0, top.z - 0.02), new Vector3(x * (half + 0.04), 1.0, top.z - 0.3), 0.03));
+    g.add(strut(m.steel, new Vector3(x * (half + 0.04), 1.0, top.z - 0.3), new Vector3(x * (half + 0.04), 0.93, top.z - 0.34), 0.03));
+  }
+  const console_ = new Group();
+  console_.add(tube(m.frame, l.width + 0.12, 0.2, 0.06, 0, 0, 0));
+  console_.add(tube(m.rubber, l.width - 0.1, 0.13, 0.004, 0, 0.01, -0.031));
+  console_.position.copy(top);
+  console_.rotation.x = 0.5;
+  g.add(console_);
+  g.userData.update = (props: PropState) => {
+    const b = props.treadmill?.belt ?? 0;
+    strips.forEach((st, k) => {
+      const z = l.z1 - ((k * gap + b) % (n * gap)) - 0.02;
+      st.position.z = z;
+    });
+  };
+  g.userData.update({ treadmill: { belt: 0 } });
+  return g;
+}

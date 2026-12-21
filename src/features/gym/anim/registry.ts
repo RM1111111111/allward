@@ -48,6 +48,7 @@ import { russianTwist } from './clips/russianTwist';
 import { kettlebellSwing } from './clips/kettlebellSwing';
 import { rowingMachine } from './clips/rowingMachine';
 import { jumpRope } from './clips/jumpRope';
+import { treadmillRun } from './clips/treadmillRun';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -333,6 +334,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'A handle upright in each fist (fixed, 2 mm), elbows by the sides; the wrists turn the rope in small circles.',
     start: 'Landing on the balls of the feet, heels off the floor, the rope coming over the head.',
   },
+  'ex-run': {
+    clip: treadmillRun, asset: 'src/features/gym/anim/clips/treadmillRun.ts', verifiedOn: '2026-12-21',
+    grip: 'No handrails: hands loosely closed, arms swinging; each foot goes back with the belt while it is on it.',
+    start: 'The left foot landing under the body, the right leg folded behind.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -385,7 +391,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
-  'ex-run': ['Treadmill model; captured motion recommended for running (airborne phase)'],
   'ex-bike': ['Stationary bike model'],
 };
 
