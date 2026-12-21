@@ -154,7 +154,9 @@ export function describeClipBasics(c: SuiteContext, o: ClipSuite) {
       expect(a.clip).toBe(o.clip);
       expect(a.primary).toEqual(o.primary);
       expect(a.secondary).toEqual(o.secondary);
-      for (const m of [...a.primary, ...a.secondary]) expect(model.muscles[m]?.index.length).toBeGreaterThan(100);
+      // (The heart and lungs, for cardio, are not drawn on the figure: the guide names them in words.)
+      for (const m of [...a.primary, ...a.secondary]) if (m !== 'heart') expect(model.muscles[m]?.index.length).toBeGreaterThan(100);
+      expect([...a.primary, ...a.secondary].filter((m) => m !== 'heart').length).toBeGreaterThan(0);
     });
   });
 }

@@ -99,6 +99,8 @@ export interface LegGoal {
   ankle?: Vector3;
   /** A raised foot: how far the toes are pulled up from flat (radians; negative points them). */
   footPitch?: number;
+  /** A raised foot: the toes' own pitch from flat (radians), when they stay flat on a surface the heel lifts off; else they follow the foot. */
+  toesPitch?: number;
   /**
    * A planted foot up on its toes: how far the heel is raised (radians), the foot turning about
    * the ball while the toes stay flat where they were (`sole` is the flat foot's point under the ankle).
@@ -465,7 +467,9 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     set('shin' + sd, qShin);
     set('foot' + sd, qFoot);
     const toeBone = bone['toes' + sd];
-    if (toeBone !== undefined) set('toes' + sd, goal.heelRaise && !goal.ankle ? qFlat : qFoot);
+    const qToes = goal.heelRaise && !goal.ankle ? qFlat
+      : goal.ankle && goal.toesPitch !== undefined ? axisAngle(new Vector3().crossVectors(toes, Y), goal.toesPitch).multiply(qFlat) : qFoot;
+    if (toeBone !== undefined) set('toes' + sd, qToes);
     out.knee[i] = deg(dt.angleTo(ds));
     out.ankle[i] = angleOf(qShin.clone().invert().multiply(qFoot));
     out.joints['hip' + sd] = root;

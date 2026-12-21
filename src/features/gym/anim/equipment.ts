@@ -1191,3 +1191,96 @@ export function disposeGroup(g: Group) {
     (o.userData.solid as Material | undefined)?.userData.ghost?.dispose();
   });
 }
+
+/**
+ * An indoor rower along z: a monorail on a back foot and the front legs, the seat on a carriage
+ * that slides along it, two angled footplates with heel cups and straps, the flywheel housing
+ * (a round cage with a cover) at the front with the monitor on its arm, the chain from the
+ * housing to the handle, and the handle (a bar with rubber grips at its ends). `update(props)`
+ * slides the seat and moves the handle and chain.
+ */
+const placed = (o: Mesh, x: number, y: number, z: number) => { o.position.set(x, y, z); return o; };
+
+export function rowingMachine(m: KitMaterials, l: NonNullable<KitLayout['erg']>): Group {
+  const g = new Group();
+  const h = l.housing, railTop = l.seatTop - l.seatThick - 0.05, railZ1 = h.z - 0.1;
+  // The rail: a wide beam, a back foot with rubber pads, and the front legs under the housing.
+  g.add(tube(m.frame, 0.1, 0.06, railZ1 - l.railZ0, 0, railTop - 0.03, (l.railZ0 + railZ1) / 2));
+  g.add(tube(m.steel, 0.05, 0.004, railZ1 - l.railZ0 - 0.04, 0, railTop + 0.002, (l.railZ0 + railZ1) / 2));
+  g.add(strut(m.frame, new Vector3(0, 0.03, l.railZ0 + 0.04), new Vector3(0, railTop - 0.05, l.railZ0 + 0.05), 0.06));
+  g.add(tube(m.frame, 0.46, 0.04, 0.07, 0, 0.02, l.railZ0 + 0.04));
+  for (const x of [-0.2, 0.2]) g.add(tube(m.rubber, 0.06, 0.012, 0.08, x, 0.006, l.railZ0 + 0.04));
+  const legZ = h.z - 0.02;
+  g.add(strut(m.frame, new Vector3(0, railTop - 0.05, legZ - 0.25), new Vector3(0, 0.05, legZ), 0.07));
+  g.add(tube(m.frame, 0.56, 0.05, 0.08, 0, 0.025, legZ));
+  for (const x of [-0.25, 0.25]) g.add(tube(m.rubber, 0.06, 0.012, 0.09, x, 0.006, legZ));
+  // The seat on its carriage (moves).
+  const seat = new Group();
+  const cushion = pad(m.pad, l.seatWidth, l.seatLen, l.seatThick, 0.04, 0.015);
+  cushion.position.y = l.seatTop - l.seatThick;
+  seat.add(cushion);
+  seat.add(tube(m.frame, 0.16, 0.035, l.seatLen - 0.08, 0, railTop + 0.03, 0));
+  for (const z of [-0.08, 0.08]) seat.add(placed(xCyl(m.rubber, 0.018, -0.07, 0.07, 16), 0, railTop + 0.02, z));
+  g.add(seat);
+  // The footplates: square to the soles, heel cups, straps over the forefoot; on a frame from the rail.
+  const plates = new Group();
+  const tilt = l.foot.tilt;
+  for (const s of [-1, 1]) {
+    const x = s * l.foot.half;
+    plates.add(tube(m.frame, 0.13, 0.33, 0.02, x, 0.02, -0.01));
+    plates.add(tube(m.rubber, 0.11, 0.3, 0.005, x, 0.02, 0.0025));
+    plates.add(tube(m.frame, 0.13, 0.03, 0.06, x, -0.135, 0.03));
+    // The strap: a band across the foot, its ends down to the plate's edges.
+    const up = l.foot.strapUp, along = l.foot.strapAlong;
+    plates.add(tube(m.rubber, 0.12, 0.04, 0.008, x, along, up));
+    for (const e of [-1, 1]) plates.add(tube(m.rubber, 0.008, 0.04, up, x + e * 0.06, along, up / 2));
+  }
+  plates.add(tube(m.frame, l.foot.half * 2 + 0.13, 0.04, 0.03, 0, -0.08, -0.035));
+  plates.position.set(0, l.foot.y, l.foot.z);
+  plates.rotation.x = -(Math.PI / 2 + tilt);
+  g.add(plates);
+  const back = new Vector3(0, Math.cos(tilt), -Math.sin(tilt)).multiplyScalar(-0.05);
+  g.add(strut(m.frame, new Vector3(0, railTop - 0.02, l.foot.z + 0.08), new Vector3(0, l.foot.y, l.foot.z).add(back), 0.05));
+  // The flywheel housing: a round cover turned about x with slatted vents on each face, a rim and the axle's hub.
+  const rim = new Mesh(new TorusGeometry(h.r, 0.02, 12, 48), m.frame);
+  rim.rotation.y = Math.PI / 2;
+  rim.position.set(0, h.y, h.z);
+  g.add(shadowed(rim));
+  g.add(placed(xCyl(m.rubber, h.r - 0.005, -0.09, 0.09, 48), 0, h.y, h.z));
+  for (const x of [-0.092, 0.092]) {
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2, slat = tube(m.frame, 0.006, h.r * 0.55, 0.018, x, 0, 0);
+      slat.position.set(x, h.y + Math.cos(a) * h.r * 0.55, h.z + Math.sin(a) * h.r * 0.55);
+      slat.rotation.x = -a;
+      g.add(slat);
+    }
+    g.add(placed(xCyl(m.brushed, 0.055, x - 0.012, x + 0.012, 24), 0, h.y, h.z));
+  }
+  g.add(strut(m.frame, new Vector3(0, railTop - 0.04, railZ1 - 0.05), new Vector3(0, h.y - h.r * 0.6, h.z - h.r * 0.6), 0.07));
+  // The monitor on its arm, angled to the rower.
+  const armBase = new Vector3(0, h.y + h.r * 0.8, h.z - h.r * 0.4), armTop = new Vector3(0, h.y + h.r + 0.42, h.z - 0.3);
+  g.add(strut(m.frame, armBase, armTop, 0.035));
+  const screen = new Group();
+  screen.add(tube(m.frame, 0.22, 0.17, 0.04, 0, 0, 0));
+  screen.add(tube(m.rubber, 0.17, 0.12, 0.004, 0, 0.005, -0.021));
+  screen.position.copy(armTop).add(new Vector3(0, 0.05, -0.02));
+  screen.rotation.x = 0.35;
+  g.add(screen);
+  // The chain (from the housing's mouth) and the handle.
+  const mouth = new Vector3(0, 0, 0);
+  const chain = stretchRod(m.brushed, 0.005);
+  const bar = stretchRod(m.frame, l.handle.r * 0.8);
+  const grips = [0, 1].map(() => stretchRod(m.rubber, l.handle.r));
+  g.add(chain, bar, ...grips);
+  g.userData.update = (props: PropState) => {
+    const e = props.erg;
+    if (!e) return;
+    seat.position.z = e.seatZ;
+    mouth.set(0, e.handle.y, h.z - Math.sqrt(Math.max(0, h.r * h.r - (e.handle.y - h.y) ** 2)));
+    stretch(chain, mouth, e.handle);
+    const L = new Vector3(l.handle.half, 0, 0);
+    stretch(bar, e.handle.clone().sub(L), e.handle.clone().add(L));
+    [1, -1].forEach((s, i) => stretch(grips[i], e.handle.clone().add(new Vector3(s * 0.12, 0, 0)), e.handle.clone().add(new Vector3(s * (l.handle.half + 0.005), 0, 0))));
+  };
+  return g;
+}

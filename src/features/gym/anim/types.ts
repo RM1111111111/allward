@@ -52,6 +52,8 @@ export interface PropState {
   ball?: { at: Vector3; turn: Quaternion };
   /** A kettlebell: its ball's centre (world, m), and the way from the ball to the handle. */
   kettlebell?: { at: Vector3; up: Vector3 };
+  /** A rowing machine: the seat's middle (depth, m), the handle's middle (world, m), and the machine's ends (for the camera). */
+  erg?: { seatZ: number; handle: Vector3; ends: [Vector3, Vector3] };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -131,6 +133,20 @@ export interface KitLayout {
    * the sled's rails at `rail`, the footplate's face at plate0 + travel along them, its centre
    * at travel 0, the travel at the top and the bottom; the head rest's face and middle; the handles beside the seat.
    */
+  /**
+   * A rowing machine along z: the sliding seat (`seatTop` high, its pad's size), the rail from
+   * `railZ0` forward to the housing; the footplates (their face's middle at `foot.y`, `foot.z`,
+   * tipped back `foot.tilt` from flat, a plate each side of x = 0 `foot.half` out) with a strap
+   * `strapAlong` up the plate from the face's middle and `strapUp` off it; the flywheel housing
+   * (its axle's height and depth, its radius; the chain leaves it at the handle's height); the
+   * handle's half-length and radius.
+   */
+  erg?: {
+    seatTop: number; seatLen: number; seatWidth: number; seatThick: number; railZ0: number;
+    foot: { y: number; z: number; tilt: number; half: number; strapAlong: number; strapUp: number };
+    housing: { y: number; z: number; r: number };
+    handle: { half: number; r: number };
+  };
   legPress?: {
     recline: number; seatRise: number; rail: number; back: number; seat: number;
     headRest: number; headUp: number;
@@ -152,7 +168,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
