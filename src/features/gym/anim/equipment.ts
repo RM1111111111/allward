@@ -710,6 +710,98 @@ export function cableColumn(m: KitMaterials, l: NonNullable<KitLayout['cable']>)
   return g;
 }
 
+/** A thin rod (unit length along y) to stretch between two points each frame. */
+function stretchRod(mat: Material, r: number): Mesh {
+  const m = new Mesh(new CylinderGeometry(r, r, 1, 12), mat);
+  m.castShadow = true;
+  return m;
+}
+
+/**
+ * A seated cable row station: a long low seat on a floor beam, an angled footplate in front,
+ * a low pulley beyond it and the weight tower at the far end; the cable runs from the pulley to
+ * a close-grip (V) handle held by the lifter, and the stack rises as the cable is drawn out.
+ */
+export function rowStation(m: KitMaterials, l: NonNullable<KitLayout['row']>): Group {
+  const g = new Group();
+  const towerZ = l.pulleyZ + 0.32, top = 1.75, s = 0.07;
+  // The floor beam, from behind the seat to the tower.
+  const z0 = l.seatZ0 - 0.05, z1 = towerZ + 0.15;
+  g.add(tube(m.frame, 0.12, 0.06, z1 - z0, 0, 0.03, (z0 + z1) / 2));
+  for (const z of [z0 + 0.06, z1 - 0.06]) {
+    g.add(tube(m.frame, 0.5, 0.05, 0.07, 0, 0.025, z));
+    for (const x of [-0.23, 0.23]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, x, 0.006, z));
+  }
+  // The seat: a padded beam on two posts.
+  const thick = 0.08, len = l.seatZ1 - l.seatZ0, zc = (l.seatZ0 + l.seatZ1) / 2;
+  const seat = pad(m.pad, 0.32, len, thick);
+  seat.position.set(0, l.seatTop - thick, zc);
+  g.add(seat);
+  g.add(tube(m.frame, 0.2, 0.03, len - 0.1, 0, l.seatTop - thick - 0.015, zc));
+  for (const z of [l.seatZ0 + 0.12, l.seatZ1 - 0.12]) g.add(tube(m.frame, s, l.seatTop - thick - 0.06, s, 0, (l.seatTop - thick) / 2, z));
+  // The footplate, its face square to the soles, on a post from the beam.
+  const plate = new Group();
+  plate.add(tube(m.frame, l.foot.half * 2, 0.36, 0.02, 0, 0, -0.01));
+  for (const x of [-1, 1]) plate.add(tube(m.rubber, l.foot.half - 0.02, 0.3, 0.006, x * (l.foot.half / 2 + 0.005), 0, 0.002));
+  plate.add(tube(m.frame, l.foot.half * 2, 0.035, 0.05, 0, -0.18, -0.03));
+  plate.position.set(0, l.foot.y, l.foot.z);
+  plate.rotation.x = -(Math.PI / 2 + l.foot.tilt);
+  g.add(plate);
+  const back = new Vector3(0, Math.cos(l.foot.tilt), -Math.sin(l.foot.tilt)).multiplyScalar(-0.04);
+  g.add(strut(m.frame, new Vector3(0, 0.06, l.foot.z + 0.12), new Vector3(0, l.foot.y, l.foot.z).add(back), 0.06));
+  // The low pulley on its housing.
+  const at = new Vector3(0, l.pulleyY, l.pulleyZ);
+  g.add(tube(m.frame, 0.06, l.pulleyY - 0.06, 0.06, 0, (l.pulleyY - 0.06) / 2 + 0.03, l.pulleyZ + 0.06));
+  g.add(tube(m.brushed, 0.07, 0.12, 0.1, 0, l.pulleyY, l.pulleyZ + 0.04));
+  const wheel = pulleyWheel(m, 0.04);
+  wheel.position.copy(at);
+  g.add(wheel);
+  // The tower: two uprights joined at the top, the stack on guide rods between them.
+  for (const x of [-0.25, 0.25]) g.add(tube(m.frame, 0.05, top, 0.05, x, top / 2, towerZ));
+  g.add(tube(m.frame, 0.56, s, 0.12, 0, top, towerZ));
+  const plateH = 0.045, n = 14, stackBase = 0.07, rodTop = 1.3;
+  for (const x of [-0.13, 0.13]) {
+    const r = new Mesh(new CylinderGeometry(0.01, 0.01, rodTop - 0.05, 12), m.steel);
+    r.position.set(x, 0.05 + (rodTop - 0.05) / 2, towerZ);
+    g.add(shadowed(r));
+  }
+  g.add(tube(m.rubber, 0.3, 0.02, 0.14, 0, stackBase - 0.01, towerZ));
+  const lifted = new Group();
+  for (let i = 0; i < n; i++) (i >= n - 5 ? lifted : g).add(tube(m.plate, 0.3, plateH - 0.004, 0.14, 0, stackBase + plateH * (i + 0.5), towerZ));
+  const stackTop = stackBase + plateH * n;
+  lifted.add(tube(m.brushed, 0.024, 0.06, 0.024, 0, stackTop + 0.03, towerZ));
+  g.add(lifted);
+  // Cables: handle to pulley; on from the pulley to the tower and up it (fixed); down to the stack.
+  const run = cable(m.rubber), down = cable(m.rubber);
+  const behind = new Vector3(0, l.pulleyY, towerZ - 0.1), up = new Vector3(0, top - s / 2, towerZ - 0.1);
+  const fixed1 = cable(m.rubber), fixed2 = cable(m.rubber);
+  stretch(fixed1, at, behind);
+  stretch(fixed2, behind, up);
+  g.add(run, down, fixed1, fixed2);
+  // The V handle: a swivel clip, two rods to each grip's ends, and the rubber grips.
+  const clip = tube(m.brushed, 0.03, 0.03, 0.05, 0, 0, 0);
+  g.add(clip);
+  const rods = [0, 1, 2, 3].map(() => stretchRod(m.steel, 0.008));
+  const grips = [0, 1].map(() => stretchRod(m.rubber, 0.016));
+  g.add(...rods, ...grips);
+  g.userData.update = (props: PropState) => {
+    const v = props.vHandle;
+    if (!v) return;
+    clip.position.copy(v.clip);
+    stretch(run, at, v.clip);
+    const rise = Math.max(0, at.distanceTo(v.clip) - l.rest) / 2;
+    lifted.position.y = rise;
+    stretch(down, new Vector3(0, top - s / 2, towerZ), new Vector3(0, stackTop + 0.06 + rise, towerZ));
+    [0, 1].forEach((i) => {
+      const a = v.grips[i].clone().addScaledVector(v.axis[i], 0.065), b = v.grips[i].clone().addScaledVector(v.axis[i], -0.065);
+      stretch(grips[i], a, b);
+      stretch(rods[i * 2], v.clip, a);
+      stretch(rods[i * 2 + 1], v.clip, b);
+    });
+  };
+  return g;
+}
+
 /** A rotation taking local x, y, z to these (right-handed) world axes. */
 const basisQ = (x: Vector3, y: Vector3, z: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
 /** A steel tube of square section `w` from a to b. */

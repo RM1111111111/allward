@@ -39,6 +39,7 @@ import { crunch } from './clips/crunch';
 import { pushdown } from './clips/pushdown';
 import { facePull } from './clips/facePull';
 import { cableCrunch } from './clips/cableCrunch';
+import { seatedRow } from './clips/seatedRow';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -279,6 +280,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Rope on a high cable, fists beside the jaw with palms in and elbows in front, both hands fixed to its strands; knees and the tops of the feet on the mat.',
     start: 'Kneeling facing the column, thighs upright under the hips, trunk leaning forward a little.',
   },
+  'ex-seated-row': {
+    clip: seatedRow, asset: 'src/features/gym/anim/clips/seatedRow.ts', verifiedOn: '2026-12-21',
+    grip: 'Close-grip (V) handle, palms facing each other, both hands fixed to it; seated, feet on the footplate.',
+    start: 'Sitting tall on the seat, knees a little bent, arms straight out to the handle with the shoulders reaching forward.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -328,7 +334,6 @@ const VERIFIED: Record<string, ClipEntry> = {
  */
 const REQUIREMENTS: Record<string, string[]> = {
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
-  'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],

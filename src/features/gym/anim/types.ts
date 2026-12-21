@@ -40,6 +40,8 @@ export interface PropState {
    * enters the fist (thumb side) and its end knob past the little finger (world, m).
    */
   rope?: { clip: Vector3; via: [Vector3, Vector3]; ends: [Vector3, Vector3] };
+  /** A close-grip (V) row handle: where the cable hooks on, and each grip's middle and line [left, right] (world, m). */
+  vHandle?: { clip: Vector3; grips: [Vector3, Vector3]; axis: [Vector3, Vector3] };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -61,6 +63,12 @@ export interface KitLayout {
    * pulley at `pulleyY`; the cable's length from the pulley at rest (the stack resting).
    */
   cable?: { x: number; z: number; pulleyY: number; rest: number };
+  /**
+   * A seated cable row: a low seat (`seatTop` high, from seatZ0 to seatZ1), an angled footplate
+   * (its face's middle at `foot.y`, `foot.z`, tipped back `foot.tilt` radians from flat, `foot.half`
+   * wide each side), a low pulley at `pulleyY`, `pulleyZ`, and the cable's length from it at rest.
+   */
+  row?: { seatTop: number; seatZ0: number; seatZ1: number; foot: { y: number; z: number; tilt: number; half: number }; pulleyY: number; pulleyZ: number; rest: number };
   /** A dip station: two parallel bars along z at ±`half`, `y` high, centred on `z`, `len` long. */
   dipStation?: { y: number; z: number; half: number; r: number; len: number };
   /**
@@ -117,7 +125,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
