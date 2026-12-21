@@ -31,7 +31,8 @@ import { dumbbellRow } from './clips/dumbbellRow';
 import { frontRaise, lateralRaise, rearDeltFly } from './clips/lateralRaise';
 import { latPulldown } from './clips/latPulldown';
 import { legPress } from './clips/legPress';
-import { pullUp } from './clips/pullUp';
+import { chinUp, pullUp } from './clips/pullUp';
+import { hangingLegRaise } from './clips/hangingLegRaise';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -232,6 +233,16 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (2 mm).',
     start: 'Dead hang, arms straight, feet clear of the floor.',
   },
+  'ex-chinup': {
+    clip: chinUp, asset: 'src/features/gym/anim/clips/pullUp.ts', verifiedOn: '2026-12-21',
+    grip: 'Underhand, about shoulder-width, both hands fixed to the bar (2 mm).',
+    start: 'Dead hang, arms straight, feet clear of the floor.',
+  },
+  'ex-hlr': {
+    clip: hangingLegRaise, asset: 'src/features/gym/anim/clips/hangingLegRaise.ts', verifiedOn: '2026-12-21',
+    grip: 'Overhand, a little wider than the shoulders, both hands fixed to the bar (2 mm).',
+    start: 'Still, straight-armed hang, legs together and feet clear of the floor.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -282,7 +293,6 @@ const VERIFIED: Record<string, ClipEntry> = {
 const REQUIREMENTS: Record<string, string[]> = {
   'ex-dips': ['Dip station model'],
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
-  'ex-chinup': [],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
   'ex-face-pull': ['Cable station with a rope attachment'],
   'ex-pushdown': ['Cable station with a straight bar or rope'],
@@ -292,7 +302,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-leg-curl': ['Lying leg curl machine with a pad that follows the heels'],
   'ex-plank': [],
   'ex-crunch': [],
-  'ex-hlr': [],
   'ex-cable-crunch': ['Cable station with a rope attachment'],
   'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
   'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],
