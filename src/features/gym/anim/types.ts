@@ -1,4 +1,4 @@
-import type { Vector3 } from 'three';
+import type { Quaternion, Vector3 } from 'three';
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import type { BodyGoal } from './rig';
@@ -48,6 +48,8 @@ export interface PropState {
   roller?: Vector3;
   /** An ab wheel: the middle of its axle (world, m) and how far it has turned about x (radians, rolling forward). */
   wheel?: { at: Vector3; spin: number };
+  /** A medicine ball held in both hands: its centre (world, m) and how it is turned. */
+  ball?: { at: Vector3; turn: Quaternion };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -148,7 +150,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

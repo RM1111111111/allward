@@ -113,6 +113,12 @@ export interface BodyGoal {
   orient: Quaternion;
   /** Backward bend (extension) at each spine joint, spine05 (low) to spine01 (high), radians. */
   spine: [number, number, number, number, number];
+  /**
+   * Turn of the trunk about its own long axis (radians; positive turns the chest towards the
+   * figure's left), shared along the spine as a real one is: a little in the lower back, most
+   * of it through the upper back.
+   */
+  twist?: number;
   /** Neck and head nod (positive = chin down), radians. */
   neck: number;
   head: number;
@@ -178,6 +184,9 @@ export const GRIP_CURL = { fingers: 1.603, tips: 1.914, ends: 1.179, thumb: 1.74
 export const FLAT_HAND = { fingers: -0.252, tips: 0.12, ends: 0.183, thumb: 0.324, thumbIn: -0.837, thumbOut: 0.149 };
 /** A relaxed open hand held in the air: fingers gently bent, thumb loosely beside them. */
 export const OPEN_HAND = { fingers: 0.18, tips: 0.25, ends: 0.12, thumb: 0.3, thumbIn: -0.5, thumbOut: 0.1 };
+/** How the trunk's turn is shared along the spine, spine05 (low) to spine01 (high): mostly through the upper back. */
+export const TWIST_SHARE = [0.06, 0.1, 0.2, 0.3, 0.34];
+
 /** How much of the hand's twist about the forearm the far half of the forearm takes. */
 export const FOREARM_SHARE = 0.5;
 
@@ -335,8 +344,10 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
   // ── Trunk, neck and head ──
   set('hips', g.orient.clone());
   let q = g.orient.clone();
+  const turn = g.twist ?? 0;
   ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'].forEach((name, i) => {
     q = local(q, axisAngle(X, -g.spine[i]));
+    if (turn) q = local(q, axisAngle(Y, turn * TWIST_SHARE[i]));
     set(name, q);
   });
   const qChest = q;

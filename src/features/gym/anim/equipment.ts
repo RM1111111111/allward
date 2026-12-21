@@ -7,12 +7,13 @@
 import {
   BufferAttribute,
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
-  Matrix4, Mesh, MeshMatcapMaterial, SphereGeometry, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
+  Matrix4, Mesh, MeshMatcapMaterial, SphereGeometry, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
 import { EZ, EZ_LINE } from './clips/ezBar';
 import { cablePulley } from './clips/cableRope';
 import { AB_WHEEL } from './clips/abWheel';
+import { MED_BALL } from './clips/russianTwist';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -905,6 +906,27 @@ export function abWheel(m: KitMaterials): Group {
     if (!p.wheel) return;
     g.position.copy(p.wheel.at);
     wheel.rotation.x = p.wheel.spin;
+  };
+  return g;
+}
+
+/**
+ * A medicine ball: rubber with two raised seams at right angles (so its turn can be seen).
+ * `update` places and turns it.
+ */
+export function medicineBall(m: KitMaterials): Group {
+  const g = new Group();
+  const r = MED_BALL.r;
+  g.add(shadowed(new Mesh(new SphereGeometry(r, 48, 32), m.rubber)));
+  for (const turn of [0, Math.PI / 2]) {
+    const seam = shadowed(new Mesh(new TorusGeometry(r, 0.0035, 8, 64), m.plate));
+    seam.rotation.y = turn;
+    g.add(seam);
+  }
+  g.userData.update = (p: PropState) => {
+    if (!p.ball) return;
+    g.position.copy(p.ball.at);
+    g.quaternion.copy(p.ball.turn);
   };
   return g;
 }

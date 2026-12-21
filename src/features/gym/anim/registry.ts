@@ -44,6 +44,7 @@ import { cableFly } from './clips/cableFly';
 import { legExtension } from './clips/legExtension';
 import { legCurl } from './clips/legCurl';
 import { abWheelRollout } from './clips/abWheel';
+import { russianTwist } from './clips/russianTwist';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -309,6 +310,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand on the wheel’s grips (fixed, 2 mm), arms straight; knees and the tops of the feet on a pad; the wheel rolls on the floor without slipping.',
     start: 'Kneeling, hips bent, the wheel on the floor just in front of the shoulders.',
   },
+  'ex-russian': {
+    clip: russianTwist, asset: 'src/features/gym/anim/clips/russianTwist.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms flat on the sides of a medicine ball (fixed, 2 mm); seat and feet on the mat; the ball beside each hip at the ends of the turn.',
+    start: 'Sitting, knees bent and heels down, leaning back with a long back, the ball held over the lap.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -359,7 +365,6 @@ const VERIFIED: Record<string, ClipEntry> = {
 const REQUIREMENTS: Record<string, string[]> = {
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
-  'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
   'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
   'ex-kb-swing': ['Kettlebell model; captured motion recommended for the hip snap'],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
