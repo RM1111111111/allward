@@ -7,9 +7,10 @@
 import {
   BufferAttribute,
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, ExtrudeGeometry, Group, LatheGeometry, LinearFilter, Material,
-  Matrix4, Mesh, MeshMatcapMaterial, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
+  Matrix4, Mesh, MeshMatcapMaterial, SphereGeometry, MeshStandardMaterial, Quaternion, RGBAFormat, Shape, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
+import { EZ, EZ_LINE } from './clips/ezBar';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -94,10 +95,10 @@ function tube(mat: Material, sx: number, sy: number, sz: number, x: number, y: n
  * A 20 kg-style plate: 450 mm across, a raised rim, a recessed face and a steel hub.
  * Built as a lathe profile turned about x.
  */
-function plateGeometry(): BufferGeometry {
-  const R = BAR.plateR, t = 0.045, hub = 0.026;
+function plateGeometry(R = BAR.plateR, t = 0.045): BufferGeometry {
+  const hub = 0.026, k0 = R / BAR.plateR;
   // A moulded ring on each face (a shallow raised band, as plates carry their weight marking).
-  const ring = (k: number) => [[0.15, k * t * 0.3], [0.153, k * t * 0.36], [0.19, k * t * 0.36], [0.193, k * t * 0.3]];
+  const ring = (k: number) => [[0.15 * k0, k * t * 0.3], [0.153 * k0, k * t * 0.36], [0.19 * k0, k * t * 0.36], [0.193 * k0, k * t * 0.3]];
   const pts = [
     [hub, -t / 2], [0.07, -t / 2], [0.075, -t * 0.3], ...ring(-1), [R - 0.03, -t * 0.3], [R - 0.022, -t / 2], [R - 0.004, -t / 2],
     [R, -t / 2 + 0.004], [R, t / 2 - 0.004], [R - 0.004, t / 2], [R - 0.022, t / 2], [R - 0.03, t * 0.3], ...ring(1).reverse(), [0.075, t * 0.3],
@@ -109,7 +110,7 @@ function plateGeometry(): BufferGeometry {
   const pos = g.getAttribute('position'), col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const r = Math.hypot(pos.getY(i), pos.getZ(i)), x = Math.abs(pos.getX(i));
-    const k = r > R - 0.024 ? 1.55 : r > 0.149 && r < 0.194 && x > t * 0.33 ? 1.3 : r < 0.072 ? 1.15 : 1;
+    const k = r > R - 0.024 ? 1.55 : r > 0.149 * k0 && r < 0.194 * k0 && x > t * 0.33 ? 1.3 : r < 0.072 ? 1.15 : 1;
     col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k;
   }
   g.setAttribute('color', new BufferAttribute(col, 3));
@@ -144,6 +145,51 @@ export function barbell(m: KitMaterials, pad?: { r: number; half: number }): Gro
     for (const o of [p, hub, clamp]) { o.userData.side = s; g.add(o); }
   }
   return g;
+}
+
+/** A steel rod of radius `r` from a to b. */
+function rod(mat: Material, r: number, a: Vector3, b: Vector3, seg = 20): Mesh {
+  const d = b.clone().sub(a);
+  const m = new Mesh(new CylinderGeometry(r, r, d.length(), seg), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize());
+  return shadowed(m);
+}
+
+/**
+ * An EZ curl bar along x, centred at the origin, its bends rising towards local +z (see
+ * clips/ezBar.ts): the bent shaft (with a small ball at each bend so the joins are smooth),
+ * collars, sleeves and a small plate on each side.
+ */
+export function ezBar(m: KitMaterials): Group {
+  const g = new Group();
+  const plate = plateGeometry(EZ.plateR, EZ.plateT);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i + 1 < EZ_LINE.length; i++) {
+      const [x0, w0] = EZ_LINE[i], [x1, w1] = EZ_LINE[i + 1];
+      g.add(rod(m.steel, EZ.r, new Vector3(s * x0, 0, w0), new Vector3(s * x1, 0, w1)));
+      if (i > 0) {
+        const ball = shadowed(new Mesh(new SphereGeometry(EZ.r, 16, 12), m.steel));
+        ball.position.set(s * x0, 0, w0);
+        g.add(ball);
+      }
+    }
+    const c0 = s * EZ.collar;
+    const p = shadowed(new Mesh(plate, m.plateMoulded));
+    p.position.x = c0 + s * (0.025 + EZ.plateT / 2 + 0.002);
+    // Collar, sleeve, plate and clamp: tagged by side, so a view can draw the near ones see-through.
+    for (const o of [
+      xCyl(m.steel, 0.034, c0, c0 + s * 0.025), xCyl(m.steel, EZ.sleeveR, c0 + s * 0.025, s * EZ.half), p,
+      xCyl(m.rubber, 0.036, c0 + s * (0.03 + EZ.plateT), c0 + s * (0.055 + EZ.plateT)),
+    ]) { o.userData.side = s; g.add(o); }
+  }
+  return g;
+}
+
+/** Places an EZ bar (built along x, bends towards local +z) with its middle at `at` and its bends towards `w`. */
+export function placeEzBar(g: Group, at: Vector3, w: Vector3) {
+  g.position.copy(at);
+  g.quaternion.setFromAxisAngle(new Vector3(1, 0, 0), Math.atan2(-w.y, w.z));
 }
 
 /** An upholstered pad: a rounded slab, `w` wide, `len` long (along z), `h` thick, its base at y = 0. */
@@ -248,6 +294,93 @@ export function utilityBench(m: KitMaterials, l: NonNullable<KitLayout['bench']>
     g.add(tube(m.frame, 0.46, 0.05, 0.07, l.x, 0.025, z));
     for (const x of [-0.22, 0.22]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, l.x + x, 0.006, z));
   }
+  return g;
+}
+
+/**
+ * An adjustable bench: a seat from the hinge forward and a back pad rising from the hinge
+ * towards the head end at the set angle, on a steel spine with a cross-foot at each end and a
+ * ladder strut propping the back pad. With `rack`, two uprights behind it carry J-hooks (as for
+ * the incline barbell press); they are tagged by side for see-through views.
+ */
+export function adjustableBench(m: KitMaterials, l: NonNullable<KitLayout['adjBench']>): Group {
+  const g = new Group();
+  const s = 0.06;
+  // Seat.
+  const seat = pad(m.pad, l.width, l.seatLen, l.thick);
+  seat.position.set(0, l.seatTop - l.thick, l.hingeZ + l.seatLen / 2 + 0.01);
+  g.add(seat);
+  // Back pad: built flat along z, then turned up about the hinge.
+  const backG = new Group();
+  const back = pad(m.pad, l.width, l.backLen, l.thick);
+  back.position.set(0, -l.thick, -l.backLen / 2 - 0.01);
+  backG.add(back);
+  backG.add(tube(m.frame, l.width - 0.13, 0.03, l.backLen - 0.1, 0, -l.thick - 0.015, -l.backLen / 2));
+  backG.position.set(0, l.seatTop, l.hingeZ);
+  backG.rotation.x = l.angle;
+  g.add(backG);
+  // The spine along the floor, from behind the back pad's foot to past the seat.
+  const z0 = l.hingeZ - Math.cos(l.angle) * l.backLen * 0.75 - 0.15, z1 = l.hingeZ + l.seatLen + 0.05;
+  g.add(tube(m.frame, s, s, z1 - z0, 0, s / 2 + 0.05, (z0 + z1) / 2));
+  for (const z of [z0 + 0.04, z1 - 0.04]) {
+    g.add(tube(m.frame, 0.5, 0.05, 0.07, 0, 0.025, z));
+    for (const x of [-0.24, 0.24]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, x, 0.006, z));
+  }
+  // Seat post and board.
+  const seatBase = l.seatTop - l.thick - 0.03;
+  g.add(tube(m.frame, s, seatBase - 0.08, s, 0, (seatBase + 0.08) / 2, l.hingeZ + l.seatLen / 2));
+  g.add(tube(m.frame, l.width - 0.13, 0.03, l.seatLen - 0.06, 0, seatBase + 0.015, l.hingeZ + l.seatLen / 2));
+  // Ladder strut: from the spine up to the back pad's underside, part way up.
+  const u = l.backLen * 0.55;
+  const top = new Vector3(0, l.seatTop + Math.sin(l.angle) * u - Math.cos(l.angle) * (l.thick + 0.03), l.hingeZ - Math.cos(l.angle) * u - Math.sin(l.angle) * (l.thick + 0.03));
+  const foot = new Vector3(0, 0.1, Math.min(top.z, l.hingeZ - 0.12));
+  if (top.y - foot.y > 0.05) g.add(rod(m.frame, 0.024, foot, top));
+  if (l.rack) {
+    const r = l.rack, hz = r.z, topY = r.hookY + 0.18;
+    g.add(tube(m.frame, r.x * 2 + 0.2, 0.06, 0.09, 0, 0.03, hz));
+    g.add(tube(m.frame, s, s, Math.abs(z0 - hz) + s, 0, s / 2 + 0.05, (z0 + hz) / 2));
+    for (const sx of [-1, 1]) {
+      const x = sx * r.x, before = g.children.length;
+      g.add(tube(m.frame, s, topY, s, x, topY / 2, hz));
+      g.add(tube(m.brushed, 0.07, 0.11, 0.012, x, r.hookY + 0.02, hz + s / 2 + 0.006));
+      g.add(tube(m.brushed, 0.07, 0.012, 0.075, x, r.hookY - 0.03, hz + s / 2 + 0.04));
+      g.add(tube(m.brushed, 0.07, 0.045, 0.012, x, r.hookY - 0.012, hz + s / 2 + 0.075));
+      for (const o of g.children.slice(before)) o.userData.side = sx;
+    }
+  }
+  return g;
+}
+
+/**
+ * A preacher bench: a small round-cornered seat on a post, and in front of it the sloping arm
+ * pad on a frame whose legs splay to the floor. The pad is built flat and turned to its slope.
+ */
+export function preacherBench(m: KitMaterials, l: NonNullable<KitLayout['preacher']>): Group {
+  const g = new Group();
+  const seat = pad(m.pad, 0.34, 0.3, 0.07);
+  seat.position.set(0, l.seatTop - 0.07, l.seatZ);
+  g.add(seat);
+  g.add(tube(m.frame, 0.06, l.seatTop - 0.1, 0.06, 0, (l.seatTop - 0.07) / 2, l.seatZ));
+  g.add(tube(m.frame, 0.46, 0.05, 0.07, 0, 0.025, l.seatZ));
+  // The arm pad: its top surface from the top edge, down and forward along the slope.
+  const padG = new Group();
+  const armPad = pad(m.pad, l.width, l.len, l.thick, 0.03, 0.014);
+  // Built lying along z with its top at y = 0: from z = 0 (top edge) to z = len.
+  armPad.position.set(0, -l.thick, l.len / 2);
+  padG.add(armPad);
+  padG.add(tube(m.frame, l.width - 0.1, 0.025, l.len - 0.06, 0, -l.thick - 0.0125, l.len / 2));
+  padG.position.set(0, l.top[0], l.top[1]);
+  // Turn the pad from lying flat (along +z) to sloping down at `angle` from vertical.
+  padG.rotation.x = Math.PI / 2 - l.angle;
+  g.add(padG);
+  // Frame: a post from under the middle of the pad to a floor foot, joined to the seat post.
+  const mid = new Vector3(0, l.top[0] - Math.cos(l.angle) * l.len * 0.5, l.top[1] + Math.sin(l.angle) * l.len * 0.5);
+  const under = mid.clone().addScaledVector(new Vector3(0, Math.sin(l.angle), Math.cos(l.angle)), -(l.thick + 0.03));
+  const footZ = under.z + 0.05;
+  g.add(rod(m.frame, 0.03, new Vector3(0, 0.06, footZ), under));
+  g.add(tube(m.frame, 0.5, 0.05, 0.07, 0, 0.025, footZ));
+  g.add(tube(m.frame, 0.06, 0.06, footZ - l.seatZ, 0, 0.08, (footZ + l.seatZ) / 2));
+  for (const z of [l.seatZ, footZ]) for (const x of [-0.22, 0.22]) g.add(tube(m.rubber, 0.05, 0.012, 0.08, x, 0.006, z));
   return g;
 }
 

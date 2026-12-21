@@ -15,6 +15,7 @@ import { Vector3 } from 'three';
 import type { HumanModel } from '../../src/features/gym/human/humanData';
 import { rigOf, verticesOf } from '../../src/features/gym/anim/rig';
 import { BAR } from '../../src/features/gym/anim/clips/benchPress';
+import { ezClearance } from '../../src/features/gym/anim/clips/ezBar';
 import { EXERCISE_ASSETS } from '../../src/features/gym/anim/registry';
 import type { Clip, ClipFrame, KitLayout } from '../../src/features/gym/anim/types';
 import {
@@ -43,6 +44,7 @@ export const barClearance = (p: Vector3, bar: Vector3) =>
 export function heldClearance(p: Vector3, f: ClipFrame, kit?: KitLayout): number {
   let m = Infinity;
   if (f.props.bar) m = Math.min(m, barClearance(p, f.props.bar));
+  if (f.props.ez) m = Math.min(m, ezClearance(p, f.props.ez.at, f.props.ez.w));
   if (f.props.dumbbells && kit?.dumbbell) for (const d of f.props.dumbbells) m = Math.min(m, dumbbellClearance(p, d.at, d.axis, kit.dumbbell));
   return m;
 }
@@ -118,7 +120,7 @@ export function describeClipBasics(c: SuiteContext, o: ClipSuite) {
       }
     });
 
-    const holds = !!(frames[0].f.props.bar || frames[0].f.props.dumbbells);
+    const holds = !!(frames[0].f.props.bar || frames[0].f.props.dumbbells || frames[0].f.props.ez);
     (holds ? test : test.skip)('held equipment never passes through the body, and the hands do not sink into it', () => {
       for (const i of meshFrames) {
         const w = skin(i), f = frames[i].f;

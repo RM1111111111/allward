@@ -14,7 +14,7 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { barbell, crossBench, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, seeThrough, squatStands, utilityBench } from './equipment';
+import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, seeThrough, squatStands, utilityBench } from './equipment';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
@@ -117,10 +117,14 @@ export function createClipScene(
   if (has('pullUpBar') && layout?.pullUpBar) kit.add(pullUpStation(mats, layout.pullUpBar));
   if (has('squatStands') && layout?.stands) kit.add(squatStands(mats, layout.stands, first.props.hooks ?? 1.4));
   if (has('crossBench') && layout?.crossBench) kit.add(crossBench(mats, layout.crossBench));
+  if (has('adjBench') && layout?.adjBench) kit.add(adjustableBench(mats, layout.adjBench));
+  if (has('preacherBench') && layout?.preacher) kit.add(preacherBench(mats, layout.preacher));
   let machine: Group | undefined;
   if (has('latPulldown') && layout?.pulldown) { machine = latPulldownMachine(mats, layout.pulldown); kit.add(machine); }
   if (has('legPress') && layout?.legPress) { machine = legPressMachine(mats, layout.legPress); kit.add(machine); }
   if (has('barbell')) { bar = barbell(mats, has('barPad') ? BAR_PAD : undefined); kit.add(bar); }
+  let ez: Group | undefined;
+  if (has('ezBar')) { ez = ezBar(mats); kit.add(ez); }
   // As many dumbbells as the clip holds (two for most, one for one-arm work).
   const nBells = first.props.dumbbells?.length ?? 2;
   if (has('dumbbells') && layout?.dumbbell) for (let i = 0; i < nBells; i++) { const d = dumbbell(mats, layout.dumbbell); bells.push(d); kit.add(d); }
@@ -176,6 +180,7 @@ export function createClipScene(
     const pose = solveBody(model, frame.body);
     bones.forEach((b, i) => { b.matrix.fromArray(pose.matrices, i * 16); });
     if (bar && frame.props.bar) bar.position.copy(frame.props.bar);
+    if (ez && frame.props.ez) placeEzBar(ez, frame.props.ez.at, frame.props.ez.w);
     machine?.userData.update(frame.props);
     frame.props.dumbbells?.forEach((d, i) => bells[i] && placeDumbbell(bells[i], d.at, d.axis));
     renderer.render(scene, camera);

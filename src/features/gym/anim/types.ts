@@ -33,6 +33,8 @@ export interface PropState {
   /** A leg press sled's travel up its rails (m), and the machine placed to suit the figure. */
   sled?: number;
   legPress?: KitLayout['legPress'];
+  /** An EZ curl bar: its middle (world, m) and the world direction its bends rise towards (see clips/ezBar.ts); it lies along x. */
+  ez?: { at: Vector3; w: Vector3 };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -49,6 +51,21 @@ export interface KitLayout {
   bench?: { x: number; z0: number; z1: number; top: number; width: number };
   /** A free-standing pull-up station: a bar along x at height `y` and depth `z`, on uprights at ±`half`. */
   pullUpBar?: { y: number; z: number; half: number; r: number };
+  /**
+   * An adjustable bench: a flat seat from the hinge (at `hingeZ`) forward to +z, and a back pad
+   * rising from the hinge towards −z at `angle` (radians above horizontal); pads `width` wide and
+   * `thick` thick. Optional rack uprights behind it at ±`rack.x`, `rack.z`, J-hooks at `rack.hookY`.
+   */
+  adjBench?: {
+    angle: number; seatTop: number; hingeZ: number; seatLen: number; backLen: number; width: number; thick: number;
+    rack?: { x: number; z: number; hookY: number };
+  };
+  /**
+   * A preacher bench: a seat (`seatTop` high, centred on `seatZ`) and, in front of it, a sloping
+   * arm pad. Its top surface runs from the top edge `top` (y, z) down and forward at `angle` from
+   * vertical for `len`; `width` across, `thick` thick.
+   */
+  preacher?: { seatTop: number; seatZ: number; top: [number, number]; angle: number; len: number; width: number; thick: number };
   /** A plain flat bench turned across (its pad along x), centred on x = 0 and `z`, `top` high. */
   crossBench?: { z: number; top: number; depth: number; length: number };
   /**
@@ -88,7 +105,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

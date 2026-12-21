@@ -13,7 +13,11 @@ import type { Exercise } from '../types';
 import { backSquat } from './clips/backSquat';
 import { bulgarianSplitSquat } from './clips/bulgarianSplitSquat';
 import { barbellRow } from './clips/barbellRow';
-import { benchPress } from './clips/benchPress';
+import { benchPress, closeGripBench } from './clips/benchPress';
+import { dumbbellBench, dumbbellFly, inclineDumbbellPress, seatedDumbbellPress } from './clips/lyingDumbbell';
+import { skullCrusher } from './clips/skullCrusher';
+import { inclineBench } from './clips/inclineBench';
+import { preacherCurl } from './clips/preacherCurl';
 import { deadlift } from './clips/deadlift';
 import { dumbbellCurl, hammerCurl } from './clips/dumbbellCurl';
 import { barbellCurl } from './clips/barbellCurl';
@@ -112,6 +116,46 @@ const VERIFIED: Record<string, ClipEntry> = {
     clip: benchPress, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-20',
     grip: 'Both hands on the bar a little wider than the shoulders, full grip with the thumb wrapped; fixed to the bar (1 mm).',
     start: 'Lying on the bench, eyes under the bar, arms straight over the shoulders, feet flat.',
+  },
+  'ex-cgbp': {
+    clip: closeGripBench, asset: 'src/features/gym/anim/clips/benchPress.ts', verifiedOn: '2026-12-21',
+    grip: 'Both hands on the bar at shoulder width, full grip with the thumb wrapped; fixed to the bar (1 mm).',
+    start: 'Lying on the bench, eyes under the bar, arms straight over the shoulders, elbows tucked, feet flat.',
+  },
+  'ex-db-bench': {
+    clip: dumbbellBench, asset: 'src/features/gym/anim/clips/lyingDumbbell.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms towards the feet, each dumbbell centred in the hand; feet planted.',
+    start: 'Lying on a flat bench, arms straight over the shoulders, the dumbbells close together.',
+  },
+  'ex-db-fly': {
+    clip: dumbbellFly, asset: 'src/features/gym/anim/clips/lyingDumbbell.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms facing each other, each dumbbell centred in the hand; elbows softly bent; feet planted.',
+    start: 'Lying on a flat bench, the dumbbells together over the chest.',
+  },
+  'ex-skull': {
+    clip: skullCrusher, asset: 'src/features/gym/anim/clips/skullCrusher.ts', verifiedOn: '2026-12-21',
+    grip: 'Overhand on the EZ bar\'s close (inner) grip, palms turned part way in; fixed to the bar; feet planted.',
+    start: 'Lying on a flat bench, arms straight over the shoulders, upper arms tipped slightly back.',
+  },
+  'ex-incline-db': {
+    clip: inclineDumbbellPress, asset: 'src/features/gym/anim/clips/lyingDumbbell.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms towards the feet, each dumbbell centred in the hand; feet planted.',
+    start: 'Lying back on a bench set to 30°, arms straight over the shoulders.',
+  },
+  'ex-db-shoulder': {
+    clip: seatedDumbbellPress, asset: 'src/features/gym/anim/clips/lyingDumbbell.ts', verifiedOn: '2026-12-21',
+    grip: 'Palms forward, each dumbbell centred in the hand; back and head on the pad; feet planted.',
+    start: 'Sitting tall on a bench set almost upright, arms straight overhead.',
+  },
+  'ex-incline-bench': {
+    clip: inclineBench, asset: 'src/features/gym/anim/clips/inclineBench.ts', verifiedOn: '2026-12-21',
+    grip: 'Both hands on the bar a little wider than the shoulders, full grip with the thumb wrapped; fixed to the bar (1 mm).',
+    start: 'Lying back on a bench set to 30°, eyes under the racked bar, arms straight over the shoulders, feet flat.',
+  },
+  'ex-preacher': {
+    clip: preacherCurl, asset: 'src/features/gym/anim/clips/preacherCurl.ts', verifiedOn: '2026-12-21',
+    grip: 'Underhand on the EZ bar\'s wide (outer) angled grip, about shoulder-width; upper arms on the pad; feet planted.',
+    start: 'Sitting at a preacher bench, armpits at the top of the pad, arms almost straight.',
   },
   'ex-glute-bridge': {
     clip: gluteBridge, asset: 'src/features/gym/anim/clips/gluteBridge.ts', verifiedOn: '2026-12-20',
@@ -236,20 +280,12 @@ const VERIFIED: Record<string, ClipEntry> = {
  * (a professionally recorded animation) is recommended instead of an authored substitute.
  */
 const REQUIREMENTS: Record<string, string[]> = {
-  'ex-incline-db': ['Adjustable incline bench model'],
-  'ex-incline-bench': ['Adjustable incline bench with a rack'],
-  'ex-db-fly': [],
-  'ex-db-bench': [],
   'ex-dips': ['Dip station model'],
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
   'ex-chinup': [],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
-  'ex-db-shoulder': ['Upright bench model'],
   'ex-face-pull': ['Cable station with a rope attachment'],
-  'ex-preacher': ['Preacher bench and EZ-bar models'],
   'ex-pushdown': ['Cable station with a straight bar or rope'],
-  'ex-skull': ['EZ-bar model'],
-  'ex-cgbp': [],
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],
