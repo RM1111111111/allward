@@ -36,6 +36,8 @@ import { hangingLegRaise } from './clips/hangingLegRaise';
 import { dips } from './clips/dips';
 import { plank } from './clips/plank';
 import { crunch } from './clips/crunch';
+import { pushdown } from './clips/pushdown';
+import { facePull } from './clips/facePull';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -261,6 +263,16 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Fingertips resting lightly by the head behind the ears, elbows out; feet flat, knees bent.',
     start: 'Lying on the back on the mat, lower back and head resting on it.',
   },
+  'ex-pushdown': {
+    clip: pushdown, asset: 'src/features/gym/anim/clips/pushdown.ts', verifiedOn: '2026-12-21',
+    grip: 'Rope on a high cable, palms facing each other, both hands fixed to its strands; feet planted.',
+    start: 'Standing facing the column, leaning forward a little, elbows tucked at the sides and forearms about level.',
+  },
+  'ex-face-pull': {
+    clip: facePull, asset: 'src/features/gym/anim/clips/facePull.ts', verifiedOn: '2026-12-21',
+    grip: 'Rope on a cable at about head height, palms facing each other, both hands fixed to its strands; feet planted.',
+    start: 'Standing tall facing the column, arms reaching straight out towards the pulley.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -311,8 +323,6 @@ const VERIFIED: Record<string, ClipEntry> = {
 const REQUIREMENTS: Record<string, string[]> = {
   'ex-cable-fly': ['Cable crossover station with cables that follow the handles'],
   'ex-seated-row': ['Seated cable row station with a V-handle and cable'],
-  'ex-face-pull': ['Cable station with a rope attachment'],
-  'ex-pushdown': ['Cable station with a straight bar or rope'],
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-leg-ext': ['Leg extension machine with a pad that follows the shins'],

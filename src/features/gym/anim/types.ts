@@ -35,6 +35,11 @@ export interface PropState {
   legPress?: KitLayout['legPress'];
   /** An EZ curl bar: its middle (world, m) and the world direction its bends rise towards (see clips/ezBar.ts); it lies along x. */
   ez?: { at: Vector3; w: Vector3 };
+  /**
+   * A cable rope: the clip where the cable hooks on; for each strand [left, right] where it
+   * enters the fist (thumb side) and its end knob past the little finger (world, m).
+   */
+  rope?: { clip: Vector3; via: [Vector3, Vector3]; ends: [Vector3, Vector3] };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -51,6 +56,11 @@ export interface KitLayout {
   bench?: { x: number; z0: number; z1: number; top: number; width: number };
   /** A free-standing pull-up station: a bar along x at height `y` and depth `z`, on uprights at ±`half`. */
   pullUpBar?: { y: number; z: number; half: number; r: number };
+  /**
+   * A cable column in front of the lifter: its front face at depth `z`, centred on `x`; the
+   * pulley at `pulleyY`; the cable's length from the pulley at rest (the stack resting).
+   */
+  cable?: { x: number; z: number; pulleyY: number; rest: number };
   /** A dip station: two parallel bars along z at ±`half`, `y` high, centred on `z`, `len` long. */
   dipStation?: { y: number; z: number; half: number; r: number; len: number };
   /**
@@ -107,7 +117,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

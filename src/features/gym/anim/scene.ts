@@ -14,7 +14,7 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, dipStation, seeThrough, squatStands, utilityBench } from './equipment';
+import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, dipStation, cableColumn, seeThrough, squatStands, utilityBench } from './equipment';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import type { CameraAngle, Clip } from './types';
@@ -123,6 +123,7 @@ export function createClipScene(
   let machine: Group | undefined;
   if (has('latPulldown') && layout?.pulldown) { machine = latPulldownMachine(mats, layout.pulldown); kit.add(machine); }
   if (has('legPress') && layout?.legPress) { machine = legPressMachine(mats, layout.legPress); kit.add(machine); }
+  if (has('cableColumn') && layout?.cable) { machine = cableColumn(mats, layout.cable); kit.add(machine); }
   if (has('barbell')) { bar = barbell(mats, has('barPad') ? BAR_PAD : undefined); kit.add(bar); }
   let ez: Group | undefined;
   if (has('ezBar')) { ez = ezBar(mats); kit.add(ez); }

@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { BAR, PAD, RACK } from './clips/benchPress';
 import { EZ, EZ_LINE } from './clips/ezBar';
+import { cablePulley } from './clips/cableRope';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -635,6 +636,76 @@ export function latPulldownMachine(m: KitMaterials, l: NonNullable<KitLayout['pu
     lifted.position.y = rise;
     stretch(drop, p1.clone().setY(l.pulleyY - l.pulleyR * 0.2), at.clone().setY(at.y + l.bar.r + 0.05));
     stretch(down, new Vector3(0, l.pulleyY, l.stackZ), new Vector3(0, stackTop + 0.06 + rise, l.stackZ));
+  };
+  return g;
+}
+
+/**
+ * A cable column: a tall steel frame on a floor base, its front track carrying the pulley at
+ * the set height, the weight stack behind on guide rods; the cable runs from the pulley to a
+ * rope attachment held by the lifter, and the stack rises as the cable is drawn out.
+ */
+export function cableColumn(m: KitMaterials, l: NonNullable<KitLayout['cable']>): Group {
+  const g = new Group();
+  const s = 0.08, top = 2.25, stackZ = l.z + 0.22;
+  // Base and frame: two uprights (front track and rear), joined at the top.
+  g.add(tube(m.frame, 0.62, 0.05, 0.62, l.x, 0.025, l.z + 0.2));
+  for (const sx of [-1, 1]) for (const dz of [0.0, 0.42]) g.add(tube(m.rubber, 0.07, 0.012, 0.07, l.x + sx * 0.27, 0.006, l.z + dz));
+  g.add(tube(m.frame, s, top, s, l.x, top / 2, l.z));
+  for (const sx of [-1, 1]) g.add(tube(m.frame, 0.05, top, 0.05, l.x + sx * 0.25, top / 2, stackZ));
+  g.add(tube(m.frame, 0.56, s, 0.5, l.x, top, l.z + 0.2));
+  // The pulley carriage on the track, with its pin.
+  const at = cablePulley(l);
+  g.add(tube(m.brushed, 0.1, 0.16, 0.05, l.x, l.pulleyY, l.z - 0.035));
+  const wheel = pulleyWheel(m, 0.045);
+  wheel.rotation.y = Math.PI / 2;
+  wheel.position.copy(at);
+  g.add(wheel);
+  // Weight stack on guide rods.
+  const plateH = 0.045, n = 14, stackBase = 0.07, rodTop = 1.3;
+  for (const x of [-0.13, 0.13]) {
+    const rod = new Mesh(new CylinderGeometry(0.01, 0.01, rodTop - 0.05, 12), m.steel);
+    rod.position.set(l.x + x, 0.05 + (rodTop - 0.05) / 2, stackZ);
+    g.add(shadowed(rod));
+  }
+  g.add(tube(m.rubber, 0.3, 0.02, 0.14, l.x, stackBase - 0.01, stackZ));
+  const lifted = new Group();
+  const LIFTED = 5;
+  for (let i = 0; i < n; i++) {
+    const plate = tube(m.plate, 0.3, plateH - 0.004, 0.14, l.x, stackBase + plateH * (i + 0.5), stackZ);
+    (i >= n - LIFTED ? lifted : g).add(plate);
+  }
+  const stackTop = stackBase + plateH * n;
+  lifted.add(tube(m.brushed, 0.024, 0.06, 0.024, l.x, stackTop + 0.03, stackZ));
+  g.add(lifted);
+  // Cables: from the pulley to the rope's clip, and from the top of the frame down to the stack.
+  const run = cable(m.rubber), down = cable(m.rubber);
+  g.add(run, down);
+  // The rope: two strands from the clip, each ending in a knob.
+  const clip = tube(m.brushed, 0.03, 0.05, 0.03, 0, 0, 0);
+  g.add(clip);
+  const strands = [0, 1].map(() => {
+    const st = new Mesh(new CylinderGeometry(0.011, 0.011, 1, 12), m.rubber);
+    const inFist = new Mesh(new CylinderGeometry(0.011, 0.011, 1, 12), m.rubber);
+    const knob = new Mesh(new SphereGeometry(0.022, 16, 12), m.rubber);
+    for (const o of [st, inFist, knob]) o.castShadow = true;
+    g.add(st, inFist, knob);
+    return { st, inFist, knob };
+  });
+  g.userData.update = (props: PropState) => {
+    const r = props.rope;
+    if (!r) return;
+    clip.position.copy(r.clip);
+    stretch(run, at, r.clip);
+    // A 2:1 cable, as on most columns: the stack rises half as far as the rope is drawn out.
+    const rise = Math.max(0, at.distanceTo(r.clip) - l.rest) / 2;
+    lifted.position.y = rise;
+    stretch(down, new Vector3(l.x, top - s / 2, stackZ), new Vector3(l.x, stackTop + 0.06 + rise, stackZ));
+    strands.forEach(({ st, inFist, knob }, i) => {
+      stretch(st, r.clip, r.via[i]);
+      stretch(inFist, r.via[i], r.ends[i]);
+      knob.position.copy(r.ends[i]);
+    });
   };
   return g;
 }
