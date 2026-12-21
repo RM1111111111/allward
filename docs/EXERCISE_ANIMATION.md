@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (20 Dec 2026): **thirteen exercises verified**:
+Status (21 Dec 2026): **seventeen exercises verified**:
 - bench press;
 - glute bridge;
 - single-leg box squat (new to the library);
@@ -13,7 +13,11 @@ Status (20 Dec 2026): **thirteen exercises verified**:
 - dumbbell lateral raise;
 - Romanian deadlift;
 - Bulgarian split squat;
-- pull-up.
+- pull-up;
+- barbell bent-over row;
+- barbell hip thrust;
+- lat pulldown;
+- 45° leg press.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -165,7 +169,69 @@ Problems found in review and fixed before verifying:
 - pull-up: the bar was drawn at floor level;
 - pull-up: the head tipped too far back, and the elbows flared too wide, which bent the wrists.
 
-## Verification (`tests/gym-anim.test.ts`, 19 checks; `tests/gym-camera.test.ts`, 9 checks)
+## Refinement pass (Dec 2026): audit, look and the last four priority clips
+
+The founder's "Complete Exercise Animation Refinement" brief came with four reference images of the quality to aim for. They were reference pictures from elsewhere, used as a style guide only, not ALLWARD screenshots; nothing was copied from them.
+
+**Audit.** The thirteen clips verified by then were re-checked from contact sheets (start, middle and finish from all three angles) and through their in-between frames. Movements, contacts and equipment held up. The look did not, in three places, and all three were fixed:
+- the green highlight spilled onto the shorts, which the brief rules out ("no highlighting over clothing");
+- the muscle regions were soft blobs that did not follow anatomical borders;
+- dark equipment merged into the dark background.
+
+**Muscle highlighting.**
+- Regions redrawn along real borders: lats as wings, trapezius as a kite, erector columns, the quad teardrop, hamstring cords, the two heads of the calf, oval biceps, the triceps horseshoe and rib-arched abs. Leg angles are measured round the flesh, not the bone.
+- Emerald for the main muscles, a softer green for assisting ones, and the plain grey figure for the rest, with slightly crisper borders.
+- Clothing is never tinted. As a result, the glutes, which sit under the black shorts, show little or no green, even where they are the main muscle (glute bridge, hip thrust, leg press). They are still named in the muscle list under the demonstration.
+- The highlight toggle is unchanged.
+
+**Lighting and equipment.** Key, fill and rim lights and contact shadows, as before, plus:
+- a brighter ground fill and kick light;
+- plates with a sheen, a lighter rim and a moulded ring;
+- equipment a shade lighter than the background, so dark kit stays distinguishable.
+
+**Registry** (`anim/registry.ts`). Every exercise in the library has an entry with an audit class and these fields:
+- primary and assisting muscles;
+- equipment;
+- grip constraints;
+- starting pose;
+- duration;
+- camera configuration;
+- verification date;
+- what it needs before it can be built.
+
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. Today: **17 verified, 38 missing animation, none in a correction class.** Where an exercise needs professionally captured motion rather than authored keys (power clean, kettlebell swing, burpee, treadmill run, rowing machine, jump rope), the entry says so instead of faking it. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+
+**The last four priority clips.** Each has its own movement; none reuses another clip.
+
+| Clip | Set-up and movement | Fitted to the figure | Camera |
+|---|---|---|---|
+| `clips/barbellRow.ts` (barbell bent-over row) | Feet hip-width, knees 24°, a fixed hinge about 60° forward of upright with the back flat; overhand grip a little wider than the shoulders. The hips, knees and trunk **do not move**: that is what separates it from the deadlift (which stands up from the floor) and the Romanian deadlift (which moves the hips back with fixed knees). The shoulder blades draw back first, then the elbows drive up and back, about 30–50° out from the body, until the bar touches the lower ribs. Lowering is slower than pulling. | Straight arms from the figure's own arm length; hip height and place solved for the knee bend and for balance over mid-foot across the pull; a straight bar path tipped back until it meets the lower ribs (found from the skin). | 3/4 from behind-left (the back and the elbows driving past it), near plates see-through; side; front. |
+| `clips/hipThrust.ts` (barbell hip thrust) | Upper back across a bench's long edge, feet flat, a padded bar across the hips held just outside the pad. From the bottom (hips bent about 100°, glutes still off the floor) to a level top: shoulders, hips and knees in one line, shins vertical, chin tucked with the eyes on the knees. The back rolls over the bench edge as the body rises; the trunk never over-arches. | The back is placed tangent to the bench edge at every height, sinking in no more than the pad gives (3 mm); the feet are placed so the shins are vertical at the top; the bar sits in the hip crease, clear of the thighs and belly; the bottom stops where the glutes or plates would touch the floor. | 3/4 from the front, either side; side; front. The near plate is drawn see-through in the 3/4 and side views. |
+| `clips/latPulldown.ts` (lat pulldown) | Seated, thighs under the knee roller, feet flat; overhand grip a little wider than the shoulders. The shoulder blades set down first, then the elbows drive down and out; the bar comes down **in front of the face** to the top of the chest (never behind the neck), with a lean back of about 10–17°. The bar rises more slowly than it is pulled. A new machine: seat, column, knee roller, two pulleys, cable and a guided weight stack that rises half as far as the bar travels (2:1). | Seat height for knees at 90° and level thighs; the bottom is where the bar first touches the top of the chest, approached from in front; the top is where the elbows are at 9° (straight, not locked); the roller just touching the thighs. | 3/4 from behind-left; side; front-diagonal (a true front view is blocked by the column). |
+| `clips/legPress.ts` (45° leg press) | Reclined with the back, head and glutes on the pads, hands on angled handles beside the seat, feet flat on the footplate hip-width. The sled runs down the 45° rails until the knees bend to about 95°, then is pressed back to just short of locked (about 12°). The pelvis **does not move or roll up**, and the thighs stay at least 4 cm clear of the belly. A new machine: back pad with a head rest, seat, angled handles, rails, floor beams and a sled with weight horns. | The legs' line set from the hips along the rails; the top and bottom by knee angle and thigh clearance; the pads laid against the back, head and glutes; the head rest built out to meet the head in a neutral position, so the neck doesn't crane back. | 3/4 from behind-left; side; the lifter's own view from behind the head and above, which shows the knees tracking over the toes. A view from in front is blocked by the footplate, so it isn't offered. |
+
+| Tests | Count | Exercise-specific checks |
+|---|---|---|
+| `gym-clip-barbell-row.test.ts` | 20 | Overhand grip within 3 mm; the bar hangs at arm's length clear of the legs; it touches the lower ribs and never presses in; a straight path, mostly up and a little back; balance over the feet; **not a deadlift** (hips, knees and trunk still while the bar moves); trunk 50–65° forward; elbows 120–150° at the top and 30–50° out from the body; shoulder blades lead; flat back, head in line; feet planted; lowering slower than pulling. |
+| `gym-clip-hip-thrust.test.ts` | 18 | Upper back on the bench edge throughout (within the pad's give), nothing else in the bench; hands just outside the pad; plates clear of the floor, body and bench; feet flat and still; a straight, level top with vertical shins; hips about 100° at the bottom with the glutes off the floor; no over-arching, chin tucked; lowering slower than lifting. |
+| `gym-clip-lat-pulldown.test.ts` | 18 | Overhand grip within 3 mm; the bar travels straight down **in front of** the face and shoulders, the cable to the pulley; it passes the face (5 cm clear half-way) and stops on the top of the chest; nothing but the hands touches it; glutes on the seat, thighs under the roller, feet flat; the stack rises half the bar's travel; arms straight at the top, elbows down and out at the bottom; a lean of 5–25° that never swings; shoulder blades set before the elbows bend; slower up than down. |
+| `gym-clip-leg-press.test.ts` | 18 | The sled runs straight along the 45° rails and the machine's sled follows the frame exactly; hands on the angled handles within 3 mm, wrists under 30°; back, head and glutes on their pads without sinking in more than 12 mm; **pelvis still**; both soles, heel and toe halves, flat on the plate with nothing passing through it; feet hip-width with knees tracking over the toes; knees 12° at the top and 95° at the bottom; thighs never closer than 4 cm to the belly; ankle and elbow ranges; lowering slower than pressing. |
+
+All four also pass the shared checks (real bone lengths, seamless loop, smoothness, no long stops, an unobstructed camera for each angle, real muscle regions).
+
+Visual review: every clip from all three angles at the start, the middle, the finish and the frames between. Problems found and fixed before verifying:
+- hip thrust: the back sank 5 cm into the bench (the body was placed against only the thin pad, not the solid bench under it);
+- hip thrust: the trunk was too upright at the bottom;
+- hip thrust: the bar sat in the groin and thighs, and the thumbs and upper arms touched the bench;
+- lat pulldown: the bar's path went behind the head;
+- lat pulldown: the weight stack rose out of its rods;
+- lat pulldown: the head tipped back, and the bar touched the lower chest instead of the top;
+- leg press: the depth search found no room at first, because the thigh and belly regions overlapped at the hip crease;
+- leg press: the wrists bent 56° on flat handles (now angled handles, about 24°);
+- leg press: the neck craned back to reach the pad (now a head rest);
+- leg press: the front view was blocked by the plates.
+
+## Verification (`tests/gym-anim.test.ts`, 21 checks; `tests/gym-camera.test.ts`, 9 checks)
 
 Run on 120 frames, with full mesh checks on 24 of them:
 
@@ -185,7 +251,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: the thirteen clips above are the only verified ones. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the seventeen clips above are the only verified ones, and every exercise has an audit class. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -203,7 +269,7 @@ Play/pause, restart, speed (0.5×, 1×, 1.5×), a progress bar that names the cu
 4. Review it visually from every camera angle.
 5. Only then add it to `VERIFIED` in `registry.ts`.
 
-The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat), the third (push-up, deadlift, overhead press, one-arm dumbbell row) and the fourth (lateral raise, Romanian deadlift, Bulgarian split squat, pull-up) are done. The next batch is to be chosen with the founder.
+The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat), the third (push-up, deadlift, overhead press, one-arm dumbbell row), the fourth (lateral raise, Romanian deadlift, Bulgarian split squat, pull-up) and the refinement brief's priority list (bench, deadlift, RDL, squat, bent-over row, dumbbell curl, lateral raise, lat pulldown, hip thrust, leg press) are done. The next batch is to be chosen with the founder.
 
 ## Known limits
 
@@ -219,12 +285,18 @@ The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat)
 - Bulgarian split squat: only the left leg works. The guide says to switch legs. The back ankle reaches about 62° of pointing at the top, which is towards the end of a normal range.
 - Pull-up: the elbows bend up to about 159° at the top, with the forearm folded against the upper arm. That is close to the limit for a muscular arm, but it is what bringing the chin to the bar takes with this figure's proportions. The chin reaches the top of the bar; it does not go well over it.
 - Pull-up: the figure is small in its frame, because the frame must hold the whole body hanging from a 2.3 m bar.
-- None of the thirteen has been checked on a real phone yet.
+- Glutes under the shorts: highlighting never tints clothing, so the glutes show little green even where they are the main muscle (glute bridge, hip thrust, leg press). They are named in the muscle list.
+- Barbell row: elbows bend up to about 150° at the top.
+- Hip thrust: the fit is among the slowest (about 0.4 s), because it places the back on the bench edge at every height.
+- Lat pulldown: the front angle is a front diagonal; the machine's column blocks a straight front view.
+- Leg press: the front angle is the lifter's own view from behind the head; a view from in front is blocked by the footplate and sled. The ankle bends to about 34° at the bottom, within a normal range for a deep leg press.
+- Lat pulldown and leg press: the weight stack and sled move with the movement, but the load is not shown as a number.
+- None of the seventeen has been checked on a real phone yet.
 
 ## Performance
 
 - Posing the full body: about 0.06 ms per frame (measured on a desktop CPU).
-- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms, lateral raise about 50 ms, Romanian deadlift about 150 ms, Bulgarian split squat about 80 ms, pull-up about 65 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
+- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms, lateral raise about 50 ms, Romanian deadlift about 150 ms, Bulgarian split squat about 80 ms, pull-up about 65 ms, barbell row about 270 ms, hip thrust about 390 ms, lat pulldown about 190 ms, leg press about 30 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
 - The figure is skinned on the GPU.
 - The clip renders at up to 60 fps while visible and stops when the screen is hidden, the app is in the background, or the user pauses.
 - The body model is part of the app bundle, but it is decoded (about 9 ms) only when a verified demonstration is first opened, and cached after that.

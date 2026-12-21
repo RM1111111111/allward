@@ -30,7 +30,7 @@ const knee = (s: (typeof frames)[number]['s']) => (s.knee[0] + s.knee[1]) / 2;
 const deg = (r: number) => (r * 180) / Math.PI;
 
 /** The sole verts of one foot: the lowest layer at rest (rest units, dm). */
-const soles = (vs: number[]) => vs.filter((v) => model.positions[v * 3 + 1] < -7.6);
+const soles = (vs: ArrayLike<number>) => Array.from(vs).filter((v) => model.positions[v * 3 + 1] < -7.6);
 
 describe('leg press clip: machine and sled', () => {
   test('the sled runs straight up and down the 45° rails, and goes deep enough to matter', () => {

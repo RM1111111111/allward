@@ -1,6 +1,47 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Exercise animation refinement (Dec 2026)
+- **Audit:** the thirteen verified demonstrations were re-checked from start, middle and finish contact sheets and their in-between frames. Movements, contacts and equipment held up. Three look problems were found and fixed:
+  - highlighting over the shorts;
+  - muscle regions that didn't follow anatomical borders;
+  - dark equipment merging into the background.
+- **Muscle highlighting:**
+  - regions redrawn along real anatomical borders (lats, trapezius, erectors, quads, hamstrings, calves, biceps, triceps, abs);
+  - emerald for the main muscles, soft green for assisting ones, grey for the rest;
+  - clothing is never tinted, so the glutes, under the shorts, show little green; they are still named in the muscle list.
+- **Lighting and equipment:** a brighter ground fill and kick light; plates with a sheen, lighter rim and moulded ring; equipment a shade lighter than the background.
+- **Registry:** every exercise now has an audit class (Verified, four kinds of "needs correction", or Missing animation) and these fields:
+  - grip constraints;
+  - starting pose;
+  - duration;
+  - camera configuration;
+  - verification date;
+  - what it needs before it can be built, including where captured motion is recommended rather than faked.
+  - Today: 17 verified, 38 missing animation.
+- **Library:** seven exercises added with guides (incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat, cable crunch).
+
+### Added — Last four priority 3D demonstrations (Dec 2026)
+- **Barbell bent-over row:**
+  - a fixed hinge (trunk about 60° forward, knees 24°) with the hips, knees and trunk still, unlike the deadlift and Romanian deadlift;
+  - the shoulder blades lead, the elbows drive up and back about 30–50° out from the body, and the bar touches the lower ribs;
+  - 20 checks.
+- **Barbell hip thrust:**
+  - the upper back on a bench's edge, rolling over it as the hips rise to a straight, level top with vertical shins and the chin tucked;
+  - a padded bar across the hips; the glutes stay off the floor at the bottom;
+  - a new cross-placed bench and bar pad;
+  - 18 checks.
+- **Lat pulldown:**
+  - a new machine: seat, knee roller, column, pulleys, cable, and a guided stack that rises half the bar's travel;
+  - the shoulder blades set down first, then the bar comes down in front of the face to the top of the chest (never behind the neck), with a small, steady lean back;
+  - 18 checks.
+- **45° leg press:**
+  - a new machine: back pad with head rest, seat, angled handles, rails, and a sled with weight horns that slides along them;
+  - the pelvis stays down, the feet stay flat on the plate, and the knees go from 12° to 95° while the thighs stay clear of the belly;
+  - its front angle is the lifter's own view over the head, because a view from in front is blocked by the footplate;
+  - 18 checks.
+- The browser test checks that all four show in 3D and move.
+
 ### Added — Fourth batch of verified 3D exercise demonstrations (Dec 2026)
 - **Dumbbell lateral raise:**
   - standing, both arms rise out to the sides in the shoulder blades' plane to level with the shoulders, leading with the elbows;

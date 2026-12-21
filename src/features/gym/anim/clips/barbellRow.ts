@@ -2,7 +2,7 @@
  * Barbell bent-over row, authored in real 3D (metres).
  *
  * Set-up: feet hip-width, knees bent about 24°, hinged forward to a fixed trunk angle (about
- * 50° from upright, back flat), the bar hanging at arm's length under the shoulders with an
+ * 60° from upright, back flat), the bar hanging at arm's length under the shoulders with an
  * overhand grip a little wider than the shoulders.
  *
  * One repetition: the trunk and legs stay still (that is what separates it from a deadlift or
