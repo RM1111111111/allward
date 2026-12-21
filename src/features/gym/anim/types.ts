@@ -46,6 +46,8 @@ export interface PropState {
   dHandles?: { clip: [Vector3, Vector3]; grips: [Vector3, Vector3]; axis: [Vector3, Vector3] };
   /** A leg machine's roller pad: its centre (world, m); the lever turns about the machine's pivot to carry it. */
   roller?: Vector3;
+  /** An ab wheel: the middle of its axle (world, m) and how far it has turned about x (radians, rolling forward). */
+  wheel?: { at: Vector3; spin: number };
 }
 
 /** Where the fixed equipment stands (metres); only what the clip's `equipment` lists is used. */
@@ -146,7 +148,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {

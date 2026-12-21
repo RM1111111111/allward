@@ -12,6 +12,7 @@ import {
 import { BAR, PAD, RACK } from './clips/benchPress';
 import { EZ, EZ_LINE } from './clips/ezBar';
 import { cablePulley } from './clips/cableRope';
+import { AB_WHEEL } from './clips/abWheel';
 import type { KitLayout, PropState } from './types';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
@@ -873,6 +874,40 @@ export function crossoverStation(m: KitMaterials, l: NonNullable<KitLayout['cros
 
 /** A lever's turn about x (radians) for a roller at `d` from the pivot (in the y–z plane): 0 hangs straight down. */
 export const leverAngle = (d: Vector3) => Math.atan2(d.z, -d.y);
+
+/**
+ * An ab wheel: a rubber tyre on a hub with spokes (so the roll can be seen), a steel axle
+ * through it with a foam grip at each end. Built along x and centred on the axle; `update`
+ * places it and turns the wheel (the grips stay level in the hands).
+ */
+export function abWheel(m: KitMaterials): Group {
+  const g = new Group();
+  const W = AB_WHEEL;
+  const wheel = new Group();
+  wheel.add(xCyl(m.rubber, W.r, -W.half, W.half, 48));
+  for (const s of [-1, 1]) {
+    // A recessed hub face with three spokes on each side.
+    wheel.add(xCyl(m.plate, W.r * 0.8, s * W.half, s * (W.half + 0.002), 40));
+    for (let k = 0; k < 3; k++) {
+      const spoke = tube(m.brushed, 0.006, W.r * 1.38, 0.014, s * (W.half + 0.004), 0, 0);
+      spoke.rotation.x = (k * Math.PI) / 3;
+      wheel.add(spoke);
+    }
+    wheel.add(xCyl(m.brushed, 0.024, s * W.half, s * (W.half + 0.008), 24));
+  }
+  g.add(wheel);
+  g.add(xCyl(m.steel, 0.011, -W.axle, W.axle, 20));
+  for (const s of [-1, 1]) {
+    g.add(xCyl(m.rubber, W.gripR, s * (W.grip - 0.05), s * (W.grip + 0.045), 24));
+    g.add(xCyl(m.brushed, 0.02, s * W.axle, s * (W.axle - 0.006), 20));
+  }
+  g.userData.update = (p: PropState) => {
+    if (!p.wheel) return;
+    g.position.copy(p.wheel.at);
+    wheel.rotation.x = p.wheel.spin;
+  };
+  return g;
+}
 
 /**
  * A leg extension or lying leg curl machine: a steel frame with the seat and back pad (or the

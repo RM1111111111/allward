@@ -43,6 +43,7 @@ import { seatedRow } from './clips/seatedRow';
 import { cableFly } from './clips/cableFly';
 import { legExtension } from './clips/legExtension';
 import { legCurl } from './clips/legCurl';
+import { abWheelRollout } from './clips/abWheel';
 import { romanianDeadlift } from './clips/romanianDeadlift';
 import { pushUp } from './clips/pushUp';
 import { singleLegBoxSquat } from './clips/singleLegBoxSquat';
@@ -303,6 +304,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Overhand on the handles in front, under the end of the pad (fixed, 2 mm); hips and chest on the pad; the roller on the backs of the lower legs.',
     start: 'Lying face down, knees just past the end of the pad in line with the pivot, legs almost straight.',
   },
+  'ex-ab-wheel': {
+    clip: abWheelRollout, asset: 'src/features/gym/anim/clips/abWheel.ts', verifiedOn: '2026-12-21',
+    grip: 'Overhand on the wheel’s grips (fixed, 2 mm), arms straight; knees and the tops of the feet on a pad; the wheel rolls on the floor without slipping.',
+    start: 'Kneeling, hips bent, the wheel on the floor just in front of the shoulders.',
+  },
   'ex-rdl': {
     clip: romanianDeadlift, asset: 'src/features/gym/anim/clips/romanianDeadlift.ts', verifiedOn: '2026-12-20',
     grip: 'Overhand, hands just outside the legs, fixed to the bar (3 mm); feet planted.',
@@ -354,7 +360,6 @@ const REQUIREMENTS: Record<string, string[]> = {
   'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
   'ex-russian': ['Trunk rotation on the rig (spine twist), seated balance'],
-  'ex-ab-wheel': ['Ab wheel model that rolls with the hands'],
   'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
   'ex-kb-swing': ['Kettlebell model; captured motion recommended for the hip snap'],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
