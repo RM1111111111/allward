@@ -1,6 +1,36 @@
 # Changelog
 
 ## [Unreleased]
+### Added — 3D demonstrations for 33 more exercises (Dec 2026)
+- **50 of 55 library exercises now have a verified 3D demonstration.** Each one has:
+  - its own authored movement;
+  - contact and balance fitting;
+  - real-size equipment;
+  - camera ranges;
+  - a test file with exercise-specific checks on top of the shared ones.
+- **The new 33:**
+  - standing free weights: barbell and hammer curls, front raise, rear delt fly, overhead triceps extension, goblet squat, calf raise;
+  - bench-based: incline bench, incline dumbbell press, dumbbell bench, dumbbell fly, close-grip bench, skull crusher, preacher curl, seated dumbbell press;
+  - bars and floor: chin-up, hanging leg raise, dips, plank, crunch, ab wheel, Russian twist;
+  - cables and machines: triceps pushdown, face pull, cable crunch, seated cable row, cable crossover, leg extension, lying leg curl;
+  - explosive and cardio: kettlebell swing, rowing machine, jump rope, treadmill run.
+- **New equipment:**
+  - incline and seated benches, an EZ bar and preacher bench;
+  - a dip station;
+  - cable stations with rope, D-handles and a V-handle;
+  - leg extension and leg curl machines;
+  - an ab wheel, medicine ball and kettlebell;
+  - a rowing machine with a sliding seat;
+  - a skipping rope;
+  - a treadmill with a moving belt.
+- **Rig:** a spine turn (for the Russian twist) and a toe pitch for a foot rolling over its ball (for the rowing machine).
+- **Kept hidden, not yet up to standard** (they still show "3D demonstration in production"):
+  - stationary bike: built, but failed review because the figure doesn't sit into the saddle;
+  - front squat and power clean: need a front-rack hold the rig can't pose yet;
+  - walking lunge: travels out of a fixed camera, not attempted;
+  - burpee: not attempted.
+- **Browser test:** checks that every one of the 33 draws in 3D and moves.
+
 ### Changed — Exercise animation refinement (Dec 2026)
 - **Audit:** the thirteen verified demonstrations were re-checked from start, middle and finish contact sheets and their in-between frames. Movements, contacts and equipment held up. Three look problems were found and fixed:
   - highlighting over the shorts;

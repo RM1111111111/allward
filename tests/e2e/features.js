@@ -339,6 +339,15 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
       check(`demos: ${name} shown in 3D and moving`, shown && moves);
       await shot(`exercise-demo-${id.slice(3)}`);
     }
+    // The 33 demonstrations verified in the full build-out: each draws in 3D and moves.
+    for (const [id, name] of [['ex-incline-db', 'incline dumbbell press'], ['ex-db-fly', 'dumbbell fly'], ['ex-dips', 'dips'], ['ex-cable-fly', 'cable crossover'], ['ex-chinup', 'chin-up'], ['ex-seated-row', 'seated cable row'], ['ex-db-shoulder', 'dumbbell shoulder press'], ['ex-face-pull', 'face pull'], ['ex-rear-delt', 'rear delt fly'], ['ex-curl', 'barbell curl'], ['ex-hammer', 'hammer curl'], ['ex-pushdown', 'triceps pushdown'], ['ex-skull', 'skull crusher'], ['ex-cgbp', 'close-grip bench press'], ['ex-leg-ext', 'leg extension'], ['ex-leg-curl', 'leg curl'], ['ex-calf', 'calf raise'], ['ex-plank', 'plank'], ['ex-crunch', 'crunch'], ['ex-hlr', 'hanging leg raise'], ['ex-russian', 'russian twist'], ['ex-ab-wheel', 'ab wheel rollout'], ['ex-kb-swing', 'kettlebell swing'], ['ex-run', 'treadmill run'], ['ex-row-erg', 'rowing machine'], ['ex-jump-rope', 'jump rope'], ['ex-incline-bench', 'incline bench press'], ['ex-db-bench', 'dumbbell bench press'], ['ex-front-raise', 'front raise'], ['ex-preacher', 'preacher curl'], ['ex-oh-tri-ext', 'overhead triceps extension'], ['ex-goblet', 'goblet squat'], ['ex-cable-crunch', 'cable crunch']]) {
+      await go(`/gym/exercise?id=${id}&tab=how`);
+      const d = page.getByRole('img', { name: new RegExp(`Animated demonstration of ${name}\\.`) });
+      const shown = (await d.count()) === 1 && (await d.locator('canvas').count()) === 1;
+      let moves = false;
+      if (shown) { const a = (await d.screenshot()).toString('base64'); await page.waitForTimeout(500); moves = (await d.screenshot()).toString('base64') !== a; }
+      check(`demos: ${name} shown in 3D and moving`, shown && moves);
+    }
     await go('/gym/exercise?id=ex-pullup&tab=how');
     await shot('exercise-guide');
     await go('/gym');

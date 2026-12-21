@@ -1,23 +1,16 @@
 # Exercise demonstrations: 3D animation system
 
-Status (21 Dec 2026): **seventeen exercises verified**:
-- bench press;
-- glute bridge;
-- single-leg box squat (new to the library);
-- dumbbell curl;
-- barbell back squat;
-- push-up;
-- conventional deadlift;
-- standing barbell overhead press;
-- one-arm dumbbell row;
-- dumbbell lateral raise;
-- Romanian deadlift;
-- Bulgarian split squat;
-- pull-up;
-- barbell bent-over row;
-- barbell hip thrust;
-- lat pulldown;
-- 45° leg press.
+Status (21 Dec 2026): **fifty exercises verified; five kept hidden** because they are not yet up to standard.
+
+Verified, by group:
+- **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
+- **Standing free weights:** barbell curl, hammer curl, front raise, rear delt fly, overhead triceps extension, goblet squat, calf raise.
+- **Bench-based:** incline bench press, incline dumbbell press, dumbbell bench press, dumbbell fly, close-grip bench press, skull crusher, preacher curl, seated dumbbell shoulder press.
+- **Bars and floor:** chin-up, hanging leg raise, dips, forearm plank, crunch, ab wheel rollout, Russian twist.
+- **Cables and machines:** triceps pushdown, face pull, kneeling cable crunch, seated cable row, cable crossover, leg extension, lying leg curl.
+- **Explosive and cardio:** kettlebell swing, rowing machine, jump rope, treadmill run.
+
+Hidden (still "3D demonstration in production"): stationary bike, front squat, power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -199,7 +192,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. Today: **17 verified, 38 missing animation, none in a correction class.** Where an exercise needs professionally captured motion rather than authored keys (power clean, kettlebell swing, burpee, treadmill run, rowing machine, jump rope), the entry says so instead of faking it. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 50 verified, 5 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -231,6 +224,73 @@ Visual review: every clip from all three angles at the start, the middle, the fi
 - leg press: the neck craned back to reach the pad (now a head rest);
 - leg press: the front view was blocked by the plates.
 
+## Full build-out (21 Dec 2026): 33 more clips, then a standards pass
+
+The founder asked for all the remaining exercises in one run, then a fix-up of any that weren't up to standard. Each clip was built to the same bar as the first seventeen. Only the ones that passed went into `VERIFIED`. The rest stay hidden with the "3D demonstration in production" note and are listed below with the reason.
+
+**New shared pieces.**
+- Rig:
+  - a spine turn (`twist`), shared mostly through the upper back (Russian twist);
+  - a separate toe-pitch for a foot rolling over its ball (rowing machine).
+- Equipment:
+  - adjustable incline bench and seated back pad;
+  - EZ bar and preacher bench;
+  - dip station;
+  - a cable column with rope, D-handles and a V-handle;
+  - row and crossover stations;
+  - leg extension and lying leg curl machines;
+  - ab wheel, medicine ball and kettlebell;
+  - rowing machine with a sliding seat and strapped footplates;
+  - skipping rope;
+  - treadmill with a moving belt.
+- Tests: `tests/helpers/clipSuite.ts` gives every clip the same shared checks:
+  - real bone lengths;
+  - a seamless loop;
+  - smoothness;
+  - no long stops;
+  - nothing through the floor;
+  - an unobstructed camera for every angle;
+  - real muscle regions.
+
+| Clip | Exercise-specific checks (`tests/gym-clip-<name>.test.ts`) |
+|---|---|
+| Barbell curl, hammer curl | Elbows still at the sides, no swing or lean back, the weight over mid-foot, the bar or dumbbells on an arc in front of the body and never through it. |
+| Front raise, rear delt fly | No lean or swing; arms straight forward to shoulder height (front) or out to the sides from a held 60° hinge (rear delt); no shrug; lowering slower than raising. |
+| Overhead triceps extension, skull crusher, preacher curl | Only the forearms move; elbows in; preacher arms resting on the pad without sinking in; the skull crusher stops short of the forehead. |
+| Goblet squat, calf raise | Goblet squat: hips below the knees, chest up (under about 35° lean), elbows inside the knees. Calf raise: balls of the feet on the step with the heels hanging, only the ankles moving, a pause in the stretch. |
+| Incline bench, incline dumbbell press, dumbbell bench, dumbbell fly, close-grip bench, seated dumbbell press | Grip width per variation; touch point (upper chest on the incline, lower chest close-grip); elbow flare per variation (45–70° dumbbell press, tucked close-grip); fly elbows softly bent and never straight; wrists stacked; the bar clear of the rack. |
+| Chin-up, hanging leg raise, dips | Hands fixed on the bar or bars; feet clear of the floor; no swing. Chin-up: underhand, chin over the bar. Leg raise: straight arms, a pelvic curl at the top. Dips: elbows back, not out. |
+| Plank, crunch, ab wheel, Russian twist | Plank: a straight line and still apart from breathing. Crunch: lower back down, a 20–35° curl, not a sit-up. Ab wheel: straight arms, braced back, the wheel rolling without sliding. Russian twist: a long back, an even turn from the ribs, the ball beside each hip. |
+| Triceps pushdown, face pull, cable crunch, seated cable row, cable crossover | Hands fixed on the handle or rope; each strand keeps its length and the cable stays taut to its pulley; nothing passes through the body; trunk still except in the cable crunch, which must curl the spine, not just bow from the hips. |
+| Leg extension, lying leg curl | Knees on the pivot's line; the roller riding on the shin or calf without sinking in; only the lower legs move. |
+| Kettlebell swing | A hinge, not a squat (knees only a little bent); hips tall before the bell peaks; the bell to chest height and back between the legs, never through them. |
+| Rowing machine | Seat and feet stay in contact; the sequence is legs–body–arms on the drive and arms–body–legs on the recovery; the recovery takes about twice as long as the drive; the heels lift a little at the catch. |
+| Jump rope | Jumps of a few centimetres on the balls of the feet, one per turn; the rope keeps its length, brushes the floor, passes under the feet only while they are in the air, and clears the head. |
+| Treadmill run | A foot on the belt moves back at belt speed (no slipping); both feet are off between steps; the foot lands under the body, not overstriding; the arms swing opposite to the legs. |
+
+Visual review: every clip from all three angles at the start, middle and finish. Problems found and fixed before verifying include:
+- rowing machine:
+  - the seat hovered at full leg drive;
+  - a large flywheel blocked the hands;
+  - the footplate sat below the foot;
+  - the arms overstretched mid-recovery;
+- jump rope:
+  - the knees bent too deeply on landing;
+  - the wrists bent 35°;
+  - the rope passed behind the head and looked like a thin wire;
+- treadmill run:
+  - the landing leg overreached;
+  - the wrists bent 60°;
+  - the console hid the figure from the front.
+
+### Not yet up to standard (hidden)
+
+These five show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
+- **Stationary bike:** a clip was built but failed review: on the saddle the figure's crotch hangs about 16 cm below the seat contact, because the model's mesh does not compress where it sits. It needs a seated-pelvis correction in the model.
+- **Front squat** and **power clean:** both need a front-rack hold (the bar on the front of the shoulders with the elbows high and fingers under the bar). The rig can't yet set the forearm's direction separately from the hand, so the hold can't be posed correctly.
+- **Walking lunge:** the movement travels forward step by step, which a fixed camera can't frame for a looping demo. Not attempted; it needs either a camera that follows or a stationary lunge variation (a product decision).
+- **Burpee:** not attempted. It joins a squat, a jump back to a plank, a push-up and a jump; it needs the floor-contact changes to be checked frame by frame, and is the most complex clip left.
+
 ## Verification (`tests/gym-anim.test.ts`, 21 checks; `tests/gym-camera.test.ts`, 9 checks)
 
 Run on 120 frames, with full mesh checks on 24 of them:
@@ -251,7 +311,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: the seventeen clips above are the only verified ones, and every exercise has an audit class. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the fifty clips above are the only verified ones, and every exercise has an audit class. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -269,7 +329,7 @@ Play/pause, restart, speed (0.5×, 1×, 1.5×), a progress bar that names the cu
 4. Review it visually from every camera angle.
 5. Only then add it to `VERIFIED` in `registry.ts`.
 
-The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat), the third (push-up, deadlift, overhead press, one-arm dumbbell row), the fourth (lateral raise, Romanian deadlift, Bulgarian split squat, pull-up) and the refinement brief's priority list (bench, deadlift, RDL, squat, bent-over row, dumbbell curl, lateral raise, lat pulldown, hip thrust, leg press) are done. The next batch is to be chosen with the founder.
+Every exercise in the library except the five listed under "Not yet up to standard" is now done.
 
 ## Known limits
 
@@ -290,7 +350,7 @@ The second batch (glute bridge, single-leg box squat, dumbbell curl, back squat)
 - Lat pulldown: the front angle is a front diagonal; the machine's column blocks a straight front view.
 - Leg press: the front angle is the lifter's own view from behind the head; a view from in front is blocked by the footplate and sled. The ankle bends to about 34° at the bottom, within a normal range for a deep leg press.
 - Lat pulldown and leg press: the weight stack and sled move with the movement, but the load is not shown as a number.
-- None of the seventeen has been checked on a real phone yet.
+- None of the fifty has been checked on a real phone yet.
 
 ## Performance
 
