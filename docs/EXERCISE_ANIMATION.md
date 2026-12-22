@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (21 Dec 2026): **fifty exercises verified; five kept hidden** because they are not yet up to standard.
+Status (22 Dec 2026): **fifty-one exercises verified; four kept hidden** because they are not yet up to standard.
 
 Verified, by group:
 - **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
@@ -9,8 +9,9 @@ Verified, by group:
 - **Bars and floor:** chin-up, hanging leg raise, dips, forearm plank, crunch, ab wheel rollout, Russian twist.
 - **Cables and machines:** triceps pushdown, face pull, kneeling cable crunch, seated cable row, cable crossover, leg extension, lying leg curl.
 - **Explosive and cardio:** kettlebell swing, rowing machine, jump rope, treadmill run.
+- **Added 22 Dec:** barbell front squat, shown with the cross-arm hold (see "Front squat: the cross-arm hold" below).
 
-Hidden (still "3D demonstration in production"): stationary bike, front squat, power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
+Hidden (still "3D demonstration in production"): stationary bike, power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -192,7 +193,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 50 verified, 5 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 51 verified, 4 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -283,11 +284,27 @@ Visual review: every clip from all three angles at the start, middle and finish.
   - the wrists bent 60°;
   - the console hid the figure from the front.
 
+### Front squat: the cross-arm hold (22 Dec 2026)
+
+The front squat was first held back because the classic clean-grip front rack (bar on the front of the shoulders, elbows high, fingertips under the bar) couldn't be posed.
+
+- **What was tried.** The rig was given a fixed forearm direction so the elbow could be placed exactly. Sweeps then covered elbow height and spread, elbow bend, forearm roll, wrist bend, shoulder shrug and protraction, and head tilt.
+- **Why it can't work on this figure.** With the hand round the bar and the elbows high, the bar always sits at least about 11 cm above the shoulder joints, against the neck and chin. On the delt shelf it should be 5 to 7 cm up. The cause is the figure's arm proportions (upper arm 29 cm, forearm 26 cm), not the solver.
+- **The founder's choice.** The founder chose the cross-arm hold, which the app's guide already offers for tight wrists. The demonstration says so on screen: "Shown with the cross-arm hold…".
+
+How the clip is built (`clips/frontSquat.ts`):
+- **Bar.** It rests across the front deltoids, in front of the throat. It is fitted against the whole body except the hands. It touches, and never presses in more than 3 mm (the most is about 2 mm, on the upper arm at the bottom).
+- **Hands.** Each lies flat on top of the bar, 12 cm across the middle, just inside the opposite shoulder, fingers pointing across.
+- **Elbows.** They point forward and out. The left forearm crosses above the right: its elbow is lifted and the right one lowered, otherwise the arms would pass through each other.
+- **Trunk lean.** The elbows follow only 60% of it, so they stay up at depth.
+- **Mesh checks.** A mesh check on the skin normals confirms that neither arm passes into the other, or into the head, at any checked frame.
+- **The squat.** It reuses the back squat's stance, timing and stands. The trunk's lean at parallel is fitted so the ankles bend 38° (the back squat uses less). The trunk stays more upright than in the back squat, with balance over the mid-foot at every depth.
+
 ### Not yet up to standard (hidden)
 
-These five show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
+These four show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
 - **Stationary bike:** a clip was built but failed review: on the saddle the figure's crotch hangs about 16 cm below the seat contact, because the model's mesh does not compress where it sits. It needs a seated-pelvis correction in the model.
-- **Front squat** and **power clean:** both need a front-rack hold (the bar on the front of the shoulders with the elbows high and fingers under the bar). The rig can't yet set the forearm's direction separately from the hand, so the hold can't be posed correctly.
+- **Power clean:** the catch has to land in the clean-grip front rack, and the figure can't pose it (see the front squat above: the bar ends up against the neck). It is also an explosive pull, best built from captured motion. It stays hidden until there's a figure with different arm proportions, or captured motion to build from.
 - **Walking lunge:** the movement travels forward step by step, which a fixed camera can't frame for a looping demo. Not attempted; it needs either a camera that follows or a stationary lunge variation (a product decision).
 - **Burpee:** not attempted. It joins a squat, a jump back to a plank, a push-up and a jump; it needs the floor-contact changes to be checked frame by frame, and is the most complex clip left.
 
@@ -311,7 +328,7 @@ Run on 120 frames, with full mesh checks on 24 of them:
 - The loop is seamless, and the bar is never still for more than 0.35 s. Motion is smooth: the second difference of seven joints over 600 steps stays under 2 mm.
 - The J curve is right, and lockout is over the shoulders.
 - Camera: sight-line maths; every point stays in frame for any direction, screen shape or viewer turn; each angle comes from its own range; in the 3/4 and front views nothing solid hides a key joint at any point of the rep; a plain side view would be blocked, so it uses see-through equipment; only the near side's equipment is faded.
-- Registry: the fifty clips above are the only verified ones, and every exercise has an audit class. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
+- Registry: the fifty-one clips above are the only verified ones, and every exercise has an audit class. The bench press uses chest as main and triceps and front shoulders as assisting, all on real muscle regions of the model.
 
 The tests were checked against planted faults: a deeper pad sink and a tilted grip each make them fail.
 
@@ -350,12 +367,12 @@ Every exercise in the library except the five listed under "Not yet up to standa
 - Lat pulldown: the front angle is a front diagonal; the machine's column blocks a straight front view.
 - Leg press: the front angle is the lifter's own view from behind the head; a view from in front is blocked by the footplate and sled. The ankle bends to about 34° at the bottom, within a normal range for a deep leg press.
 - Lat pulldown and leg press: the weight stack and sled move with the movement, but the load is not shown as a number.
-- None of the fifty has been checked on a real phone yet.
+- None of the fifty-one has been checked on a real phone yet.
 
 ## Performance
 
 - Posing the full body: about 0.06 ms per frame (measured on a desktop CPU).
-- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms, lateral raise about 50 ms, Romanian deadlift about 150 ms, Bulgarian split squat about 80 ms, pull-up about 65 ms, barbell row about 270 ms, hip thrust about 390 ms, lat pulldown about 190 ms, leg press about 30 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
+- Fitting a clip, once (measured in Node on a desktop CPU): bench press about 35 ms, single-leg box squat about 37 ms, dumbbell curl about 32 ms, glute bridge about 230 ms, back squat about 260 ms, push-up about 90 ms, overhead press about 150–300 ms, deadlift about 460–540 ms, dumbbell row about 15–50 ms, lateral raise about 50 ms, Romanian deadlift about 150 ms, Bulgarian split squat about 80 ms, pull-up about 65 ms, barbell row about 270 ms, hip thrust about 390 ms, lat pulldown about 190 ms, leg press about 30 ms, front squat about 300 ms (the slow ones search lean and balance by solving the body a few thousand times). The fit runs when the demonstration first opens; on a phone it will take longer. Choosing the three camera angles: about 70 ms (sampling the loop and searching about 340 directions), once per clip; re-framing while the viewer drags: about 0.1 ms.
 - The figure is skinned on the GPU.
 - The clip renders at up to 60 fps while visible and stops when the screen is hidden, the app is in the background, or the user pauses.
 - The body model is part of the app bundle, but it is decoded (about 9 ms) only when a verified demonstration is first opened, and cached after that.

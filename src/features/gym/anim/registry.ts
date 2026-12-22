@@ -11,6 +11,7 @@ import { BUILT_IN_EXERCISES } from '../logic';
 import { guideFor, type Muscle } from '../guides';
 import type { Exercise } from '../types';
 import { backSquat } from './clips/backSquat';
+import { frontSquat } from './clips/frontSquat';
 import { bulgarianSplitSquat } from './clips/bulgarianSplitSquat';
 import { barbellRow } from './clips/barbellRow';
 import { benchPress, closeGripBench } from './clips/benchPress';
@@ -229,6 +230,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Bar on the upper back; hands at the rings, elbows down, fixed to the bar (2 mm); feet planted.',
     start: 'Standing tall under the bar in front of squat stands, feet a little wider than the hips.',
   },
+  'ex-front-squat': {
+    clip: frontSquat, asset: 'src/features/gym/anim/clips/frontSquat.ts', verifiedOn: '2026-12-22',
+    grip: 'Cross-arm hold: bar on the front of the shoulders; each hand flat on top of the bar over the opposite shoulder (2 mm), left forearm above the right, elbows high; feet planted.',
+    start: 'Standing tall with the bar on the front of the shoulders, in front of squat stands, feet a little wider than the hips.',
+  },
   'ex-db-row': {
     clip: dumbbellRow, asset: 'src/features/gym/anim/clips/dumbbellRow.ts', verifiedOn: '2026-12-20',
     grip: 'Neutral grip, dumbbell centred in the left hand; right knee and palm fixed on the bench, left foot planted.',
@@ -387,9 +393,11 @@ const VERIFIED: Record<string, ClipEntry> = {
  * (a professionally recorded animation) is recommended instead of an authored substitute.
  */
 const REQUIREMENTS: Record<string, string[]> = {
-  'ex-front-squat': ['Front-rack grip on the rig (bar on the front of the shoulders, fingertips under it)'],
   'ex-lunge': ['Walking (travelling) movement: the loop must restart cleanly as the figure moves forward'],
-  'ex-clean': ['Captured motion recommended: an explosive pull with a catch, too fast to author reliably'],
+  'ex-clean': [
+    'Captured motion recommended: an explosive pull with a catch, too fast to author reliably',
+    'The catch needs the clean-grip front rack, which the figure cannot pose: with its arm proportions the bar sits against the neck (11 cm above the shoulders, not 5 to 7)',
+  ],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
   'ex-bike': ['Stationary bike model'],
 };

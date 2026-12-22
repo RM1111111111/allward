@@ -203,6 +203,8 @@ export interface Clip {
   phases: { until: number; label: string }[];
   /** Width / height of the demonstration's frame. */
   aspect: number;
+  /** Shown under the demonstration when it shows one way of several (e.g. which grip or hold). */
+  note?: string;
   prepare: (model: HumanModel) => PreparedClip;
 }
 

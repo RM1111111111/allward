@@ -269,10 +269,10 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
   });
 
   await run('gymExtras', async () => {
-    await go('/gym/exercise?id=ex-front-squat');
+    await go('/gym/exercise?id=ex-clean');
     check('guides: how-to for an exercise', await has('How to do it') && await has('Common mistakes') && await has('Quads'));
     check('guides: muscle map drawn', (await page.getByRole('img', { name: /Muscles worked/ }).count()) > 0);
-    check('demos: unverified exercise says its demonstration is in production', await has('3D demonstration in production') && (await page.getByRole('img', { name: /Animated demonstration of front squat/ }).count()) === 0);
+    check('demos: unverified exercise says its demonstration is in production', await has('3D demonstration in production') && (await page.getByRole('img', { name: /Animated demonstration of power clean/ }).count()) === 0);
     await go('/gym/exercise?id=ex-bench&tab=how');
     const demo = page.getByRole('img', { name: /Animated demonstration of bench press/ });
     check('demos: verified bench press demonstration shown', (await demo.count()) === 1);
@@ -340,7 +340,7 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
       await shot(`exercise-demo-${id.slice(3)}`);
     }
     // The 33 demonstrations verified in the full build-out: each draws in 3D and moves.
-    for (const [id, name] of [['ex-incline-db', 'incline dumbbell press'], ['ex-db-fly', 'dumbbell fly'], ['ex-dips', 'dips'], ['ex-cable-fly', 'cable crossover'], ['ex-chinup', 'chin-up'], ['ex-seated-row', 'seated cable row'], ['ex-db-shoulder', 'dumbbell shoulder press'], ['ex-face-pull', 'face pull'], ['ex-rear-delt', 'rear delt fly'], ['ex-curl', 'barbell curl'], ['ex-hammer', 'hammer curl'], ['ex-pushdown', 'triceps pushdown'], ['ex-skull', 'skull crusher'], ['ex-cgbp', 'close-grip bench press'], ['ex-leg-ext', 'leg extension'], ['ex-leg-curl', 'leg curl'], ['ex-calf', 'calf raise'], ['ex-plank', 'plank'], ['ex-crunch', 'crunch'], ['ex-hlr', 'hanging leg raise'], ['ex-russian', 'russian twist'], ['ex-ab-wheel', 'ab wheel rollout'], ['ex-kb-swing', 'kettlebell swing'], ['ex-run', 'treadmill run'], ['ex-row-erg', 'rowing machine'], ['ex-jump-rope', 'jump rope'], ['ex-incline-bench', 'incline bench press'], ['ex-db-bench', 'dumbbell bench press'], ['ex-front-raise', 'front raise'], ['ex-preacher', 'preacher curl'], ['ex-oh-tri-ext', 'overhead triceps extension'], ['ex-goblet', 'goblet squat'], ['ex-cable-crunch', 'cable crunch']]) {
+    for (const [id, name] of [['ex-incline-db', 'incline dumbbell press'], ['ex-db-fly', 'dumbbell fly'], ['ex-dips', 'dips'], ['ex-cable-fly', 'cable crossover'], ['ex-chinup', 'chin-up'], ['ex-seated-row', 'seated cable row'], ['ex-db-shoulder', 'dumbbell shoulder press'], ['ex-face-pull', 'face pull'], ['ex-rear-delt', 'rear delt fly'], ['ex-curl', 'barbell curl'], ['ex-hammer', 'hammer curl'], ['ex-pushdown', 'triceps pushdown'], ['ex-skull', 'skull crusher'], ['ex-cgbp', 'close-grip bench press'], ['ex-leg-ext', 'leg extension'], ['ex-leg-curl', 'leg curl'], ['ex-calf', 'calf raise'], ['ex-plank', 'plank'], ['ex-crunch', 'crunch'], ['ex-hlr', 'hanging leg raise'], ['ex-russian', 'russian twist'], ['ex-ab-wheel', 'ab wheel rollout'], ['ex-kb-swing', 'kettlebell swing'], ['ex-run', 'treadmill run'], ['ex-row-erg', 'rowing machine'], ['ex-jump-rope', 'jump rope'], ['ex-incline-bench', 'incline bench press'], ['ex-db-bench', 'dumbbell bench press'], ['ex-front-raise', 'front raise'], ['ex-preacher', 'preacher curl'], ['ex-oh-tri-ext', 'overhead triceps extension'], ['ex-goblet', 'goblet squat'], ['ex-cable-crunch', 'cable crunch'], ['ex-front-squat', 'front squat']]) {
       await go(`/gym/exercise?id=${id}&tab=how`);
       const d = page.getByRole('img', { name: new RegExp(`Animated demonstration of ${name}\\.`) });
       const shown = (await d.count()) === 1 && (await d.locator('canvas').count()) === 1;
@@ -348,6 +348,8 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
       if (shown) { const a = (await d.screenshot()).toString('base64'); await page.waitForTimeout(500); moves = (await d.screenshot()).toString('base64') !== a; }
       check(`demos: ${name} shown in 3D and moving`, shown && moves);
     }
+    // The front squat says which hold it shows.
+    check('demos: front squat names the cross-arm hold it shows', await has('Shown with the cross-arm hold'));
     await go('/gym/exercise?id=ex-pullup&tab=how');
     await shot('exercise-guide');
     await go('/gym');

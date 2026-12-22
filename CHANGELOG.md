@@ -1,6 +1,25 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Front squat 3D demonstration, cross-arm hold (Dec 2026)
+- **51 of 55 exercises now have a verified 3D demonstration.**
+- **Front squat** is shown with the cross-arm hold:
+  - the bar sits on the front of the shoulders;
+  - each hand lies flat on top of the bar over the opposite shoulder;
+  - the left forearm crosses above the right, and the elbows stay high.
+- **Labelled on screen.** A caption under the demonstration says which hold it shows.
+- **Why not the clean-grip rack.** Tested and ruled out: with the figure's arm proportions, the bar ends up against the neck.
+- **New test file** (`tests/gym-clip-front-squat.test.ts`). On top of the shared checks, it tests that:
+  - the hands are fixed to the bar;
+  - the elbows stay high;
+  - the arms don't pass through each other or the head;
+  - the bar rests on the shoulders;
+  - the body balances over the mid-foot;
+  - the trunk stays more upright than in the back squat;
+  - the squat reaches parallel;
+  - the knees track over the toes.
+- Clips can now carry a `note`, shown under the demonstration and read out by screen readers.
+- **Power clean stays hidden.** Its reason in the registry now records the front-rack limit.
 ### Added — 3D demonstrations for 33 more exercises (Dec 2026)
 - **50 of 55 library exercises now have a verified 3D demonstration.** Each one has:
   - its own authored movement;

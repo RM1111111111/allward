@@ -179,7 +179,7 @@ function VerifiedDemo({ exercise, clip }: { exercise: Exercise; clip: Clip }) {
   }), []);
   const turned = Math.abs(turn.azimuth) > 0.5 || Math.abs(turn.elevation) > 0.5;
 
-  const label = `Animated demonstration of ${exercise.name.toLowerCase()}. The main working muscles are highlighted. Drag to turn the camera.`;
+  const label = `Animated demonstration of ${exercise.name.toLowerCase()}. ${clip.note ? clip.note + ' ' : ''}The main working muscles are highlighted. Drag to turn the camera.`;
 
   const stage = (key: string) => (
     <View
@@ -214,6 +214,7 @@ function VerifiedDemo({ exercise, clip }: { exercise: Exercise; clip: Clip }) {
 
   const controls = (
     <View style={{ gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md, paddingTop: spacing.xs }}>
+      {clip.note ? <AppText variant="caption" tone="secondary">{clip.note}</AppText> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <RoundButton icon={playing ? 'pause' : 'play'} label={playing ? 'Pause demonstration' : 'Play demonstration'} onPress={() => setPlaying((p) => !p)} />
         <RoundButton icon="reset" label="Restart demonstration" onPress={restart} />
