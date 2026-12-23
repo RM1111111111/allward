@@ -1,6 +1,20 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Burpee 3D demonstration (Dec 2026)
+- **53 of 55 exercises now have a verified 3D demonstration.** Still hidden: power clean and walking lunge.
+- **Burpee:** squat with the hands to the mat, kick back to a high plank, push-up, jump in, then a real jump with the arms overhead and a soft landing.
+  - The hands come down on their own path to their place on the mat and stay put until they push off; they open and flatten as they land and close as they leave.
+  - The shoulders stay over the hands while the hips swing up and the feet kick back and jump in.
+  - The jump is a real throw: the hips fall at g in the air; the legs are still straightening as the feet leave the mat and bend again for landing; the feet clear the mat by about 8 cm.
+- **Rig:** an open hand can blend towards lying flat (`flat` on the arm goal). Other clips are unchanged.
+- **New test file** (`tests/gym-clip-burpee.test.ts`). On top of the shared checks, it tests that:
+  - hands and feet reach where they're placed, and the hands lie flat on the mat without sliding;
+  - the balls of the feet stay put whenever they're on the mat;
+  - standing is balanced over the middle of the feet, and the squat, plank and push-up depth are right;
+  - the kicks lift the feet and keep the knees off the mat;
+  - the hips fall at g in the air, and the landing is on the balls of the feet;
+  - the arms never pass through the legs.
 ### Added — Stationary bike 3D demonstration, on a seated figure (Dec 2026)
 - **52 of 55 exercises now have a verified 3D demonstration.**
 - **The figure can now sit on a saddle.** A clip can use its own version of the figure (`bodyFor`); the renderer and the tests use the same one. Every other clip is unchanged.

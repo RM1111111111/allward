@@ -85,6 +85,12 @@ export interface ArmGoal {
    * the surface.
    */
   palmAlong?: Vector3;
+  /**
+   * For an 'open' hand: how far it has turned and opened towards lying flat (0 = open, 1 = as
+   * 'flat'), for a hand coming down onto a surface or lifting off it without a jump in its shape.
+   * `palmAlong` gives the flat hand's direction, `wristBack` its tip.
+   */
+  flat?: number;
 }
 
 /** What a foot does: planted flat on the floor, or (with `ankle`) held off it. */
@@ -267,6 +273,13 @@ function swingTwist(q: Quaternion, axis: Vector3): { swing: number; twist: numbe
  * across the surface an open hand lies on), the hand continuing the forearm, tipped back a little.
  */
 function handTurn(R: Rig, i: number, goal: ArmGoal, df: Vector3): Quaternion {
+  if (goal.hand === 'open' && goal.flat) {
+    const open = handTurn(R, i, { ...goal, flat: undefined }, df);
+    // Lying flat, the knuckles run across the fingers' direction along the surface.
+    const along = (goal.palmAlong ?? df).clone().setY(0).normalize();
+    const across = new Vector3().crossVectors(along, Y).multiplyScalar(i === 0 ? 1 : -1).normalize();
+    return open.slerp(handTurn(R, i, { ...goal, hand: 'flat', axis: across }, df), goal.flat);
+  }
   if (goal.hand === 'flat') {
     // An open hand lies on a level surface: along the forearm's line over the surface, tipped by `wristBack`.
     const level = (goal.palmAlong ?? df).clone().setY(0).normalize();
@@ -416,7 +429,10 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     if (twist.lengthSq() > 1e-12) set('forearmTwist' + sd, qFore.clone().multiply(new Quaternion().slerp(twist.normalize(), FOREARM_SHARE)));
     // Fingers close round the bar: each joint turns about the knuckle line, towards the palm.
     // (An open hand keeps only a slight natural bend.)
-    const curl: Record<'fingers' | 'tips' | 'ends' | 'thumb' | 'thumbIn', number> & { thumbOut?: number } = goal.hand === 'flat' ? FLAT_HAND : goal.hand === 'open' ? OPEN_HAND : GRIP_CURL;
+    const between = (a: typeof OPEN_HAND, b: typeof FLAT_HAND, u: number) =>
+      Object.fromEntries(Object.keys(a).map((key) => [key, a[key as keyof typeof a] + (b[key as keyof typeof b] - a[key as keyof typeof a]) * u])) as typeof OPEN_HAND;
+    const curl: Record<'fingers' | 'tips' | 'ends' | 'thumb' | 'thumbIn', number> & { thumbOut?: number } = goal.hand === 'flat' ? FLAT_HAND
+      : goal.hand === 'open' ? (goal.flat ? between(OPEN_HAND, FLAT_HAND, Math.min(1, goal.flat)) : OPEN_HAND) : GRIP_CURL;
     const curlAxis = R.handAcross[i].clone().multiplyScalar(-s);
     const qFing = qh.clone().multiply(axisAngle(curlAxis, curl.fingers));
     set('fingers' + sd, qFing);

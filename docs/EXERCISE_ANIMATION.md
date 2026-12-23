@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (23 Dec 2026): **fifty-two exercises verified; three kept hidden** because they are not yet up to standard.
+Status (23 Dec 2026): **fifty-three exercises verified; two kept hidden** because they are not yet up to standard.
 
 Verified, by group:
 - **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
@@ -11,8 +11,9 @@ Verified, by group:
 - **Explosive and cardio:** kettlebell swing, rowing machine, jump rope, treadmill run.
 - **Added 22 Dec:** barbell front squat, shown with the cross-arm hold (see "Front squat: the cross-arm hold" below).
 - **Added 23 Dec:** stationary bike, on a seated version of the figure whose seat rests on the saddle (see "Stationary bike: the seated body" below).
+- **Added 23 Dec:** burpee, with hands and feet changing contact with the mat and a real jump (see "Burpee: floor contacts and a real jump" below).
 
-Hidden (still "3D demonstration in production"): power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
+Hidden (still "3D demonstration in production"): power clean and walking lunge. Why each is hidden is under "Not yet up to standard" below.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -194,7 +195,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 52 verified, 3 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 53 verified, 2 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the burpee was built later (23 Dec); the clean is still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -315,12 +316,26 @@ How it works (`seated.ts`, `saddle.ts`, `clips/stationaryBike.ts`):
 
 This seated body should help with other seated exercises later.
 
+### Burpee: floor contacts and a real jump (23 Dec 2026)
+
+The burpee was the most complex clip left: it joins a squat, a kick back to a plank, a push-up, a jump in and a jump, and the hands and feet change contact with the mat several times. It was built from keyed poses (`clips/burpee.ts`), fitted to the figure when first used, and checked frame by frame. One rig change: an open hand can now blend towards lying flat (`flat` on the arm goal), so the hands open and flatten as they reach the mat and close as they leave it.
+
+- **Loop (4.6 s):** stand; squat with the hands to the mat; kick back to a high plank; push-up down and up; jump in; push off, jump with the arms swinging overhead, land and stand.
+- **Hands.** They come down on their own path, which ends exactly at their place on the mat (shoulder-width, just out from the shoulders, under them in the plank). They are planted only once they are there, and don't move by more than 1 mm until the push-off. The elbows turn to their place on the mat (back, about 45° from the body, as the push-up) as the hands come down.
+- **Squat.** Hands 30 cm ahead of the balls of the feet, arms almost straight (6°), shoulders just behind the hands, knees about 128°, heels a little up, the weight between the feet and the hands.
+- **Kick back and jump in.** The shoulders stay over the hands while the hips swing up round them and the feet leave the mat (knees at least 13 cm off it). Quintic easing, so the legs straighten into the plank without a jolt.
+- **Plank and push-up.** As the push-up clip: one straight line from shoulders to ankles, pivoting about the balls of the feet (resting on the mat for each heel angle), chest 6 cm off the mat at the bottom, elbows angled back.
+- **The jump is a real throw.** On the mat the hips follow a smooth curve. In the air they fall at g for 0.36 s, from their height at take-off to their height at landing. The legs are still straightening as the feet leave the mat (knees 38°, heels rising), finish straightening in the air, and bend again for landing (50°). The knees' speed at take-off and landing is fitted so the legs' length runs on smoothly through both. The feet clear the mat by about 8 cm with the toes pointed. The landing is on the balls of the feet, heels down, knees and hips giving, then up to standing.
+- **Arms.** They push off the mat with the trunk, swing on up through take-off to overhead at the top of the jump, and come down through the landing.
+- **Smoothness.** No joint's second difference over 1/600 of the loop is above 1.9 mm (limit 2 mm). Getting there meant giving the kicks 13% of the loop each, ending the stand-up with a quintic ease, and landing a little more bent than at take-off.
+
+Tests: `tests/gym-clip-burpee.test.ts` (shared checks plus 13 of its own).
+
 ### Not yet up to standard (hidden)
 
-These three show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
+These two show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
 - **Power clean:** the catch has to land in the clean-grip front rack, and the figure can't pose it (see the front squat above: the bar ends up against the neck). It is also an explosive pull, best built from captured motion. It stays hidden until there's a figure with different arm proportions, or captured motion to build from.
 - **Walking lunge:** the movement travels forward step by step, which a fixed camera can't frame for a looping demo. Not attempted; it needs either a camera that follows or a stationary lunge variation (a product decision).
-- **Burpee:** not attempted. It joins a squat, a jump back to a plank, a push-up and a jump; it needs the floor-contact changes to be checked frame by frame, and is the most complex clip left.
 
 ## Verification (`tests/gym-anim.test.ts`, 21 checks; `tests/gym-camera.test.ts`, 9 checks)
 
