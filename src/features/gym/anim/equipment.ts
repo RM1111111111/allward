@@ -17,6 +17,8 @@ import { MED_BALL } from './clips/russianTwist';
 import { KB } from './clips/kettlebellSwing';
 import { HANDLE as ROPE_HANDLE } from './clips/jumpRope';
 import type { KitLayout, PropState } from './types';
+import { SADDLE, SADDLE_THICK, saddleOutline } from './saddle';
+import { CRANK } from './clips/stationaryBike';
 import { ALONG, HANDLE_AXIS, PLATE_UP, plateAt, SEAT_ALONG, SEAT_UP, TRUNK_OUT, TRUNK_UP } from './clips/legPress';
 
 export interface KitColours { steel: string; frame: string; plate: string; pad: string; rubber: string }
@@ -957,6 +959,83 @@ function placeY(mesh: Mesh, y: number, flat = false): Mesh {
   mesh.position.y = y;
   if (flat) mesh.rotation.set(0, 0, 0);
   return mesh;
+}
+
+/**
+ * A stationary (spin) bike built to suit the rider: a floor frame with two feet, a weighted
+ * flywheel at the front under a housing, the crank axle with two cranks and flat pedals, the
+ * saddle on its post and the handlebar on its stem. `update` turns the cranks and tilts each
+ * pedal to the foot on it.
+ */
+export function stationaryBike(m: KitMaterials, l: NonNullable<KitLayout['bike']>): Group {
+  const g = new Group();
+  const S = 0.055;
+  const crank = new Vector3(0, l.crankY, l.crankZ);
+  const rear = new Vector3(0, 0.05, l.saddleZ - 0.45), front = new Vector3(0, 0.05, l.crankZ + 0.62);
+  // Floor feet and the beam between them.
+  for (const z of [rear.z, front.z]) g.add(tube(m.frame, 0.56, 0.05, 0.08, 0, 0.025, z));
+  g.add(tube(m.frame, 0.08, 0.05, front.z - rear.z, 0, 0.05, (rear.z + front.z) / 2));
+  // The flywheel in front, half under a housing.
+  const flyC = new Vector3(0, 0.3, l.crankZ + 0.36);
+  const placeAt = (mesh: Mesh, at: Vector3) => { mesh.position.set(at.x + mesh.position.x, at.y, at.z); return mesh; };
+  g.add(placeAt(xCyl(m.plate, 0.24, -0.022, 0.022, 48), flyC));
+  g.add(placeAt(xCyl(m.brushed, 0.03, -0.05, 0.05, 20), flyC));
+  // The guard over the top half of the flywheel.
+  const guard = new Mesh(new CylinderGeometry(0.262, 0.262, 0.07, 48, 1, true, 0, Math.PI), m.frame);
+  guard.rotation.z = Math.PI / 2;
+  guard.rotation.y = Math.PI / 2;
+  g.add(placeAt(shadowed(guard), flyC));
+  // Frame: down tube from the front foot past the flywheel to the crank, seat tube to the saddle, stem to the bars.
+  const seatTop = new Vector3(0, l.saddleY - 0.06, l.saddleZ);
+  const barTop = new Vector3(0, l.barY - 0.04, l.barZ - 0.06);
+  g.add(strut(m.frame, front.clone().setY(0.07), crank, S));
+  g.add(strut(m.frame, rear.clone().setY(0.07), crank, S));
+  g.add(strut(m.frame, crank, seatTop, S));
+  g.add(strut(m.frame, crank.clone().add(new Vector3(0, 0.05, 0.25)), barTop, S));
+  g.add(strut(m.frame, crank.clone().add(new Vector3(0, 0.05, 0.25)), front.clone().setY(0.07).add(new Vector3(0, 0, -0.1)), S * 0.8));
+  // Saddle: padded, wide at the back under the sit bones, narrowing to a short nose (saddle.ts).
+  const sg = new ExtrudeGeometry(saddleOutline(), { depth: SADDLE.depth, bevelEnabled: true, bevelSize: SADDLE.bevel, bevelThickness: SADDLE.bevel, bevelSegments: 4, curveSegments: 16 });
+  // The outline is drawn in x and z (as x and y); stand it up so its thickness is along y, the top at 0.
+  sg.rotateX(Math.PI / 2);
+  sg.translate(0, SADDLE.depth + SADDLE.bevel, 0);
+  const saddle = shadowed(new Mesh(sg, m.pad));
+  // Its top (bevel included) at the saddle's height.
+  saddle.position.set(0, l.saddleY - SADDLE_THICK, l.saddleZ);
+  g.add(saddle);
+  // Handlebar: a bar across with rubber grips, on its stem.
+  g.add(placeAt(xCyl(m.steel, 0.014, -l.barHalf - 0.06, l.barHalf + 0.06, 20), new Vector3(0, l.barY, l.barZ)));
+  for (const sx of [-1, 1]) {
+    const grip = xCyl(m.rubber, 0.019, sx * (l.barHalf - 0.055), sx * (l.barHalf + 0.06), 24);
+    grip.position.y = l.barY; grip.position.z = l.barZ;
+    g.add(grip);
+  }
+  g.add(strut(m.frame, barTop, new Vector3(0, l.barY, l.barZ), 0.04));
+  // Crank axle housing, and the turning cranks with pedals.
+  g.add(placeAt(xCyl(m.brushed, 0.04, -0.07, 0.07, 24), crank));
+  const arms: { arm: Group; pedal: Mesh }[] = [];
+  for (const sx of [1, -1]) {
+    const arm = new Group();
+    arm.position.copy(crank);
+    const bar = tube(m.brushed, CRANK.armWidth, l.crank + 0.03, CRANK.armDepth, sx * CRANK.armX, l.crank / 2, 0);
+    arm.add(bar);
+    const pedal = shadowed(new Mesh(new BoxGeometry(0.1, 0.022, 0.095), m.rubber));
+    pedal.position.set(sx * l.pedalX, l.crank, 0);
+    arm.add(pedal);
+    // The pedal's spindle, from the crank arm out to the pedal.
+    arm.add(placeAt(xCyl(m.steel, 0.008, sx * CRANK.armX, sx * (l.pedalX - 0.04), 12), new Vector3(0, l.crank, 0)));
+    g.add(arm);
+    arms.push({ arm, pedal });
+  }
+  g.userData.update = (p: PropState) => {
+    if (!p.crank) return;
+    arms.forEach(({ arm, pedal }, i) => {
+      const a = p.crank!.angle + i * Math.PI;
+      // Turning forward: the top of the crank moves towards +z.
+      arm.rotation.x = a;
+      pedal.rotation.x = -a - p.crank!.pitch[i];
+    });
+  };
+  return g;
 }
 
 /**

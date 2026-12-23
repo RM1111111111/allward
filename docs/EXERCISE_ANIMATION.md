@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (22 Dec 2026): **fifty-one exercises verified; four kept hidden** because they are not yet up to standard.
+Status (23 Dec 2026): **fifty-two exercises verified; three kept hidden** because they are not yet up to standard.
 
 Verified, by group:
 - **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
@@ -10,8 +10,9 @@ Verified, by group:
 - **Cables and machines:** triceps pushdown, face pull, kneeling cable crunch, seated cable row, cable crossover, leg extension, lying leg curl.
 - **Explosive and cardio:** kettlebell swing, rowing machine, jump rope, treadmill run.
 - **Added 22 Dec:** barbell front squat, shown with the cross-arm hold (see "Front squat: the cross-arm hold" below).
+- **Added 23 Dec:** stationary bike, on a seated version of the figure whose seat rests on the saddle (see "Stationary bike: the seated body" below).
 
-Hidden (still "3D demonstration in production"): stationary bike, power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
+Hidden (still "3D demonstration in production"): power clean, walking lunge and burpee. Why each is hidden is under "Not yet up to standard" below.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -193,7 +194,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 51 verified, 4 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 52 verified, 3 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the clean and burpee are still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -300,10 +301,23 @@ How the clip is built (`clips/frontSquat.ts`):
 - **Mesh checks.** A mesh check on the skin normals confirms that neither arm passes into the other, or into the head, at any checked frame.
 - **The squat.** It reuses the back squat's stance, timing and stands. The trunk's lean at parallel is fitted so the ankles bend 38° (the back squat uses less). The trunk stays more upright than in the back squat, with balance over the mid-foot at every depth.
 
+### Stationary bike: the seated body (23 Dec 2026)
+
+The bike was first held back because the figure couldn't sit on a saddle. Its skin was weighted for standing: when the thighs come up, the buttocks follow them forward and the underside of the pelvis tilts, so there was no flat seat to put on a saddle, and the inner thighs ran through any saddle's nose. The founder chose to fix the figure first.
+
+How it works (`seated.ts`, `saddle.ts`, `clips/stationaryBike.ts`):
+- **A clip can have its own version of the figure** (`bodyFor` on the clip). The renderer and the tests both use it (`modelFor`), so what is checked is what is drawn. Every other clip keeps the ordinary figure. Same rig, same mesh, same muscles.
+- **Seated skin weights** (`seatedBody`). The buttocks and the inner tops of the thighs are moved onto the pelvis (up to 85% and 60%), so they stay under the hips when sitting. Weights still sum to one everywhere.
+- **Soft contact** (`pressedBody`). For 24 crank angles round a full turn, any skin that would be inside the saddle is moved onto its surface: up onto the top, or out from its sides where the inner thighs meet the nose (with 2 mm to spare for the angles in between). Seat skin within 12 mm above the saddle settles onto it. Each push is carried back to the rest shape through that vertex's own skinning, then spread smoothly over the skin around it so the flesh looks pressed, not cut. It runs in five rounds; the last two only push out. At most 3 cm of change, only round the seat and the tops of the thighs. It works because the pelvis is still on a bike; it can't follow a contact that moves.
+- **The saddle** is one shared shape (`saddle.ts`): a short-nosed, padded saddle 14.4 cm wide at the back, used by the bike's model, the fit and the tests. Its middle is 3 cm behind the hip joints, its top where the seat's lowest skin presses 15 mm into it before shaping.
+- **Result.** At every crank angle nothing is inside the saddle, the seat is within 1 mm of its top, and 22–39 cm² of skin touches it. The press takes about 0.3 s when the demonstration opens.
+- **The ride.** Pelvis tilted forward 20°, back gently rounded (trunk about 44° forward), elbows bent 55°, hands on the grips; knee 30° at the bottom of the stroke (never locked) and about 106° at the top; the balls of the feet on the pedals, heels dropping over the top and toes pointing coming up behind. The crank arms run inside the feet (5 cm from the middle), as on a real bike.
+
+This seated body should help with other seated exercises later.
+
 ### Not yet up to standard (hidden)
 
-These four show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
-- **Stationary bike:** a clip was built but failed review: on the saddle the figure's crotch hangs about 16 cm below the seat contact, because the model's mesh does not compress where it sits. It needs a seated-pelvis correction in the model.
+These three show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
 - **Power clean:** the catch has to land in the clean-grip front rack, and the figure can't pose it (see the front squat above: the bar ends up against the neck). It is also an explosive pull, best built from captured motion. It stays hidden until there's a figure with different arm proportions, or captured motion to build from.
 - **Walking lunge:** the movement travels forward step by step, which a fixed camera can't frame for a looping demo. Not attempted; it needs either a camera that follows or a stationary lunge variation (a product decision).
 - **Burpee:** not attempted. It joins a squat, a jump back to a plank, a push-up and a jump; it needs the floor-contact changes to be checked frame by frame, and is the most complex clip left.

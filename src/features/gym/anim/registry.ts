@@ -48,6 +48,7 @@ import { abWheelRollout } from './clips/abWheel';
 import { russianTwist } from './clips/russianTwist';
 import { kettlebellSwing } from './clips/kettlebellSwing';
 import { rowingMachine } from './clips/rowingMachine';
+import { stationaryBike } from './clips/stationaryBike';
 import { jumpRope } from './clips/jumpRope';
 import { treadmillRun } from './clips/treadmillRun';
 import { romanianDeadlift } from './clips/romanianDeadlift';
@@ -335,6 +336,11 @@ const VERIFIED: Record<string, ClipEntry> = {
     grip: 'Both hands overhand on the handle (fixed, 2 mm), which runs level; seated on the sliding seat; the balls of the feet strapped to the plates.',
     start: 'At the catch: shins near vertical, trunk forward from the hips, arms straight, heels a little off the plates.',
   },
+  'ex-bike': {
+    clip: stationaryBike, asset: 'src/features/gym/anim/clips/stationaryBike.ts', verifiedOn: '2026-12-23',
+    grip: 'Both hands on the handlebar grips (fixed, 2 mm), elbows bent; seated on the saddle, the seat shaped onto it; the balls of the feet on the pedals.',
+    start: 'Left crank straight up: the left knee high, the right leg near straight at the bottom of its stroke.',
+  },
   'ex-jump-rope': {
     clip: jumpRope, asset: 'src/features/gym/anim/clips/jumpRope.ts', verifiedOn: '2026-12-21',
     grip: 'A handle upright in each fist (fixed, 2 mm), elbows by the sides; the wrists turn the rope in small circles.',
@@ -399,7 +405,6 @@ const REQUIREMENTS: Record<string, string[]> = {
     'The catch needs the clean-grip front rack, which the figure cannot pose: with its arm proportions the bar sits against the neck (11 cm above the shoulders, not 5 to 7)',
   ],
   'ex-burpee': ['Captured motion recommended: a jump and floor transition (airborne phase)'],
-  'ex-bike': ['Stationary bike model'],
 };
 
 /** The next demonstrations to build, in order (the founder's priority list, Dec 2026). */

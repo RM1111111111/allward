@@ -17,6 +17,7 @@ import { rigOf, verticesOf } from '../../src/features/gym/anim/rig';
 import { BAR } from '../../src/features/gym/anim/clips/benchPress';
 import { ezClearance } from '../../src/features/gym/anim/clips/ezBar';
 import { EXERCISE_ASSETS } from '../../src/features/gym/anim/registry';
+import { modelFor } from '../../src/features/gym/anim/seated';
 import type { Clip, ClipFrame, KitLayout } from '../../src/features/gym/anim/types';
 import {
   expectGoodCamera, expectRealBones, expectSeamless, longestStill, type Sampled, sampleClip, skinner, worstJerk,
@@ -79,7 +80,9 @@ export interface SuiteContext {
   kit: KitLayout | undefined;
 }
 
-export function clipContext(model: HumanModel, clip: Clip, n = 120): SuiteContext {
+export function clipContext(base: HumanModel, clip: Clip, n = 120): SuiteContext {
+  // The figure the renderer draws for this clip (its own body variant, if it has one).
+  const model = modelFor(base, clip);
   const frames = sampleClip(model, clip, n);
   const R = rigOf(model);
   const handBones = (sd: string) => ['hand', 'fingers', 'fingerTips', 'fingerEnds', 'thumb'].map((b) => R.bone[b + sd]);

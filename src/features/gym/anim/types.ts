@@ -50,6 +50,8 @@ export interface PropState {
   wheel?: { at: Vector3; spin: number };
   /** A medicine ball held in both hands: its centre (world, m) and how it is turned. */
   ball?: { at: Vector3; turn: Quaternion };
+  /** A bike's cranks: how far they have turned (radians, left crank from straight up, pedalling forward), and each pedal's tilt [left, right]. */
+  crank?: { angle: number; pitch: [number, number]; ends?: Vector3[] };
   /** A kettlebell: its ball's centre (world, m), and the way from the ball to the handle. */
   kettlebell?: { at: Vector3; up: Vector3 };
   /** A rowing machine: the seat's middle (depth, m), the handle's middle (world, m), and the machine's ends (for the camera). */
@@ -97,6 +99,11 @@ export interface KitLayout {
    * lying pad (`padTop`, padZ0–padZ1) with handles in front of it at `handleY`, `handleZ`.
    * `rest`: the lever's angle (radians) when the stack rests.
    */
+  /**
+   * A stationary bike placed to suit the rider: the crank axle's height and place, crank length
+   * and pedals' half-spacing; the saddle's top (its middle); the handlebar's height, place and grips' half-spacing.
+   */
+  bike?: { crankY: number; crankZ: number; crank: number; pedalX: number; saddleY: number; saddleZ: number; barY: number; barZ: number; barHalf: number };
   legMachine?: {
     kind: 'extension' | 'curl'; pivotY: number; pivotZ: number; padR: number; rest: number;
     seatTop?: number; seatZ0?: number; seatZ1?: number; backAngle?: number; backZ?: number;
@@ -174,7 +181,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope' | 'treadmill';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope' | 'treadmill' | 'bike';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
@@ -205,6 +212,11 @@ export interface Clip {
   aspect: number;
   /** Shown under the demonstration when it shows one way of several (e.g. which grip or hold). */
   note?: string;
+  /**
+   * The version of the figure this clip is shown and checked on, if not the ordinary one (e.g. a
+   * seated body whose skin rests on a saddle; see seated.ts). Made from the ordinary figure.
+   */
+  bodyFor?: (model: HumanModel) => HumanModel;
   prepare: (model: HumanModel) => PreparedClip;
 }
 

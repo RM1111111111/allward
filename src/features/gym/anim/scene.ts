@@ -14,10 +14,11 @@ import {
 import type { HumanModel } from '../human/humanData';
 import type { Muscle } from '../guides';
 import { bodyMaterial, maskOf, type Palette } from './bodyMaterial';
-import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, dipStation, cableColumn, rowStation, crossoverStation, legMachine, abWheel, medicineBall, kettlebell, rowingMachine, skippingRope, treadmill, seeThrough, squatStands, utilityBench } from './equipment';
+import { adjustableBench, barbell, preacherBench, crossBench, ezBar, placeEzBar, disposeGroup, latPulldownMachine, legPressMachine, dumbbell, exerciseMat, flatBench, kitMaterials, placeDumbbell, plyoBox, pullUpStation, dipStation, cableColumn, rowStation, crossoverStation, legMachine, abWheel, medicineBall, stationaryBike, kettlebell, rowingMachine, skippingRope, treadmill, seeThrough, squatStands, utilityBench } from './equipment';
 import { ROPE } from './clips/jumpRope';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
+import { modelFor } from './seated';
 import type { CameraAngle, Clip } from './types';
 import { BAR_PAD } from './clips/hipThrust';
 
@@ -36,8 +37,9 @@ export interface ClipScene {
 }
 
 export function createClipScene(
-  renderer: WebGLRenderer, model: HumanModel, clip: Clip, muscles: ClipMuscles, palette: Palette, background: string, angle: CameraAngle,
+  renderer: WebGLRenderer, baseModel: HumanModel, clip: Clip, muscles: ClipMuscles, palette: Palette, background: string, angle: CameraAngle,
 ): ClipScene {
+  const model = modelFor(baseModel, clip);
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
@@ -130,6 +132,7 @@ export function createClipScene(
   if (has('legMachine') && layout?.legMachine) { machine = legMachine(mats, layout.legMachine); kit.add(machine); }
   if (has('abWheel')) { machine = abWheel(mats); kit.add(machine); }
   if (has('medBall')) { machine = medicineBall(mats); kit.add(machine); }
+  if (has('bike') && layout?.bike) { machine = stationaryBike(mats, layout.bike); kit.add(machine); }
   if (has('kettlebell')) { machine = kettlebell(mats); kit.add(machine); }
   if (has('rowingMachine') && layout?.erg) { machine = rowingMachine(mats, layout.erg); kit.add(machine); }
   if (has('treadmill') && layout?.treadmill) { machine = treadmill(mats, layout.treadmill); kit.add(machine); }

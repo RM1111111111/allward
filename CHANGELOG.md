@@ -1,6 +1,19 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Stationary bike 3D demonstration, on a seated figure (Dec 2026)
+- **52 of 55 exercises now have a verified 3D demonstration.**
+- **The figure can now sit on a saddle.** A clip can use its own version of the figure (`bodyFor`); the renderer and the tests use the same one. Every other clip is unchanged.
+  - Seated skin weights: the buttocks and inner thighs follow the pelvis, so they stay under the hips when sitting.
+  - Soft contact: over a full turn of the cranks, skin that would pass into the saddle is moved onto its surface, and seat skin just above it settles onto it, spread smoothly so it looks pressed, not cut.
+- **Stationary bike:** upright bike with a short-nosed padded saddle, flywheel, handlebar, and turning cranks and pedals (crank arms inside the feet). Forward lean with bent elbows, knee about 30° at the bottom of the stroke, balls of the feet on the pedals all the way round.
+- **New test file** (`tests/gym-clip-bike.test.ts`). On top of the shared checks, it tests that:
+  - the seated body keeps the rig and changes only the seat and tops of the thighs (at most 3 cm);
+  - nothing passes into the saddle at any frame, and the seat rests on it;
+  - the saddle sits under the sit bones and the hips stay still;
+  - the feet stay on the pedals, the legs work half a turn apart, and the knee never locks;
+  - no skin passes into the crank arms;
+  - the hands stay on the grips and the arms clear the knees.
 ### Added — Front squat 3D demonstration, cross-arm hold (Dec 2026)
 - **51 of 55 exercises now have a verified 3D demonstration.**
 - **Front squat** is shown with the cross-arm hold:
