@@ -1,6 +1,19 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Power clean 3D demonstration (Dec 2026)
+- **All 55 exercises now have a verified 3D demonstration.** None is hidden.
+- **Power clean:** from the floor, a deadlift-style first pull, then the jump (hips through, up on the toes), the high pull (elbows high and out), the pull under (elbows out, then dropping and coming forward under the bar), and the catch in a quarter squat with the bar on the front of the shoulders. Then stand, unrack, lower to the thighs and to the floor. Slowed to 5 s, and the clip says so.
+  - Fingertip front rack: the hands let go of the hook and the bar rolls onto the fingers, elbows forward and the upper arms about level.
+  - Lifter and bar balance over the feet, over the balls of the feet when up on the toes; the balls of the feet stay planted.
+- **Rig:** an arm goal can carry `release` (0 hooked, 1 racked). The finger joints and thumb open in stages while the bar rolls from the palm to the fingers, never sinking into it by more than 3 mm. To manage that, the knuckles and middle joints each open in about one frame. Other clips are unchanged (they don't use `release`).
+- **Front squat:** unchanged, still the cross-arm hold the founder chose; its notes no longer say the clean-grip rack can't be posed.
+- **New test file** (`tests/gym-clip-power-clean.test.ts`). On top of the shared checks, it tests that:
+  - both hands stay on the bar at the clean grip, and the fingers never sink into it (checked every 1/600 of the loop);
+  - the hands grip in the pull and the lowering and let go in the rack;
+  - the jump, high pull, pull under and catch each look right, and the elbows never go up past the head;
+  - lifter and bar stay balanced; the balls of the feet stay put and the heels rise only in the jump.
+- **End-to-end:** the power clean page now checks that its demonstration is shown and that no exercise says "in production".
 ### Added — Walking lunge 3D demonstration (Dec 2026)
 - **54 of 55 exercises now have a verified 3D demonstration.** Still hidden: power clean.
 - **Walking lunge:** two lunges a loop, one on each leg, travelling forward with dumbbells at the sides. The camera walks alongside; painted lines on the floor move back past the walker, so the travel is clear and the feet stay put against the floor. The loop repeats with no jump.

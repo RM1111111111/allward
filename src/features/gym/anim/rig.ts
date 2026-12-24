@@ -91,6 +91,13 @@ export interface ArmGoal {
    * `palmAlong` gives the flat hand's direction, `wristBack` its tip.
    */
   flat?: number;
+  /**
+   * For a 'grip' hand: how far it has let go of the bar (0 = closed round it, 1 = open, as an
+   * 'open' hand), the fingers uncurling and the bar rolling out of the palm onto the fingers
+   * (RACK_FIT), as when the elbows turn round under a bar to catch it on the shoulders. `grip`
+   * stays the bar's centre.
+   */
+  release?: number;
 }
 
 /** What a foot does: planted flat on the floor, or (with `ankle`) held off it. */
@@ -166,6 +173,8 @@ export interface Rig {
   len: { upperArm: number; forearm: number; thigh: number; shin: number };
   /** The bar's centre in the closed hand, from the hand pivot, in rest space (model units), per side. */
   gripIn: [Vector3, Vector3];
+  /** Where a bar's centre sits on the fingers of an open hand (RACK_FIT), in the same terms as gripIn. */
+  rackIn: [Vector3, Vector3];
   /** Hand rest axes per side: across the knuckles (little finger → index) and along the hand (wrist → fingers). */
   handAcross: [Vector3, Vector3];
   handAlong: [Vector3, Vector3];
@@ -186,6 +195,32 @@ const SIDES = ['.L', '.R'] as const;
  * passing into it.
  */
 export const HAND_FIT = { along: 0.725, palmOut: 0.332, across: -0.369 };
+/**
+ * Where a bar's centre sits when it rests on the fingers of an open hand, palm up, as in the
+ * front rack (fractions of the hand's length, like HAND_FIT): past the knuckles on the first
+ * finger segments, a bar's radius off their skin. Fitted on the figure's front rack.
+ */
+export const RACK_FIT = { along: 1.15, palmOut: 0.413, across: HAND_FIT.across };
+/**
+ * Letting go of a bar, as a hand unhooks: over the release, the knuckles, the middle joints of the
+ * fingers (`tips`), their end joints and the thumb each open over their own part of it (from, to),
+ * and the bar rolls out of the palm onto the fingers over `roll`. Fitted on a power clean's catch
+ * and unrack so that the opening fingers keep clear of the bar (within 3 mm): a quick flick of
+ * the knuckles, then of the middle joints, as the hook comes off it (each about one frame at the
+ * clean's speed), then the ends and the thumb slowly as the bar rolls onto the fingers.
+ */
+export const RELEASE = {
+  knuckles: [0.19, 0.22] as [number, number], tips: [0.36, 0.39] as [number, number], ends: [0.66, 0.91] as [number, number],
+  thumb: [0.36, 1] as [number, number], roll: [0.53, 0.97] as [number, number],
+};
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
+/** The finger curl part of the way through letting go of a bar (0 = gripping, 1 = an open hand). */
+function released(u: number): typeof OPEN_HAND {
+  const at = (a: number, b: number) => easeInOut(clamp((u - a) / (b - a), 0, 1));
+  const k = at(...RELEASE.knuckles), m = at(...RELEASE.tips), e = at(...RELEASE.ends), t = at(...RELEASE.thumb);
+  const mix = (key: keyof typeof OPEN_HAND, w: number) => ((GRIP_CURL as Partial<typeof OPEN_HAND>)[key] ?? 0) * (1 - w) + OPEN_HAND[key] * w;
+  return { fingers: mix('fingers', k), tips: mix('tips', m), ends: mix('ends', e), thumb: mix('thumb', t), thumbIn: mix('thumbIn', t), thumbOut: mix('thumbOut', t) };
+}
 /** Finger curl round a bar (radians at the knuckle, middle and end joints of the fingers; thumb). */
 export const GRIP_CURL = { fingers: 1.603, tips: 1.914, ends: 1.179, thumb: 1.743, thumbIn: 0.787 };
 /** An open hand resting on a surface: fingers almost straight, thumb relaxed beside them. */
@@ -209,7 +244,7 @@ export function rigOf(model: HumanModel): Rig {
   model.bones.forEach((b, i) => (bone[b.name] = i));
   const pivot = (b: number) => new Vector3(...model.bones[b].pivot);
   const k = BODY_HEIGHT / (L.headTop[1] - L.sole[1]);
-  const gripIn: Vector3[] = [], handAcross: Vector3[] = [], handAlong: Vector3[] = [], palm: Vector3[] = [], palmIn: Vector3[] = [], footFwd: Vector3[] = [], ankleAbove: Vector3[] = [];
+  const gripIn: Vector3[] = [], rackIn: Vector3[] = [], handAcross: Vector3[] = [], handAlong: Vector3[] = [], palm: Vector3[] = [], palmIn: Vector3[] = [], footFwd: Vector3[] = [], ankleAbove: Vector3[] = [];
   SIDES.forEach((sd, i) => {
     const wrist = pivot(bone['hand' + sd]);
     const knuckles = lm('index' + sd).add(lm('pinky' + sd)).multiplyScalar(0.5);
@@ -222,6 +257,9 @@ export function rigOf(model: HumanModel): Rig {
     gripIn.push(along.clone().multiplyScalar(handLen * HAND_FIT.along)
       .add(p.clone().multiplyScalar(handLen * HAND_FIT.palmOut))
       .add(across.clone().multiplyScalar(handLen * HAND_FIT.across)));
+    rackIn.push(along.clone().multiplyScalar(handLen * RACK_FIT.along)
+      .add(p.clone().multiplyScalar(handLen * RACK_FIT.palmOut))
+      .add(across.clone().multiplyScalar(handLen * RACK_FIT.across)));
     handAcross.push(across); handAlong.push(along); palm.push(p);
     // The palm's surface: the furthest the hand's skin reaches on the palm side, halfway
     // between the wrist and the knuckles.
@@ -245,7 +283,7 @@ export function rigOf(model: HumanModel): Rig {
   const r: Rig = {
     model, k, bone, lm, pivot,
     len: { upperArm: d('shoulder.L', 'elbow.L'), forearm: d('elbow.L', 'wrist.L'), thigh: d('hip.L', 'knee.L'), shin: d('knee.L', 'ankle.L') },
-    gripIn: gripIn as [Vector3, Vector3], handAcross: handAcross as [Vector3, Vector3], handAlong: handAlong as [Vector3, Vector3],
+    gripIn: gripIn as [Vector3, Vector3], rackIn: rackIn as [Vector3, Vector3], handAcross: handAcross as [Vector3, Vector3], handAlong: handAlong as [Vector3, Vector3],
     palm: palm as [Vector3, Vector3], palmIn: palmIn as [Vector3, Vector3], footFwd: footFwd as [Vector3, Vector3], ankleAbove: ankleAbove as [Vector3, Vector3],
   };
   rigCache.set(model, r);
@@ -300,7 +338,19 @@ function handTurn(R: Rig, i: number, goal: ArmGoal, df: Vector3): Quaternion {
 export function gripAt(model: HumanModel, side: 0 | 1, wrist: Vector3, df: Vector3, goal: Omit<ArmGoal, 'grip'>): Vector3 {
   const R = rigOf(model);
   const q = handTurn(R, side, { ...goal, grip: wrist }, df.clone().normalize());
-  return wrist.clone().add((goal.hand === 'flat' || goal.hand === 'open' ? R.palmIn[side] : R.gripIn[side]).clone().applyQuaternion(q).multiplyScalar(R.k));
+  return wrist.clone().add(inHandOf(R, side, goal).clone().applyQuaternion(q).multiplyScalar(R.k));
+}
+
+/**
+ * Where the held point sits in the hand (rest-model units): the bar in the closed palm, the
+ * middle of an open palm, or, for a hand letting go (`release`), the bar rolling from the palm
+ * out onto the fingers.
+ */
+function inHandOf(R: Rig, i: number, goal: Pick<ArmGoal, 'hand' | 'release'>): Vector3 {
+  if (goal.hand === 'flat' || goal.hand === 'open') return R.palmIn[i];
+  if (!goal.release) return R.gripIn[i];
+  const [from, to] = RELEASE.roll;
+  return R.gripIn[i].clone().lerp(R.rackIn[i], easeInOut(clamp((goal.release - from) / (to - from), 0, 1)));
 }
 
 /**
@@ -394,7 +444,7 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     const lu = R.len.upperArm, lf = R.len.forearm;
 
     const handQ = (df: Vector3) => handTurn(R, i, goal, df);
-    const inHand = goal.hand === 'flat' || goal.hand === 'open' ? R.palmIn[i] : R.gripIn[i];
+    const inHand = inHandOf(R, i, goal);
     const wristFor = (qh: Quaternion) => goal.grip.clone().sub(inHand.clone().applyQuaternion(qh).multiplyScalar(k));
     let df = goal.grip.clone().sub(root).normalize();
     let qh = handQ(df);
@@ -429,10 +479,11 @@ export function solveBody(model: HumanModel, g: BodyGoal): Solved {
     if (twist.lengthSq() > 1e-12) set('forearmTwist' + sd, qFore.clone().multiply(new Quaternion().slerp(twist.normalize(), FOREARM_SHARE)));
     // Fingers close round the bar: each joint turns about the knuckle line, towards the palm.
     // (An open hand keeps only a slight natural bend.)
-    const between = (a: typeof OPEN_HAND, b: typeof FLAT_HAND, u: number) =>
-      Object.fromEntries(Object.keys(a).map((key) => [key, a[key as keyof typeof a] + (b[key as keyof typeof b] - a[key as keyof typeof a]) * u])) as typeof OPEN_HAND;
+    const between = (a: Partial<typeof OPEN_HAND>, b: Partial<typeof FLAT_HAND>, u: number) =>
+      Object.fromEntries(Object.keys(b).map((key) => [key, (a[key as keyof typeof a] ?? 0) + ((b[key as keyof typeof b] ?? 0) - (a[key as keyof typeof a] ?? 0)) * u])) as typeof OPEN_HAND;
     const curl: Record<'fingers' | 'tips' | 'ends' | 'thumb' | 'thumbIn', number> & { thumbOut?: number } = goal.hand === 'flat' ? FLAT_HAND
-      : goal.hand === 'open' ? (goal.flat ? between(OPEN_HAND, FLAT_HAND, Math.min(1, goal.flat)) : OPEN_HAND) : GRIP_CURL;
+      : goal.hand === 'open' ? (goal.flat ? between(OPEN_HAND, FLAT_HAND, Math.min(1, goal.flat)) : OPEN_HAND)
+        : goal.release ? released(goal.release) : GRIP_CURL;
     const curlAxis = R.handAcross[i].clone().multiplyScalar(-s);
     const qFing = qh.clone().multiply(axisAngle(curlAxis, curl.fingers));
     set('fingers' + sd, qFing);

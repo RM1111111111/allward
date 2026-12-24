@@ -72,7 +72,12 @@ interface Fit {
 export const barAt = (f: Pick<Fit, 'lockY' | 'topZ' | 'floorZ'>, p: number) =>
   new Vector3(0, f.lockY + (BAR.plateR - f.lockY) * p, f.topZ + (f.floorZ - f.topZ) * p);
 
-function goalFor(pelvis: Vector3, lean: number, p: number, bar: Vector3): BodyGoal {
+/**
+ * The lifter's goal at a pelvis place, trunk lean and depth (0 = lockout, 1 = floor), the hands
+ * `grip` either side of the bar's middle (the deadlift's own grip unless given; the power clean
+ * shares this pull with a wider one).
+ */
+export function pullGoal(pelvis: Vector3, lean: number, p: number, bar: Vector3, grip = GRIP): BodyGoal {
   const leg = (s: number) => ({
     sole: new Vector3(s * STANCE.half, 0, 0),
     toes: new Vector3(s * Math.sin(STANCE.out), 0, Math.cos(STANCE.out)),
@@ -93,7 +98,7 @@ function goalFor(pelvis: Vector3, lean: number, p: number, bar: Vector3): BodyGo
     arms: [0, 1].map((i) => {
       const s = i === 0 ? 1 : -1;
       return {
-        grip: bar.clone().add(new Vector3(s * GRIP, 0, 0)),
+        grip: bar.clone().add(new Vector3(s * grip, 0, 0)),
         // Overhand: the thumbs point in, towards each other.
         axis: new Vector3(-s, 0, 0),
         // The point of the elbow faces back and a little out.
@@ -139,10 +144,11 @@ export function legFront(model: HumanModel): Uint32Array {
   return regionOf(model, (x, y, z) => Math.abs(x) < 2.0 && y < hipY + 0.3 && y > R.lm('ankle.L').y + 0.4 && z > -0.5);
 }
 
-const fitCache = new WeakMap<HumanModel, Fit>();
+const fitCache = new WeakMap<HumanModel, Map<number, Fit>>();
 
-export function fitDeadlift(model: HumanModel): Fit {
-  const hit = fitCache.get(model);
+/** The pull fitted to the figure, for the deadlift's grip or (the power clean) another hand width. */
+export function fitDeadlift(model: HumanModel, grip = GRIP): Fit {
+  const hit = fitCache.get(model)?.get(grip);
   if (hit) return hit;
   const R = rigOf(model);
   const legs = legFront(model);
@@ -158,7 +164,7 @@ export function fitDeadlift(model: HumanModel): Fit {
   const bar = new Vector3(0, 0.75, 0.1);
   const pelvis = new Vector3(0, 0.95, 0);
   const topLean = LEAN_TOP;
-  const pose = () => solveBody(model, goalFor(pelvis, topLean, 0, bar));
+  const pose = () => solveBody(model, pullGoal(pelvis, topLean, 0, bar, grip));
   let s = pose();
   for (let it = 0, span = 0.1; it < 25; it++) {
     // The bar's height where the arms hang just short of locked (searched more narrowly as it settles).
@@ -179,7 +185,7 @@ export function fitDeadlift(model: HumanModel): Fit {
     if (Math.max(Math.abs(dy), Math.abs(dz), Math.abs(dp)) < 2e-5) break;
   }
   // Straight arms, measured from the shoulder to where the hand holds the bar.
-  const gripOf = (b: Vector3) => b.clone().add(new Vector3(GRIP, 0, 0));
+  const gripOf = (b: Vector3) => b.clone().add(new Vector3(grip, 0, 0));
   const armReach = s.joints['shoulder.L'].distanceTo(gripOf(bar));
   const line = { lockY: bar.y, topZ: bar.z, floorZ: midFeet(s).z + FLOOR_AHEAD };
   const topAhead = mid(s, 'shoulder').z - bar.z;
@@ -189,7 +195,7 @@ export function fitDeadlift(model: HumanModel): Fit {
   type State = [number, number, number];
   const solve = (p: number, ahead: number, x: State): { x: State; s: Solved; ok: boolean } => {
     const b = barAt(line, p);
-    const at = (u: State) => solveBody(model, goalFor(new Vector3(0, u[0], u[1]), u[2], p, b));
+    const at = (u: State) => solveBody(model, pullGoal(new Vector3(0, u[0], u[1]), u[2], p, b, grip));
     const res = (q: Solved): State => [q.joints['shoulder.L'].distanceTo(gripOf(b)) - armReach, mid(q, 'shoulder').z - b.z - ahead, systemCentre(q, b).z - midFeet(q).z];
     let u: State = [...x];
     let q = at(u);
@@ -250,14 +256,15 @@ export function fitDeadlift(model: HumanModel): Fit {
     ys.push(x[0]); zs.push(x[1]); leans.push(x[2]);
   }
   const f: Fit = { ...line, y: smoothTable(ys), z: smoothTable(zs), lean: smoothTable(leans) };
-  fitCache.set(model, f);
+  if (!fitCache.has(model)) fitCache.set(model, new Map());
+  fitCache.get(model)!.set(grip, f);
   return f;
 }
 
 export function frameAt(model: HumanModel, p: number): ClipFrame {
   const f = fitDeadlift(model);
   const bar = barAt(f, p);
-  return { body: goalFor(new Vector3(0, f.y(p), f.z(p)), f.lean(p), p, bar), props: { bar } };
+  return { body: pullGoal(new Vector3(0, f.y(p), f.z(p)), f.lean(p), p, bar), props: { bar } };
 }
 
 function plates(bar: Vector3): Vector3[][] {

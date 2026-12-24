@@ -272,7 +272,8 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await go('/gym/exercise?id=ex-clean');
     check('guides: how-to for an exercise', await has('How to do it') && await has('Common mistakes') && await has('Quads'));
     check('guides: muscle map drawn', (await page.getByRole('img', { name: /Muscles worked/ }).count()) > 0);
-    check('demos: unverified exercise says its demonstration is in production', await has('3D demonstration in production') && (await page.getByRole('img', { name: /Animated demonstration of power clean/ }).count()) === 0);
+    // Every built-in exercise now has a verified demonstration (the power clean was the last).
+    check('demos: power clean demonstration shown, none left in production', (await page.getByRole('img', { name: /Animated demonstration of power clean/ }).count()) === 1 && !(await has('3D demonstration in production')));
     await go('/gym/exercise?id=ex-bench&tab=how');
     const demo = page.getByRole('img', { name: /Animated demonstration of bench press/ });
     check('demos: verified bench press demonstration shown', (await demo.count()) === 1);

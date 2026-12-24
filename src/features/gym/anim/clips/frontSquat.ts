@@ -5,8 +5,8 @@
  * of the throat. The arms cross in front: each hand lies flat on top of the bar over the opposite
  * shoulder, pressing it into the shoulders, and the elbows are lifted high so the upper arms point
  * forward and the shoulders make a shelf. (The app's guide offers this hold for lifters whose
- * wrists are tight; the clean-grip rack can't be posed on this figure's arm proportions, see
- * docs/EXERCISE_ANIMATION.md.) The lifter has walked the bar back from the squat stands, in front.
+ * wrists are tight, and it is the hold the founder chose for this demonstration; the clean-grip
+ * rack, with the hands let go onto the fingertips, is shown in the power clean.) The lifter has walked the bar back from the squat stands, in front.
  * Feet a little wider than the hips, toes turned out about 25°.
  *
  * One repetition: hips and knees bend together with the trunk much more upright than in the back

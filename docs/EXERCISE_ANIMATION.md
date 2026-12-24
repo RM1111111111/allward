@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (24 Dec 2026): **fifty-four exercises verified; one kept hidden** because it is not yet up to standard.
+Status (24 Dec 2026): **all fifty-five built-in exercises verified.** None is hidden.
 
 Verified, by group:
 - **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
@@ -13,10 +13,9 @@ Verified, by group:
 - **Added 23 Dec:** stationary bike, on a seated version of the figure whose seat rests on the saddle (see "Stationary bike: the seated body" below).
 - **Added 23 Dec:** burpee, with hands and feet changing contact with the mat and a real jump (see "Burpee: floor contacts and a real jump" below).
 - **Added 24 Dec:** walking lunge, travelling forward with the camera walking alongside (see "Walking lunge: travelling with the camera" below).
+- **Added 24 Dec:** power clean, from the floor to a fingertip front rack and back (see "Power clean: letting go into the rack" below).
 
-Hidden (still "3D demonstration in production"): power clean. Why it is hidden is under "Not yet up to standard" below.
-
-Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
+Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). An exercise added to the library later shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
 ## Why the previous demos didn't work
 
@@ -196,7 +195,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 54 verified, 1 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the burpee was built later (23 Dec); the clean is still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 55 verified, none missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the burpee was built later (23 Dec) and the power clean last (24 Dec). Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -294,6 +293,7 @@ The front squat was first held back because the classic clean-grip front rack (b
 - **What was tried.** The rig was given a fixed forearm direction so the elbow could be placed exactly. Sweeps then covered elbow height and spread, elbow bend, forearm roll, wrist bend, shoulder shrug and protraction, and head tilt.
 - **Why it can't work on this figure.** With the hand round the bar and the elbows high, the bar always sits at least about 11 cm above the shoulder joints, against the neck and chin. On the delt shelf it should be 5 to 7 cm up. The cause is the figure's arm proportions (upper arm 29 cm, forearm 26 cm), not the solver.
 - **The founder's choice.** The founder chose the cross-arm hold, which the app's guide already offers for tight wrists. The demonstration says so on screen: "Shown with the cross-arm hold…".
+- **Later (24 Dec).** The clean-grip rack became possible once the hands could let go of the bar onto the fingertips (see "Power clean: letting go into the rack" below). The front squat keeps the cross-arm hold the founder chose; switching it is the founder's call.
 
 How the clip is built (`clips/frontSquat.ts`):
 - **Bar.** It rests across the front deltoids, in front of the throat. It is fitted against the whole body except the hands. It touches, and never presses in more than 3 mm (the most is about 2 mm, on the upper arm at the bottom).
@@ -345,10 +345,19 @@ A walking lunge moves forward, so a fixed camera can't frame it as a loop. The f
 
 Tests: `tests/gym-clip-lunge.test.ts` (shared checks plus 9 of its own).
 
-### Not yet up to standard (hidden)
+### Power clean: letting go into the rack (24 Dec 2026)
 
-These two show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
-- **Power clean:** the catch has to land in the clean-grip front rack, and the figure can't pose it (see the front squat above: the bar ends up against the neck). It is also an explosive pull, best built from captured motion. It stays hidden until there's a figure with different arm proportions, or captured motion to build from.
+The power clean was held back longest. The front squat work had shown that a hand still wrapped round the bar can't reach the clean-grip front rack on this figure: the bar ends up against the neck. A real lifter doesn't keep the hook in the rack. The hands open, and the bar rolls out of the palms onto the fingers. Once the rig could do that, the rack could be posed.
+
+- **Letting go (`RELEASE` in `rig.ts`).** An arm goal can now carry `release` from 0 (hooked) to 1 (racked). Over the release, the knuckles, the middle and end joints of the fingers, and the thumb open over their own parts of it. Meanwhile the bar's place in the hand moves from the palm to the fingers. The stages were fitted, with a search over their timing, so that the opening fingers never sink into the bar by more than 3 mm (worst 2.6 mm, checked every 1/600 of the loop). Disclosed: to manage that, the knuckles and then the middle joints each open in about one frame (10 to 13 ms at the clip's speed) as the hook comes off. The ends and thumb then open slowly.
+- **The rack.** The bar sits 4 cm above the shoulder joints and 1 cm in front, on the front of the deltoids. The fingertips are under it, wrists bent back, and the elbows 21 cm in front of the shoulders with the upper arms about level. It may press into the deltoid by up to 2.7 mm (limit 3 mm, as for the front squat).
+- **The lift (5 s loop, slowed; a real pull under takes about a third of a second, and the clip says so on screen).** First pull as the deadlift (it reuses its fitted pull, at the clean grip). The jump: hips through, up on the toes (heels 8 cm up), knees 16° bent, the bar at the top of the thighs. The high pull: elbows high and out, the bar floating up the chest. Pull under: the elbows go out to the sides, then drop and come forward under the bar (the "whip"), then up into the rack. The catch is a quarter squat (knees 56°, then 64°), hips above the knees. Then stand, unrack (hands closing at the shoulders), lower to the thighs with the elbows out, and lower to the floor.
+- **The elbows round the bar.** Going from sideways to forward, the elbow must swing round the shoulder-to-wrist axis. Interpolating its direction as a vector cut straight through the middle and folded the wrist off the bar (hands up to 18 cm off it). Through the turnover, whip and catch, the elbow's direction is interpolated as two angles instead, held monotone between keys so it never overshoots.
+- **Balance.** Lifter and bar together stay within 2.5 cm of over the middle of the feet, or over the balls of the feet when up on the toes. Each key is balanced exactly. Fitting the bar against the body and the body for balance used to swing back and forth at the jump (10 cm out). It is now damped and settles.
+- **Smoothness.** Hips, knee, wrist and head: no second difference above 2 mm over 1/600 of the loop. Disclosed: the elbow, not in that tested set (as for the deadlift, 7.6 mm), reaches 8.6 mm in the lowering as the arms bend. That is a quick change of direction, not a jump.
+- **Contacts.** Both hands stay on the bar within 2 mm throughout. The balls of the feet never move more than 4 mm; the heels rise only in the jump.
+
+Tests: `tests/gym-clip-power-clean.test.ts` (shared checks plus 12 of its own).
 
 ## Verification (`tests/gym-anim.test.ts`, 21 checks; `tests/gym-camera.test.ts`, 9 checks)
 
