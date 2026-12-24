@@ -19,7 +19,7 @@ import { ROPE } from './clips/jumpRope';
 import { cameraFor, clipViews, type ViewDirection } from './camera';
 import { solveBody } from './rig';
 import { modelFor } from './seated';
-import type { CameraAngle, Clip } from './types';
+import type { CameraAngle, Clip, PropState } from './types';
 import { BAR_PAD } from './clips/hipThrust';
 
 export interface ClipMuscles { primary: Muscle[]; secondary: Muscle[] }
@@ -162,6 +162,47 @@ export function createClipScene(
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = -0.1;
   scene.add(ground);
+  // A clip that travels: painted lines across the floor, moving back past the walker as the
+  // camera goes with it; each fades with the floor into the background.
+  const lines: Mesh[] = [];
+  const floorAt = (x: number, z: number) => {
+    const r = Math.hypot(x, z + 0.1) / 3.4;
+    const f = Math.max(0, Math.min(1, (r - 0.08) / 0.85));
+    return { c: mid.clone().lerp(bgc, f * f * (3 - 2 * f)), fade: 1 - f * f * (3 - 2 * f) };
+  };
+  const lineColour = mid.clone().lerp(new Color(bgL > 0.5 ? 0x000000 : 0xffffff), 0.2);
+  const LINE = { half: 0.55, width: 0.025, segs: 22 };
+  if (has('floorLines')) {
+    for (let k = 0; k < 16; k++) {
+      const geo = new PlaneGeometry(LINE.half * 2, LINE.width, LINE.segs, 1);
+      geo.setAttribute('color', new BufferAttribute(new Float32Array(geo.getAttribute('position').count * 3), 3));
+      const line = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+      line.rotation.x = -Math.PI / 2;
+      line.position.y = 0.0002;
+      scene.add(line);
+      lines.push(line);
+    }
+  }
+  const placeLines = (props: PropState) => {
+    if (!lines.length || !props.floor) return;
+    const { travel, gap } = props.floor;
+    const z0 = -gap * Math.floor(lines.length / 2) - (((travel % gap) + gap) % gap);
+    lines.forEach((line, k) => {
+      const z = z0 + k * gap;
+      line.position.z = z;
+      const pos = line.geometry.getAttribute('position'), col = line.geometry.getAttribute('color');
+      for (let v = 0; v < pos.count; v++) {
+        const x = pos.getX(v);
+        const { c, fade } = floorAt(x, z);
+        const end = Math.max(0, Math.min(1, (LINE.half - Math.abs(x)) / 0.12));
+        const w = fade * end * (3 - 2 * end) * end;
+        const out = c.lerp(lineColour, w);
+        col.setXYZ(v, out.r, out.g, out.b);
+      }
+      col.needsUpdate = true;
+    });
+  };
+  placeLines(first.props);
   const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ color: 0x000000, opacity: bgL > 0.5 ? 0.2 : 0.5 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.0005;
@@ -197,6 +238,7 @@ export function createClipScene(
     if (bar && frame.props.bar) bar.position.copy(frame.props.bar);
     if (ez && frame.props.ez) placeEzBar(ez, frame.props.ez.at, frame.props.ez.w);
     machine?.userData.update(frame.props);
+    placeLines(frame.props);
     frame.props.dumbbells?.forEach((d, i) => bells[i] && placeDumbbell(bells[i], d.at, d.axis));
     renderer.render(scene, camera);
   };

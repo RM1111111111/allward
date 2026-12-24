@@ -1,6 +1,6 @@
 # Exercise demonstrations: 3D animation system
 
-Status (23 Dec 2026): **fifty-three exercises verified; two kept hidden** because they are not yet up to standard.
+Status (24 Dec 2026): **fifty-four exercises verified; one kept hidden** because it is not yet up to standard.
 
 Verified, by group:
 - **The first seventeen:** bench press, glute bridge, single-leg box squat, dumbbell curl, barbell back squat, push-up, conventional deadlift, standing overhead press, one-arm dumbbell row, dumbbell lateral raise, Romanian deadlift, Bulgarian split squat, pull-up, barbell bent-over row, barbell hip thrust, lat pulldown, 45° leg press.
@@ -12,8 +12,9 @@ Verified, by group:
 - **Added 22 Dec:** barbell front squat, shown with the cross-arm hold (see "Front squat: the cross-arm hold" below).
 - **Added 23 Dec:** stationary bike, on a seated version of the figure whose seat rests on the saddle (see "Stationary bike: the seated body" below).
 - **Added 23 Dec:** burpee, with hands and feet changing contact with the mat and a real jump (see "Burpee: floor contacts and a real jump" below).
+- **Added 24 Dec:** walking lunge, travelling forward with the camera walking alongside (see "Walking lunge: travelling with the camera" below).
 
-Hidden (still "3D demonstration in production"): power clean and walking lunge. Why each is hidden is under "Not yet up to standard" below.
+Hidden (still "3D demonstration in production"): power clean. Why it is hidden is under "Not yet up to standard" below.
 
 Each has its own authored movement, fitted to the figure and checked to the bench press standard (character, contacts, balance, camera, lighting, highlighting, playback). Every other exercise shows "3D demonstration in production" until its own clip is built and passes the same checks.
 
@@ -195,7 +196,7 @@ The founder's "Complete Exercise Animation Refinement" brief came with four refe
 - verification date;
 - what it needs before it can be built.
 
-The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 53 verified, 2 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the burpee was built later (23 Dec); the clean is still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
+The six audit classes are Verified, Needs animation correction, Needs anatomy correction, Needs equipment correction, Needs muscle mapping correction and Missing animation. At the refinement pass: 17 verified, 38 missing animation, none in a correction class (today: 54 verified, 1 missing). At that point, the power clean, kettlebell swing, burpee, treadmill run, rowing machine and jump rope were marked as needing captured motion. The swing, rowing machine, jump rope and treadmill run have since been authored and verified; the burpee was built later (23 Dec); the clean is still hidden. Seven exercises were also added to the library with guides: incline bench, dumbbell bench, front raise, preacher curl, overhead triceps extension, goblet squat and cable crunch.
 
 **The last four priority clips.** Each has its own movement; none reuses another clip.
 
@@ -331,11 +332,23 @@ The burpee was the most complex clip left: it joins a squat, a kick back to a pl
 
 Tests: `tests/gym-clip-burpee.test.ts` (shared checks plus 13 of its own).
 
+### Walking lunge: travelling with the camera (24 Dec 2026)
+
+A walking lunge moves forward, so a fixed camera can't frame it as a loop. The founder chose a camera that follows (23 Dec). The clip (`clips/walkingLunge.ts`) is authored in a frame that moves forward at the walk's average speed, so the figure stays in shot. Painted lines across the floor (`floorLines` equipment, drawn by the scene) move back past the walker at the same speed. Against those lines, a foot on the floor stays put. A whole number of line spacings fits in the loop's travel, so the floor meets itself at the loop's end and the loop has no jump.
+
+- **Loop (4.6 s, two lunges, one on each leg):** from the bottom of a lunge, rise over the front foot, bring the back leg through, step forward a long step landing heel first, and lower into the next lunge. Dumbbells at the sides, palms in.
+- **Bottom (fitted):** front thigh about level (4° below), the front knee 6 cm ahead of the ankle and behind the toes, the back knee 5 cm off the floor, the back foot up on its ball. That gives the stride (about 96 cm for this figure).
+- **Feet.** Where the ball and the heel of each foot rest on the floor for each foot angle is fitted from the skin. A foot on the floor turns about its ball (heel rising) or its heel (toes up, as it lands), and never slides against the floor by more than 1 mm.
+- **Balance with momentum.** The pelvis is fitted at take-off (the weight over the front heel, the back knee still bent 28°) and at landing (the landing knee bent 40°, the standing knee 65°). The weight moves onto the front foot while both feet are down. On one foot, the weight, with its momentum, stays ahead of the standing heel and behind where the swinging foot comes down to catch it. This is the extrapolated centre of mass: the centre plus its speed divided by √(g/height).
+- **Trunk** upright (lean at most 0.08 rad), the pelvis swaying 2.5 cm towards the standing foot.
+- **Smoothness.** No joint's second difference over 1/600 of the loop is above 1.7 mm (limit 2 mm). Getting there meant not straightening the swinging leg at either end: a bent landing knee leaves room for the hip to come forward as the foot comes down, and the hips move forward briskly while both feet are down and slowly over the standing foot.
+
+Tests: `tests/gym-clip-lunge.test.ts` (shared checks plus 9 of its own).
+
 ### Not yet up to standard (hidden)
 
 These two show "3D demonstration in production". They will be built when they can pass the same checks; none is shown half-right.
 - **Power clean:** the catch has to land in the clean-grip front rack, and the figure can't pose it (see the front squat above: the bar ends up against the neck). It is also an explosive pull, best built from captured motion. It stays hidden until there's a figure with different arm proportions, or captured motion to build from.
-- **Walking lunge:** the movement travels forward step by step, which a fixed camera can't frame for a looping demo. Not attempted; it needs either a camera that follows or a stationary lunge variation (a product decision).
 
 ## Verification (`tests/gym-anim.test.ts`, 21 checks; `tests/gym-camera.test.ts`, 9 checks)
 

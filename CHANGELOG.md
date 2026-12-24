@@ -1,6 +1,19 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Walking lunge 3D demonstration (Dec 2026)
+- **54 of 55 exercises now have a verified 3D demonstration.** Still hidden: power clean.
+- **Walking lunge:** two lunges a loop, one on each leg, travelling forward with dumbbells at the sides. The camera walks alongside; painted lines on the floor move back past the walker, so the travel is clear and the feet stay put against the floor. The loop repeats with no jump.
+  - Rise over the front foot, bring the back leg through, step forward landing heel first, lower until the back knee is just off the floor.
+  - Front thigh about level at the bottom, the knee over the foot and behind the toes; the trunk upright.
+  - The weight moves onto the front foot before the back foot leaves the floor; the step lands ahead of where the body's momentum is carrying it.
+- **Scene:** new `floorLines` equipment, painted lines across the floor that fade into the background and move with the clip's travel (`props.floor`).
+- **New test file** (`tests/gym-clip-lunge.test.ts`). On top of the shared checks, it tests that:
+  - the floor moves at the walk's speed and its lines meet up at the loop's end;
+  - a foot on the floor never slides against it, and the swinging foot clears the floor;
+  - the legs take turns, and the bottom of each lunge is right (thigh, knee over the foot, back knee clearance, back heel up);
+  - the trunk stays upright and the standing knee is nearly straight at the top;
+  - the weight, with its momentum, stays over the feet.
 ### Added — Burpee 3D demonstration (Dec 2026)
 - **53 of 55 exercises now have a verified 3D demonstration.** Still hidden: power clean and walking lunge.
 - **Burpee:** squat with the hands to the mat, kick back to a high plank, push-up, jump in, then a real jump with the arms overhead and a soft landing.

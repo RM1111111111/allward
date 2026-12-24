@@ -59,6 +59,8 @@ export interface PropState {
   /** A skipping rope: each handle's middle and line (towards its top) [left, right], and the rope's points from the left handle's end to the right's (world, m). */
   /** A treadmill's belt: how far it has run (m), for its markings to move with it. */
   treadmill?: { belt: number };
+  /** A clip that travels (the camera going with it): how far the walker has gone (m), and the floor's painted lines' spacing, for them to move back past. */
+  floor?: { travel: number; gap: number };
   jumpRope?: { handles: [{ at: Vector3; axis: Vector3 }, { at: Vector3; axis: Vector3 }]; rope: Vector3[] };
 }
 
@@ -181,7 +183,7 @@ export interface PreparedClip {
 }
 
 export type EquipmentKind = 'flatBench' | 'barbell' | 'mat' | 'box' | 'dumbbells' | 'squatStands' | 'utilityBench' | 'pullUpBar'
-  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope' | 'treadmill' | 'bike';
+  | 'crossBench' | 'barPad' | 'latPulldown' | 'legPress' | 'ezBar' | 'adjBench' | 'preacherBench' | 'dipStation' | 'cableColumn' | 'rowStation' | 'crossover' | 'legMachine' | 'abWheel' | 'medBall' | 'kettlebell' | 'rowingMachine' | 'jumpRope' | 'treadmill' | 'bike' | 'floorLines';
 
 /** One exercise's animation: authored once, fitted to the figure when first used. */
 export interface Clip {
