@@ -73,14 +73,20 @@ ALLWARD already has Sleep and Recovery features that work from manual entries. W
 - **Needs a development build**, not Expo Go, because HealthKit is native code. Built with `@kingstinct/react-native-healthkit` and `react-native-health-connect`, each with its config plugin. Reads sleep, resting heart rate, HRV, steps and workouts (last 30 days). Kept on the phone only.
 - **Google Play:** apps that read Health Connect must complete the health apps declaration in the Play Console before release (approval can take about a week, then a few more days to take effect).
 - Apple requires a clear privacy explanation and reviews health apps carefully. Health data must never be used for advertising.
+- **Checked 24 Dec 2026: what each device puts into Apple Health** (each user turns this on in the device's own app):
+  - **WHOOP:** sleep, workouts, heart rate, resting heart rate, respiratory rate, blood oxygen. Not HRV, Recovery or Strain scores, and no food data (WHOOP has none).
+  - **Garmin Connect:** sleep, steps, heart rate, workouts, water, weight. Food data not confirmed.
+  - **Fitbit:** since August 2026 the Google Health app (which replaced the Fitbit app in May 2026) syncs sleep, steps, heart rate, workouts and vitals to Apple Health. Food data not confirmed.
+  - Sleep arrives in less detail than in the device's own app (for WHOOP, asleep/awake rather than its stages).
+- **Not built yet:** reading food and drink (calories, protein, carbs, fat, water) from Apple Health and Health Connect. Food logging apps such as MyFitnessPal and Cronometer write those there. It needs the nutrition types added to the read list and the permission text updated. Writing ALLWARD's own food log into Apple Health is also possible, but the app currently promises it never writes, so that needs the founder's decision and new wording.
 
 ### B. Direct cloud APIs (for devices that don't share fully with the phone)
 | Device | How | Notes |
 |---|---|---|
-| **WHOOP** | WHOOP Developer Platform: OAuth sign-in, then the server calls its API for **recovery score, HRV, resting HR, sleep performance, strain** | Register an app at WHOOP's developer site. Token exchange happens **on our server**. Webhooks can push new data. |
-| **Fitbit** | Fitbit's Web API (OAuth) for sleep stages, resting HR and HRV | Google is moving Fitbit developers to newer Google health APIs. **Check the current status before building.** |
+| **WHOOP** | WHOOP Developer Platform: OAuth sign-in, then the server calls its API for **recovery score, HRV, resting HR, sleep performance and stages, strain** (no food data) | Register an app at WHOOP's developer site (needs a WHOOP membership). Starts as a sandbox limited to 10 connected members. Token exchange happens **on our server**. Webhooks can push new data. |
+| **Fitbit** | **Google Health API** (OAuth through Google) for sleep with stages, and food logs (`nutrition-log`, added May 2026) | The old Fitbit Web API was switched off on 2 Nov 2026, so the Google Health API is the only direct route. Needs a Google Cloud project; every user signs in with Google. |
 | **Oura** | Oura API v2 (OAuth) for readiness, sleep and HRV | Also syncs into Apple Health / Health Connect. |
-| **Garmin** | Garmin Connect Developer Program (Health API) | Business application and approval required. |
+| **Garmin** | Garmin Connect Developer Program (Health API) for sleep and daily health metrics | Business application and approval required, which needs a registered company. Reports in late 2026 say new applications were paused, then reopened with paid tiers: check Garmin's portal before planning on it. Garmin attribution required wherever its data is shown. |
 
 ### C. Aggregator (one integration, many devices)
 - Services such as **Terra** or **Rook** connect WHOOP, Fitbit, Garmin, Oura, Polar and others through one API and webhook.
