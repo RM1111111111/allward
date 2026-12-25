@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Decided — Front squat keeps the cross-arm hold (25 Dec 2026)
+- Now that the clean-grip rack can be posed (power clean), the founder was asked whether the front squat should switch. Decision: keep the cross-arm hold. No change to the clip.
+
 ### Added — Food and water from Apple Health / Health Connect (Dec 2026)
 - **Reads daily food and water totals** (calories, protein, carbs, fat, water) that other apps, such as MyFitnessPal or Cronometer, write to Apple Health or Health Connect. Last 30 days, read-only, like the rest of the health data.
 - **Your own log always wins.** On a day with food logged in ALLWARD, only that counts. On a day without, the phone's totals fill in the calorie ring, macros and the week's chart, labelled "From Apple Health". Water is decided the same way, on its own. Food logged in both places is never counted twice.

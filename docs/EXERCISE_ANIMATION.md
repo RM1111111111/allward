@@ -293,7 +293,7 @@ The front squat was first held back because the classic clean-grip front rack (b
 - **What was tried.** The rig was given a fixed forearm direction so the elbow could be placed exactly. Sweeps then covered elbow height and spread, elbow bend, forearm roll, wrist bend, shoulder shrug and protraction, and head tilt.
 - **Why it can't work on this figure.** With the hand round the bar and the elbows high, the bar always sits at least about 11 cm above the shoulder joints, against the neck and chin. On the delt shelf it should be 5 to 7 cm up. The cause is the figure's arm proportions (upper arm 29 cm, forearm 26 cm), not the solver.
 - **The founder's choice.** The founder chose the cross-arm hold, which the app's guide already offers for tight wrists. The demonstration says so on screen: "Shown with the cross-arm hold…".
-- **Later (24 Dec).** The clean-grip rack became possible once the hands could let go of the bar onto the fingertips (see "Power clean: letting go into the rack" below). The front squat keeps the cross-arm hold the founder chose; switching it is the founder's call.
+- **Later (24 Dec).** The clean-grip rack became possible once the hands could let go of the bar onto the fingertips (see "Power clean: letting go into the rack" below). The founder was asked on 25 Dec whether to switch and chose to keep the cross-arm hold, so the front squat stays as it is.
 
 How the clip is built (`clips/frontSquat.ts`):
 - **Bar.** It rests across the front deltoids, in front of the throat. It is fitted against the whole body except the hands. It touches, and never presses in more than 3 mm (the most is about 2 mm, on the upper arm at the bottom).
