@@ -8,8 +8,10 @@
 import { addDays, toDateKey, type DateKey } from '@/utilities/dates';
 import { average } from '@/utilities/format';
 import type { SleepLog } from '@/features/sleep/types';
+import { dayTotals, waterOn } from '@/features/nutrition/logic';
+import type { FoodLog, WaterLog } from '@/features/nutrition/types';
 import type {
-  HealthDay, HealthNight, HealthPlatform, HealthSnapshot, HealthWorkout, HrvMetric,
+  HealthDay, HealthNight, HealthNutritionDay, HealthPlatform, HealthSnapshot, HealthWorkout, HrvMetric,
   RawHealthData, RawPoint, RawSleepSegment, WorkoutKind,
 } from './types';
 
@@ -215,9 +217,37 @@ export function workoutsFromRaw(raw: RawHealthData['workouts']): HealthWorkout[]
   return out.sort((x, y) => (x.date === y.date ? x.startMin - y.startMin : x.date < y.date ? -1 : 1));
 }
 
+// ---------- Food and drink ----------
+
+/** Anything above these in one day is treated as bad data, not eaten. */
+export const NUTRITION_LIMITS = { calories: 20_000, protein: 1_000, carbs: 2_000, fat: 1_000, waterMl: 20_000 } as const;
+
+type NutritionField = keyof typeof NUTRITION_LIMITS;
+const NUTRITION_FIELDS = Object.keys(NUTRITION_LIMITS) as NutritionField[];
+
+function cleanAmount(v: number | null, field: NutritionField): number | null {
+  if (v === null || !Number.isFinite(v) || v <= 0 || v > NUTRITION_LIMITS[field]) return null;
+  return field === 'calories' || field === 'waterMl' ? Math.round(v) : Math.round(v * 10) / 10;
+}
+
+/** One entry per day that has any food or drink recorded; zeros and impossible amounts dropped. */
+export function nutritionFromRaw(raw: RawHealthData['nutrition']): HealthNutritionDay[] {
+  const byDate = new Map<DateKey, HealthNutritionDay>();
+  for (const r of raw) {
+    const day: HealthNutritionDay = { date: r.date, calories: null, protein: null, carbs: null, fat: null, waterMl: null };
+    for (const f of NUTRITION_FIELDS) day[f] = cleanAmount(r[f], f);
+    if (NUTRITION_FIELDS.every((f) => day[f] === null)) continue;
+    // A date read twice keeps the larger figure for each part.
+    const had = byDate.get(r.date);
+    if (had) for (const f of NUTRITION_FIELDS) day[f] = had[f] === null ? day[f] : day[f] === null ? had[f] : Math.max(had[f] as number, day[f] as number);
+    byDate.set(r.date, day);
+  }
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
 /** Everything one sync produced. */
 export function snapshotFromRaw(raw: RawHealthData): HealthSnapshot {
-  return { nights: nightsFromSegments(raw.sleep), days: daysFromRaw(raw), workouts: workoutsFromRaw(raw.workouts) };
+  return { nights: nightsFromSegments(raw.sleep), days: daysFromRaw(raw), workouts: workoutsFromRaw(raw.workouts), nutrition: nutritionFromRaw(raw.nutrition ?? []) };
 }
 
 /**
@@ -230,11 +260,14 @@ export function mergeSnapshot(stored: HealthSnapshot, fresh: HealthSnapshot, win
   const keep = <T extends { date: DateKey }>(old: T[], next: T[]) =>
     [...old.filter((x) => x.date < windowStart && x.date >= oldest), ...next.filter((x) => x.date >= oldest && x.date <= today)]
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  return { nights: keep(stored.nights, fresh.nights), days: keep(stored.days, fresh.days), workouts: keep(stored.workouts, fresh.workouts) };
+  return {
+    nights: keep(stored.nights, fresh.nights), days: keep(stored.days, fresh.days), workouts: keep(stored.workouts, fresh.workouts),
+    nutrition: keep(stored.nutrition ?? [], fresh.nutrition),
+  };
 }
 
 export function isEmptySnapshot(s: HealthSnapshot): boolean {
-  return !s.nights.length && !s.days.length && !s.workouts.length;
+  return !s.nights.length && !s.days.length && !s.workouts.length && !s.nutrition.length;
 }
 
 // ---------- Using the data ----------
@@ -254,6 +287,66 @@ export function sleepLogsWithHealth(manual: SleepLog[], nights: HealthNight[], p
 
 export function isImportedSleep(log: SleepLog): boolean {
   return !!log.source;
+}
+
+/** Where a day's figure came from: the user's own log, or the phone's health app. */
+export type NutritionSource = 'allward' | HealthPlatform;
+
+export interface NutritionDayTotals {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  /** Food entries logged in ALLWARD that day. */
+  items: number;
+  waterMl: number;
+  /** null: nothing recorded anywhere. */
+  foodFrom: NutritionSource | null;
+  waterFrom: NutritionSource | null;
+}
+
+/**
+ * A day's food and water. As with sleep, the user's own entries always win:
+ * if they logged any food in ALLWARD that day, only their log counts, and the
+ * health app's totals fill in days they didn't log (likewise for water, on its
+ * own). This way food logged in both places is never counted twice.
+ */
+export function nutritionDay(logs: FoodLog[], water: WaterLog[], health: HealthNutritionDay[], platform: HealthPlatform | null, date: DateKey): NutritionDayTotals {
+  const own = dayTotals(logs, date);
+  const ownWater = waterOn(water, date);
+  const h = platform ? health.find((d) => d.date === date) : undefined;
+  const hasHealthFood = !!h && (h.calories !== null || h.protein !== null || h.carbs !== null || h.fat !== null);
+  const useHealthFood = own.items === 0 && hasHealthFood;
+  const food = useHealthFood
+    ? { calories: h!.calories ?? 0, protein: h!.protein ?? 0, carbs: h!.carbs ?? 0, fat: h!.fat ?? 0 }
+    : { calories: own.calories, protein: own.protein, carbs: own.carbs, fat: own.fat };
+  const useHealthWater = ownWater <= 0 && !!h?.waterMl;
+  return {
+    ...food,
+    items: own.items,
+    waterMl: useHealthWater ? (h!.waterMl as number) : ownWater,
+    foodFrom: own.items > 0 ? 'allward' : useHealthFood ? platform : null,
+    waterFrom: ownWater > 0 ? 'allward' : useHealthWater ? platform : null,
+  };
+}
+
+/** Calories for each of the last `days` days, the same way as nutritionDay. */
+export function caloriesSeriesWithHealth(logs: FoodLog[], health: HealthNutritionDay[], platform: HealthPlatform | null, today: DateKey, days = 7) {
+  return Array.from({ length: days }, (_, i) => addDays(today, i - (days - 1))).map((date) => {
+    const d = nutritionDay(logs, [], health, platform, date);
+    return { date, calories: d.calories, fromHealth: d.foodFrom !== null && d.foodFrom !== 'allward' };
+  });
+}
+
+/** Average calories over days with food recorded (by the user or the health app); empty days aren't zeros. */
+export function averageCaloriesWithHealth(logs: FoodLog[], health: HealthNutritionDay[], platform: HealthPlatform | null, from: DateKey, to: DateKey): number | null {
+  const xs: number[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const day = nutritionDay(logs, [], health, platform, d);
+    if (day.foodFrom) xs.push(day.calories);
+  }
+  const a = average(xs);
+  return a === null ? null : Math.round(a);
 }
 
 export interface BaselineCompare {

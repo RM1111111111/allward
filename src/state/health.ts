@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { storage } from './storage';
-import type { HealthDay, HealthNight, HealthPlatform, HealthSnapshot, HealthWorkout, HrvMetric } from '@/features/health/types';
+import type { HealthDay, HealthNight, HealthNutritionDay, HealthPlatform, HealthSnapshot, HealthWorkout, HrvMetric } from '@/features/health/types';
 
 /**
  * Data read from Apple Health / Health Connect.
@@ -20,6 +20,8 @@ interface HealthState {
   nights: HealthNight[];
   days: HealthDay[];
   workouts: HealthWorkout[];
+  /** Daily food and drink totals that other apps wrote to the health store. */
+  nutrition: HealthNutritionDay[];
   connect: (platform: HealthPlatform, at: string, hrvMetric: HrvMetric) => void;
   applySync: (snapshot: HealthSnapshot, at: string) => void;
   /** Stops syncing. With keepData false, everything read from the phone is removed too. */
@@ -28,7 +30,7 @@ interface HealthState {
   resetAll: () => void;
 }
 
-const EMPTY = { nights: [], days: [], workouts: [] };
+const EMPTY = { nights: [], days: [], workouts: [], nutrition: [] };
 
 export const useHealth = create<HealthState>()(
   persist(

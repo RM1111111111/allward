@@ -3,7 +3,6 @@ import { workoutsBetween } from '@/features/gym/logic';
 import { logFor, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessFor } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures } from '@/features/sports/logic';
-import { dayTotals } from '@/features/nutrition/logic';
 import { totals } from '@/features/finances/logic';
 import { projectTotals } from '@/features/business/logic';
 import { useNow } from '@/hooks/useToday';
@@ -18,6 +17,7 @@ import type { FeatureId } from '@/features/registry/features';
 import { addDays, endOfMonth, formatDuration, startOfMonth, startOfWeek } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
 import { useSleepLogs } from '@/hooks/useSleepLogs';
+import { useNutritionDays } from '@/hooks/useNutritionDays';
 
 /** One-line live summary for a feature tile in the Track library (real data only). */
 export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
@@ -40,6 +40,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const sportSessions = useSports((s) => s.sessions);
   const fixtures = useSports((s) => s.fixtures);
   const foodLogs = useNutrition((s) => s.logs);
+  const nutritionDays = useNutritionDays();
   const txs = useFinances((s) => s.transactions);
   const currency = useFinances((s) => s.currency);
   const bizEntries = useBusiness((s) => s.entries);
@@ -64,7 +65,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
   const check = checkInFor(checkIns, today);
   const sportLoad = loadBetween(sportSessions, ws, addDays(ws, 6));
   const nextFixture = upcomingFixtures(fixtures, today)[0];
-  const food = dayTotals(foodLogs, today);
+  const food = nutritionDays.day(today);
   const money = totals(txs, startOfMonth(today), endOfMonth(today));
   const biz = projectTotals(bizEntries, undefined, startOfMonth(today), endOfMonth(today));
 
@@ -87,7 +88,7 @@ export function useFeatureSummaries(): Partial<Record<FeatureId, string>> {
     sleep: lastNight ? `${formatDuration(sleepDuration(lastNight.bedMin, lastNight.wakeMin))} last night` : sleepLogs.length ? 'Last night not logged' : 'No sleep logged',
     recovery: check ? `Readiness ${readinessFor(check, sleepLogs, sleepTarget)}${activeInjuries ? ` · ${activeInjuries} injur${activeInjuries === 1 ? 'y' : 'ies'}` : ''}` : activeInjuries ? `${activeInjuries} active injur${activeInjuries === 1 ? 'y' : 'ies'}` : 'Not checked in today',
     sports: nextFixture && nextFixture.date === today ? `Game today vs ${nextFixture.opponent}` : sportLoad ? `${sportLoad} AU this week` : sportSessions.length ? 'No sessions this week' : 'No sessions yet',
-    nutrition: food.items ? `${formatNumber(food.calories, 0)} kcal today` : foodLogs.length ? 'Nothing logged today' : 'No meals logged',
+    nutrition: food.foodFrom ? `${formatNumber(food.calories, 0)} kcal today` : foodLogs.length ? 'Nothing logged today' : 'No meals logged',
     finances: money.count ? `${formatMoney(money.expense / 100, currency, true)} spent this month` : txs.length ? 'Nothing this month' : 'No transactions yet',
     business: bizActive ? 'Timer running' : projectCount ? `${formatMoney(biz.profit / 100, currency, true)} profit this month` : 'No projects yet',
     journal: journal.some((e) => e.date === today) ? `Written today${jStreak > 1 ? ` · ${jStreak}-day streak` : ''}` : journal.length ? 'Not written today' : 'No entries yet',

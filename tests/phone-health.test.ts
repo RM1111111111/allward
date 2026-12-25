@@ -13,14 +13,15 @@ jest.mock('@/services/healthSource', () => ({
 }));
 
 import {
-  androidSleepKind, androidWorkoutKind, appleSleepKind, appleWorkoutKind, autoSyncDue, compareToBaseline, daysFromRaw,
-  KEEP_DAYS, mergeSnapshot, nightsFromSegments, sleepLogsWithHealth, snapshotFromRaw, syncedLabel, toKcal, trendNote,
-  workoutsFromRaw,
+  androidSleepKind, androidWorkoutKind, appleSleepKind, appleWorkoutKind, autoSyncDue, averageCaloriesWithHealth,
+  caloriesSeriesWithHealth, compareToBaseline, daysFromRaw, isEmptySnapshot, KEEP_DAYS, mergeSnapshot, nightsFromSegments,
+  nutritionDay, nutritionFromRaw, sleepLogsWithHealth, snapshotFromRaw, syncedLabel, toKcal, trendNote, workoutsFromRaw,
 } from '@/features/health/logic';
-import type { HealthDay, HealthSnapshot, RawHealthData, RawSleepSegment } from '@/features/health/types';
+import type { HealthDay, HealthNutritionDay, HealthSnapshot, RawHealthData, RawNutritionDay, RawSleepSegment } from '@/features/health/types';
+import type { FoodLog } from '@/features/nutrition/types';
 import type { SleepLog } from '@/features/sleep/types';
 import { connectHealth, disconnectHealth, syncHealth, syncIfDue } from '@/services/health';
-import { exportAllData, eraseAllData, useHealth, useSleep } from '@/state';
+import { exportAllData, eraseAllData, useHealth, useNutrition, useSleep } from '@/state';
 import { BACKUP_STORES } from '@/features/backup/logic';
 import { currentAiContextInputs } from '@/services/ai';
 import { addDays, toDateKey } from '@/utilities/dates';
@@ -31,7 +32,7 @@ const mockSource = jest.requireMock('@/services/healthSource') as Record<string,
 const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m).toISOString();
 const seg = (kind: RawSleepSegment['kind'], d1: number, h1: number, m1: number, d2: number, h2: number, m2: number): RawSleepSegment =>
   ({ kind, start: at(d1, h1, m1), end: at(d2, h2, m2) });
-const EMPTY_RAW: RawHealthData = { sleep: [], steps: [], restingHr: [], hrv: [], workouts: [] };
+const EMPTY_RAW: RawHealthData = { sleep: [], steps: [], restingHr: [], hrv: [], workouts: [], nutrition: [] };
 
 describe('phone health: platform codes', () => {
   it('maps Apple sleep values and Health Connect sleep stages', () => {
@@ -137,9 +138,9 @@ describe('phone health: days and workouts', () => {
         { date: addDays(today, -40), bedMin: 0, wakeMin: 420, asleepMin: 420 },
         { date: addDays(today, -1), bedMin: 0, wakeMin: 420, asleepMin: 420 },
       ],
-      days: [], workouts: [],
+      days: [], workouts: [], nutrition: [],
     };
-    const fresh: HealthSnapshot = { nights: [{ date: today, bedMin: 60, wakeMin: 480, asleepMin: 400 }], days: [], workouts: [] };
+    const fresh: HealthSnapshot = { nights: [{ date: today, bedMin: 60, wakeMin: 480, asleepMin: 400 }], days: [], workouts: [], nutrition: [] };
     const merged = mergeSnapshot(stored, fresh, windowStart, today);
     // The old in-window night is gone because the phone no longer has it.
     expect(merged.nights.map((n) => n.date)).toEqual([addDays(today, -40), today]);
@@ -195,6 +196,7 @@ describe('phone health: connecting and syncing', () => {
     restingHr: [{ at: at(19, 6), value: 57 }],
     hrv: [],
     workouts: [{ id: 'w1', kind: 'running', start: at(18, 17), end: at(18, 17, 30), energyKcal: 300 }],
+    nutrition: [],
   };
 
   beforeEach(async () => {
@@ -209,7 +211,7 @@ describe('phone health: connecting and syncing', () => {
 
   it('asks permission, then reads the last 30 days', async () => {
     const r = await connectHealth(now);
-    expect(r).toEqual({ ok: true, sync: { ok: true, nights: 1, days: 1, workouts: 1, empty: false } });
+    expect(r).toEqual({ ok: true, sync: { ok: true, nights: 1, days: 1, workouts: 1, nutritionDays: 0, empty: false } });
     const [start, end] = mockSource.readHealth.mock.calls[0];
     expect(toDateKey(start)).toBe('2026-11-19');
     expect(end).toBe(now);
@@ -240,7 +242,7 @@ describe('phone health: connecting and syncing', () => {
   it('says so when the health app had nothing', async () => {
     mockSource.readHealth.mockResolvedValueOnce(EMPTY_RAW);
     const r = await connectHealth(now);
-    expect(r).toEqual({ ok: true, sync: { ok: true, nights: 0, days: 0, workouts: 0, empty: true } });
+    expect(r).toEqual({ ok: true, sync: { ok: true, nights: 0, days: 0, workouts: 0, nutritionDays: 0, empty: true } });
   });
 
   it('syncs automatically at most once an hour', async () => {
@@ -291,6 +293,15 @@ describe('phone health: privacy', () => {
     expect(inputs.sleepLogs.map((l) => l.date)).toEqual(['2026-12-10']);
   });
 
+  it('food and water read from the phone are never sent to ALLWARD AI either', async () => {
+    mockSource.readHealth.mockResolvedValue({ ...EMPTY_RAW, nutrition: [{ date: '2026-12-19', calories: 2100, protein: 120, carbs: 200, fat: 70, waterMl: 1500 }] });
+    await connectHealth(new Date(2026, 11, 19, 12));
+    expect(useHealth.getState().nutrition).toHaveLength(1);
+    const inputs = currentAiContextInputs();
+    expect(inputs.foodLogs).toEqual([]);
+    expect(inputs.water).toEqual([]);
+  });
+
   it('is included in “Export my data” and removed by “Erase everything”', async () => {
     await connectHealth(new Date(2026, 11, 19, 12));
     expect(exportAllData().phoneHealth).toMatchObject({ source: 'apple_health', nights: [{ date: '2026-12-19' }] });
@@ -302,6 +313,93 @@ describe('phone health: privacy', () => {
 describe('phone health: snapshot', () => {
   it('turns raw data into nights, days and workouts', () => {
     const s = snapshotFromRaw({ ...EMPTY_RAW, steps: [{ date: '2026-12-01', value: 10 }] });
-    expect(s).toEqual({ nights: [], days: [{ date: '2026-12-01', steps: 10, restingHr: null, hrv: null }], workouts: [] });
+    expect(s).toEqual({ nights: [], days: [{ date: '2026-12-01', steps: 10, restingHr: null, hrv: null }], workouts: [], nutrition: [] });
+  });
+});
+
+describe('phone health: food and water', () => {
+  const raw = (date: string, over: Partial<RawNutritionDay> = {}): RawNutritionDay =>
+    ({ date, calories: null, protein: null, carbs: null, fat: null, waterMl: null, ...over });
+  const hday = (date: string, over: Partial<HealthNutritionDay> = {}): HealthNutritionDay =>
+    ({ date, calories: null, protein: null, carbs: null, fat: null, waterMl: null, ...over });
+  const food = (date: string, calories: number, protein = 0): FoodLog => ({
+    id: `f-${date}-${calories}`, createdAt: '', date, meal: 'lunch', name: 'Meal', servings: 1,
+    calories, protein, carbs: 0, fat: 0, perServing: { calories, protein, carbs: 0, fat: 0 },
+  });
+
+  it('keeps days with food or drink, rounding sensibly and dropping zeros and impossible amounts', () => {
+    expect(nutritionFromRaw([
+      raw('2026-12-02', { calories: 2104.6, protein: 121.26, waterMl: 1499.6 }),
+      raw('2026-12-01', { calories: 0, protein: 0, waterMl: 0 }),
+      raw('2026-12-03', { calories: 250_000, fat: 65.04 }),
+    ])).toEqual([
+      hday('2026-12-02', { calories: 2105, protein: 121.3, waterMl: 1500 }),
+      hday('2026-12-03', { fat: 65 }),
+    ]);
+  });
+
+  it('a date read twice keeps the larger figure for each part', () => {
+    expect(nutritionFromRaw([raw('2026-12-02', { calories: 1800 }), raw('2026-12-02', { calories: 1500, waterMl: 900 })]))
+      .toEqual([hday('2026-12-02', { calories: 1800, waterMl: 900 })]);
+  });
+
+  it('fills in a day with no food logged in ALLWARD', () => {
+    const d = nutritionDay([], [], [hday('2026-12-19', { calories: 2100, protein: 120, carbs: 210, fat: 70, waterMl: 1500 })], 'apple_health', '2026-12-19');
+    expect(d).toEqual({ calories: 2100, protein: 120, carbs: 210, fat: 70, items: 0, waterMl: 1500, foodFrom: 'apple_health', waterFrom: 'apple_health' });
+  });
+
+  it('the user’s own log wins: food logged in ALLWARD replaces the health app’s totals, never adds to them', () => {
+    const d = nutritionDay([food('2026-12-19', 600, 40)], [], [hday('2026-12-19', { calories: 2100, protein: 120, waterMl: 1500 })], 'apple_health', '2026-12-19');
+    expect(d).toMatchObject({ calories: 600, protein: 40, items: 1, foodFrom: 'allward' });
+    // Water is decided on its own: none logged here, so the health app's water still counts.
+    expect(d).toMatchObject({ waterMl: 1500, waterFrom: 'apple_health' });
+    const w = nutritionDay([], [{ date: '2026-12-19', ml: 500 }], [hday('2026-12-19', { waterMl: 1500 })], 'apple_health', '2026-12-19');
+    expect(w).toMatchObject({ waterMl: 500, waterFrom: 'allward', foodFrom: null });
+  });
+
+  it('uses nothing from the health app once it is disconnected and its data deleted', () => {
+    const d = nutritionDay([], [], [hday('2026-12-19', { calories: 2100 })], null, '2026-12-19');
+    expect(d).toMatchObject({ calories: 0, foodFrom: null, waterFrom: null });
+  });
+
+  it('a day with only water from the health app has no food source', () => {
+    expect(nutritionDay([], [], [hday('2026-12-19', { waterMl: 800 })], 'health_connect', '2026-12-19'))
+      .toMatchObject({ calories: 0, foodFrom: null, waterMl: 800, waterFrom: 'health_connect' });
+  });
+
+  it('the week’s calories and average count filled-in days, and skip empty days rather than counting them as zero', () => {
+    const health = [hday('2026-12-17', { calories: 2000 }), hday('2026-12-19', { calories: 1800 })];
+    const logs = [food('2026-12-18', 2400), food('2026-12-19', 500)];
+    const series = caloriesSeriesWithHealth(logs, health, 'apple_health', '2026-12-19', 3);
+    expect(series).toEqual([
+      { date: '2026-12-17', calories: 2000, fromHealth: true },
+      { date: '2026-12-18', calories: 2400, fromHealth: false },
+      { date: '2026-12-19', calories: 500, fromHealth: false },
+    ]);
+    expect(averageCaloriesWithHealth(logs, health, 'apple_health', '2026-12-13', '2026-12-19')).toBe(Math.round((2000 + 2400 + 500) / 3));
+  });
+
+  it('a sync stores food and water, replacing the synced window, and counts them', async () => {
+    await eraseAllData();
+    mockSource.availability.mockResolvedValue('available');
+    mockSource.requestAccess.mockResolvedValue(true);
+    mockSource.readHealth.mockResolvedValue({ ...EMPTY_RAW, nutrition: [raw('2026-12-18', { calories: 1900 }), raw('2026-12-19', { waterMl: 1200 })] });
+    const r = await connectHealth(new Date(2026, 11, 19, 12));
+    expect(r).toMatchObject({ ok: true, sync: { ok: true, nutritionDays: 2, empty: false } });
+    expect(useHealth.getState().nutrition.map((d) => d.date)).toEqual(['2026-12-18', '2026-12-19']);
+    // Deleted in the other app: gone here at the next sync.
+    mockSource.readHealth.mockResolvedValue({ ...EMPTY_RAW, nutrition: [raw('2026-12-19', { waterMl: 1200 })] });
+    await syncHealth(new Date(2026, 11, 19, 14));
+    expect(useHealth.getState().nutrition.map((d) => d.date)).toEqual(['2026-12-19']);
+    expect(exportAllData().phoneHealth).toMatchObject({ nutrition: [{ date: '2026-12-19', waterMl: 1200 }] });
+    // Nothing read from the phone ever lands in the user's own (backed-up) food log.
+    expect(useNutrition.getState().logs).toEqual([]);
+    expect(useNutrition.getState().water).toEqual([]);
+    await disconnectHealth(false);
+    expect(useHealth.getState().nutrition).toEqual([]);
+  });
+
+  it('only food and water still counts as something read', () => {
+    expect(isEmptySnapshot({ nights: [], days: [], workouts: [], nutrition: [hday('2026-12-19', { calories: 100 })] })).toBe(false);
   });
 });

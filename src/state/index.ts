@@ -121,7 +121,7 @@ export function exportAllData() {
     // Read from Apple Health / Health Connect (kept on this phone only).
     phoneHealth: (() => {
       const h = useHealth.getState();
-      return { source: h.platform, lastSyncAt: h.lastSyncAt, nights: h.nights, days: h.days, workouts: h.workouts };
+      return { source: h.platform, lastSyncAt: h.lastSyncAt, nights: h.nights, days: h.days, workouts: h.workouts, nutrition: h.nutrition };
     })(),
   };
 }

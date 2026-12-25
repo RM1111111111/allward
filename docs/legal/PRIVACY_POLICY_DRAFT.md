@@ -52,11 +52,11 @@ ALLWARD AI is optional and off until you turn it on in the AI tab. It needs an a
 
 This connection is optional and off until you choose **Connect** in Settings → Connections. Your phone then asks which data ALLWARD may read.
 
-**What is read:** sleep, resting heart rate, heart rate variability, steps and workouts from the last 30 days. ALLWARD only reads this data; it never writes to Apple Health or Health Connect.
+**What is read:** sleep, resting heart rate, heart rate variability, steps, workouts, and daily totals of food and water (calories, protein, carbohydrate, fat, water) logged by other apps, from the last 30 days. ALLWARD only reads this data; it never writes to Apple Health or Health Connect.
 
 **Where it is kept:** only on your phone, for up to 90 days. It is not included in your cloud backup, it is not sent to ALLWARD AI, it is never shared with other people, and it is never used for advertising or sold.
 
-**How it is used:** to fill in sleep nights you didn't log yourself and to show your resting heart rate, HRV, steps and workouts on Recovery, compared only with your own past readings. This is general information, not medical advice.
+**How it is used:** to fill in sleep nights you didn't log yourself, to show your resting heart rate, HRV, steps and workouts on Recovery (compared only with your own past readings), and to fill in your food and water totals on days you didn't log them in ALLWARD. Anything you log in ALLWARD for a day replaces what was read for that day. This is general information, not medical advice.
 
 **Your choices:** Sync now, Disconnect (stops reading; you can keep or delete what was read), Delete data from Apple Health / Health Connect, and Erase all data. On iPhone you can also remove access in Settings → Health → Data Access & Devices → ALLWARD; on Android, in Health Connect. [Founder and lawyer to confirm before release: wording against Apple's HealthKit rules (App Store Review Guideline 5.1.3) and Google Play's Health Connect policy, and how health information is treated under the Australian Privacy Principles.]
 

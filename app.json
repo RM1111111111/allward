@@ -30,7 +30,9 @@
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_RESTING_HEART_RATE",
         "android.permission.health.READ_HEART_RATE_VARIABILITY",
-        "android.permission.health.READ_EXERCISE"
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.READ_HYDRATION"
       ]
     },
     "web": {
@@ -75,7 +77,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "ALLWARD reads your sleep, resting heart rate, HRV, steps and workouts to fill in your sleep log and recovery. It never writes to Apple Health, and your health data is never used for advertising.",
+          "NSHealthShareUsageDescription": "ALLWARD reads your sleep, resting heart rate, HRV, steps, workouts, and the food and water other apps log, to fill in your sleep log, recovery and nutrition. It never writes to Apple Health, and your health data is never used for advertising.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }

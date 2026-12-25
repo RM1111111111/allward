@@ -12,7 +12,7 @@ import {
   queryWorkoutSamples,
   requestAuthorization,
 } from '@kingstinct/react-native-healthkit';
-import type { HealthAvailability, HealthPlatform, HrvMetric, RawHealthData, RawWorkout } from '@/features/health/types';
+import type { HealthAvailability, HealthPlatform, HrvMetric, RawHealthData, RawNutritionDay, RawWorkout } from '@/features/health/types';
 import { appleSleepKind, appleWorkoutKind, toKcal } from '@/features/health/logic';
 import { toDateKey } from '@/utilities/dates';
 
@@ -26,6 +26,20 @@ const READ = [
   'HKQuantityTypeIdentifierRestingHeartRate',
   'HKQuantityTypeIdentifierHeartRateVariabilitySDNN',
   'HKWorkoutTypeIdentifier',
+  'HKQuantityTypeIdentifierDietaryEnergyConsumed',
+  'HKQuantityTypeIdentifierDietaryProtein',
+  'HKQuantityTypeIdentifierDietaryCarbohydrates',
+  'HKQuantityTypeIdentifierDietaryFatTotal',
+  'HKQuantityTypeIdentifierDietaryWater',
+] as const;
+
+/** Food and drink, each read as a daily total in the unit ALLWARD shows. */
+const NUTRITION = [
+  ['calories', 'HKQuantityTypeIdentifierDietaryEnergyConsumed', 'kcal'],
+  ['protein', 'HKQuantityTypeIdentifierDietaryProtein', 'g'],
+  ['carbs', 'HKQuantityTypeIdentifierDietaryCarbohydrates', 'g'],
+  ['fat', 'HKQuantityTypeIdentifierDietaryFatTotal', 'g'],
+  ['waterMl', 'HKQuantityTypeIdentifierDietaryWater', 'mL'],
 ] as const;
 
 export async function availability(): Promise<HealthAvailability> {
@@ -99,7 +113,21 @@ export async function readHealth(start: Date, end: Date): Promise<RawHealthData>
     return out;
   }, []);
 
-  return { sleep, steps, restingHr, hrv, workouts };
+  // Daily sums, like steps: statistics de-duplicate entries made by more than one app.
+  const days = new Map<string, RawNutritionDay>();
+  for (const [field, identifier, unit] of NUTRITION) {
+    const buckets = await safely(() => queryStatisticsCollectionForQuantity(identifier, ['cumulativeSum'], startOfDay(start), { day: 1 }, { filter: { date }, unit }), []);
+    for (const b of buckets) {
+      if (!b.startDate || !b.sumQuantity) continue;
+      const key = toDateKey(b.startDate as Date);
+      const day = days.get(key) ?? { date: key, calories: null, protein: null, carbs: null, fat: null, waterMl: null };
+      day[field] = b.sumQuantity.quantity;
+      days.set(key, day);
+    }
+  }
+  const nutrition = [...days.values()];
+
+  return { sleep, steps, restingHr, hrv, workouts, nutrition };
 }
 
 /** Apple Health has no screen an app can open; the user goes to Settings → Health. */

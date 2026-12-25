@@ -20,7 +20,7 @@ export function healthAvailability(): Promise<HealthAvailability> {
 }
 
 export type SyncResult =
-  | { ok: true; nights: number; days: number; workouts: number; empty: boolean }
+  | { ok: true; nights: number; days: number; workouts: number; nutritionDays: number; empty: boolean }
   | { ok: false; reason: 'not_connected' | 'unavailable' | 'failed' };
 
 let running: Promise<SyncResult> | null = null;
@@ -39,9 +39,9 @@ export function syncHealth(now: Date = new Date()): Promise<SyncResult> {
       // The user may have disconnected while the phone was reading.
       if (!useHealth.getState().platform) return { ok: false, reason: 'not_connected' };
       const s = useHealth.getState();
-      const merged = mergeSnapshot({ nights: s.nights, days: s.days, workouts: s.workouts }, fresh, windowStart, today);
+      const merged = mergeSnapshot({ nights: s.nights, days: s.days, workouts: s.workouts, nutrition: s.nutrition }, fresh, windowStart, today);
       s.applySync(merged, now.toISOString());
-      return { ok: true, nights: fresh.nights.length, days: fresh.days.length, workouts: fresh.workouts.length, empty: isEmptySnapshot(fresh) };
+      return { ok: true, nights: fresh.nights.length, days: fresh.days.length, workouts: fresh.workouts.length, nutritionDays: fresh.nutrition.length, empty: isEmptySnapshot(fresh) };
     } catch {
       return { ok: false, reason: 'failed' };
     }

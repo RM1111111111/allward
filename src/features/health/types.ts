@@ -45,12 +45,23 @@ export interface RawWorkout {
   energyKcal: number | null;
 }
 
+/** Daily food and drink totals, as the phone's health store adds them up (any part may be missing). */
+export interface RawNutritionDay {
+  date: DateKey;
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  waterMl: number | null;
+}
+
 export interface RawHealthData {
   sleep: RawSleepSegment[];
   steps: RawDailyTotal[];
   restingHr: RawPoint[];
   hrv: RawPoint[];
   workouts: RawWorkout[];
+  nutrition: RawNutritionDay[];
 }
 
 // ---- What ALLWARD keeps on the phone after a sync ----
@@ -82,8 +93,22 @@ export interface HealthWorkout {
   energyKcal: number | null;
 }
 
+/**
+ * One day's food and drink from the phone's health store, written there by
+ * other apps (MyFitnessPal, Cronometer and the like). Null: nothing recorded.
+ */
+export interface HealthNutritionDay {
+  date: DateKey;
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  waterMl: number | null;
+}
+
 export interface HealthSnapshot {
   nights: HealthNight[];
   days: HealthDay[];
   workouts: HealthWorkout[];
+  nutrition: HealthNutritionDay[];
 }

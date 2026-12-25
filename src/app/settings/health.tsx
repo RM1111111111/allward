@@ -15,13 +15,14 @@ function readsList(platform: HealthPlatform | null) {
     { icon: 'heart' as const, title: 'Resting heart rate and HRV', subtitle: platform ? `Compared with your own normal · ${HRV_LABEL[platform === 'apple_health' ? 'sdnn' : 'rmssd']}` : 'Compared with your own normal' },
     { icon: 'activity' as const, title: 'Steps', subtitle: 'Daily totals' },
     { icon: 'dumbbell' as const, title: 'Workouts', subtitle: 'Type, time and length' },
+    { icon: 'apple' as const, title: 'Food and water', subtitle: 'Daily calories, protein, carbs, fat and water logged in other apps. Fills in days you didn’t log here' },
   ];
 }
 
 function syncMessage(r: SyncResult): { text: string; tone: 'info' | 'warning' } {
   if (r.ok) {
     if (r.empty) return { text: 'Synced, but nothing was found for the last 30 days. Check that ALLWARD is allowed to read your health data.', tone: 'warning' };
-    return { text: `Synced: ${r.nights} night${r.nights === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'} of activity and ${r.workouts} workout${r.workouts === 1 ? '' : 's'}.`, tone: 'info' };
+    return { text: `Synced: ${r.nights} night${r.nights === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'} of activity, ${r.workouts} workout${r.workouts === 1 ? '' : 's'} and ${r.nutritionDays} day${r.nutritionDays === 1 ? '' : 's'} of food and water.`, tone: 'info' };
   }
   if (r.reason === 'unavailable') return { text: 'Health data isn’t available on this phone right now.', tone: 'warning' };
   if (r.reason === 'not_connected') return { text: 'Not connected.', tone: 'warning' };

@@ -70,7 +70,7 @@ ALLWARD already has Sleep and Recovery features that work from manual entries. W
 - **Apple Health (HealthKit)** on iPhone and **Health Connect** on Android.
 - Many devices and apps already write sleep, heart rate, HRV, steps and workouts there, including Apple Watch, Oura, Garmin (via its app), Withings and others. One connection therefore covers a lot of devices.
 - **No server or partner approval needed.** The data stays on the phone and the user grants permission per data type.
-- **Needs a development build**, not Expo Go, because HealthKit is native code. Built with `@kingstinct/react-native-healthkit` and `react-native-health-connect`, each with its config plugin. Reads sleep, resting heart rate, HRV, steps and workouts (last 30 days). Kept on the phone only.
+- **Needs a development build**, not Expo Go, because HealthKit is native code. Built with `@kingstinct/react-native-healthkit` and `react-native-health-connect`, each with its config plugin. Reads sleep, resting heart rate, HRV, steps, workouts, and daily food and water totals (last 30 days). Kept on the phone only.
 - **Google Play:** apps that read Health Connect must complete the health apps declaration in the Play Console before release (approval can take about a week, then a few more days to take effect).
 - Apple requires a clear privacy explanation and reviews health apps carefully. Health data must never be used for advertising.
 - **Checked 24 Dec 2026: what each device puts into Apple Health** (each user turns this on in the device's own app):
@@ -78,7 +78,7 @@ ALLWARD already has Sleep and Recovery features that work from manual entries. W
   - **Garmin Connect:** sleep, steps, heart rate, workouts, water, weight. Food data not confirmed.
   - **Fitbit:** since August 2026 the Google Health app (which replaced the Fitbit app in May 2026) syncs sleep, steps, heart rate, workouts and vitals to Apple Health. Food data not confirmed.
   - Sleep arrives in less detail than in the device's own app (for WHOOP, asleep/awake rather than its stages).
-- **Not built yet:** reading food and drink (calories, protein, carbs, fat, water) from Apple Health and Health Connect. Food logging apps such as MyFitnessPal and Cronometer write those there. It needs the nutrition types added to the read list and the permission text updated. Writing ALLWARD's own food log into Apple Health is also possible, but the app currently promises it never writes, so that needs the founder's decision and new wording.
+- **Food and water (built 25 Dec 2026, read-only):** daily totals of calories, protein, carbs, fat and water from Apple Health (dietary energy, protein, carbohydrates, total fat, water) and Health Connect (Nutrition and Hydration records). Food logging apps such as MyFitnessPal and Cronometer write these there. On the Nutrition screen, Home widget and Track, they fill in days with no food (or no water) logged in ALLWARD; anything logged in ALLWARD for a day replaces them, so nothing is counted twice. They stay in the phone-only health store, are never copied into the user's own food log, never backed up and never sent to ALLWARD AI. **Not built:** writing ALLWARD's food log into Apple Health / Health Connect (the app promises it never writes; that needs the founder's decision and new wording).
 
 ### B. Direct cloud APIs (for devices that don't share fully with the phone)
 | Device | How | Notes |

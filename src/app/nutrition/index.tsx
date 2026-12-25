@@ -5,7 +5,9 @@ import { AppText, BarChart, Button, Card, ComingLater, DayNav, IconButton, ListG
 import { useNutrition } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
-import { averageCalories, caloriesSeries, dayTotals, waterOn } from '@/features/nutrition/logic';
+import { dayTotals } from '@/features/nutrition/logic';
+import { PLATFORM_NAME } from '@/features/health/logic';
+import { useNutritionDays } from '@/hooks/useNutritionDays';
 import { MEAL_TYPES, WATER_COLOR } from '@/features/nutrition/types';
 import { addDays, WEEKDAY_LETTER, weekday } from '@/utilities/dates';
 import { formatNumber } from '@/utilities/format';
@@ -15,14 +17,18 @@ export default function NutritionOverview() {
   const { colors, spacing } = useTheme();
   const { today } = useNow();
   const [date, setDate] = useState(today);
-  const { logs, water, targets } = useNutrition();
+  const { logs, targets } = useNutrition();
   const { addWater, copyDay } = useNutrition.getState();
-  const t = dayTotals(logs, date);
-  const ml = waterOn(water, date);
+  const days = useNutritionDays();
+  const t = days.day(date);
+  const ml = t.waterMl;
+  const foodFromHealth = t.foodFrom !== null && t.foodFrom !== 'allward' ? PLATFORM_NAME[t.foodFrom] : null;
+  const waterFromHealth = t.waterFrom !== null && t.waterFrom !== 'allward' ? PLATFORM_NAME[t.waterFrom] : null;
   const color = FEATURE_MAP.nutrition.color;
-  const series = caloriesSeries(logs, today, 7);
+  const series = days.series(today, 7);
+  const hasHealthDays = series.some((d) => d.fromHealth);
   const max = Math.max(targets.calories ?? 0, 1, ...series.map((d) => d.calories));
-  const avg = averageCalories(logs, addDays(today, -6), today);
+  const avg = days.average(addDays(today, -6), today);
   const yesterday = addDays(date, -1);
   const canCopy = t.items === 0 && logs.some((l) => l.date === yesterday);
   const macro = (label: string, v: number, target: number | null) => (
@@ -46,6 +52,9 @@ export default function NutritionOverview() {
           {macro('Fat', t.fat, targets.fat)}
         </View>
       </Card>
+      {foodFromHealth ? (
+        <AppText variant="caption" tone="secondary">From {foodFromHealth}: food logged in other apps. Anything you log here replaces it for this day.</AppText>
+      ) : null}
 
       <Card style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -53,8 +62,9 @@ export default function NutritionOverview() {
           <AppText variant="caption" tone="secondary">{formatNumber(ml / 1000, 2)} L{targets.waterMl ? ` of ${formatNumber(targets.waterMl / 1000, 1)} L` : ''}</AppText>
         </View>
         {targets.waterMl ? <ProgressBar value={Math.min(1, ml / targets.waterMl)} color={WATER_COLOR} label="Water progress" /> : null}
+        {waterFromHealth ? <AppText variant="caption" tone="secondary">From {waterFromHealth}. Adding water here replaces it for this day.</AppText> : null}
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <IconButton icon="minus" label="Remove 250 ml of water" variant="filled" size={40} disabled={ml <= 0} onPress={() => addWater(date, -250)} />
+          <IconButton icon="minus" label="Remove 250 ml of water" variant="filled" size={40} disabled={ml <= 0 || !!waterFromHealth} onPress={() => addWater(date, -250)} />
           <Button label="+250 ml" size="sm" variant="secondary" full={false} onPress={() => addWater(date, 250)} />
           <Button label="+500 ml" size="sm" variant="secondary" full={false} onPress={() => addWater(date, 500)} />
         </View>
@@ -79,15 +89,16 @@ export default function NutritionOverview() {
         );
       })}
 
-      {logs.length ? (
+      {logs.length || hasHealthDays ? (
         <Card style={{ gap: spacing.md }}>
           <AppText variant="label" tone="secondary">Calories — last 7 days{avg !== null ? ` · avg ${formatNumber(avg, 0)}` : ''}</AppText>
+          {hasHealthDays && days.platform ? <AppText variant="caption" tone="tertiary">Includes days filled in from {PLATFORM_NAME[days.platform]}.</AppText> : null}
           <BarChart color={color} data={series.map((d) => ({ label: WEEKDAY_LETTER[weekday(d.date)], value: d.calories / max, highlight: d.date === today }))} />
         </Card>
       ) : null}
       <Button label="My saved foods" icon="star" variant="ghost" size="sm" onPress={() => router.push('/nutrition/foods')} />
-      <AppText variant="caption" tone="tertiary">Numbers are what you enter. ALLWARD doesn’t give dietary advice — for specific needs, talk to a dietitian or doctor.</AppText>
-      <ComingLater items={['Food photo recognition (estimates)', 'Barcode scanning', 'Searchable food database', 'Health app sync']} />
+      <AppText variant="caption" tone="tertiary">Numbers are what you enter, or what other apps wrote to your phone’s health app. ALLWARD doesn’t give dietary advice — for specific needs, talk to a dietitian or doctor.</AppText>
+      <ComingLater items={['Food photo recognition (estimates)', 'Barcode scanning', 'Searchable food database', 'Saving your food log to Apple Health / Health Connect']} />
     </Screen>
   );
 }

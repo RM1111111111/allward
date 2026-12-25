@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Food and water from Apple Health / Health Connect (Dec 2026)
+- **Reads daily food and water totals** (calories, protein, carbs, fat, water) that other apps, such as MyFitnessPal or Cronometer, write to Apple Health or Health Connect. Last 30 days, read-only, like the rest of the health data.
+- **Your own log always wins.** On a day with food logged in ALLWARD, only that counts. On a day without, the phone's totals fill in the calorie ring, macros and the week's chart, labelled "From Apple Health". Water is decided the same way, on its own. Food logged in both places is never counted twice.
+- The Home widget and Track use the same figures.
+- **Privacy:** kept in the phone-only health store, never copied into your own food log, never in cloud backup, never sent to ALLWARD AI (tested). Included in Export my data; removed by Disconnect (without keeping), Delete and Erase.
+- **Permissions:** the iPhone permission text now mentions food and water; Android asks for Nutrition and Hydration. Privacy policy draft and Play Console checklist updated.
+- **Tests:** 10 new in `tests/phone-health.test.ts` (cleaning and rounding, own log wins, water decided on its own, week and average, sync and replace, export and disconnect, AI exclusion).
+- Not yet run on a real phone: that needs a development build.
 ### Added — Power clean 3D demonstration (Dec 2026)
 - **All 55 exercises now have a verified 3D demonstration.** None is hidden.
 - **Power clean:** from the floor, a deadlift-style first pull, then the jump (hips through, up on the toes), the high pull (elbows high and out), the pull under (elbows out, then dropping and coming forward under the bar), and the catch in a quarter squat with the bar on the front of the shoulders. Then stand, unrack, lower to the thighs and to the floor. Slowed to 5 s, and the clip says so.

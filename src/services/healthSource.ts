@@ -22,7 +22,7 @@ export async function requestAccess(): Promise<boolean> {
 }
 
 export async function readHealth(_start: Date, _end: Date): Promise<RawHealthData> {
-  return { sleep: [], steps: [], restingHr: [], hrv: [], workouts: [] };
+  return { sleep: [], steps: [], restingHr: [], hrv: [], workouts: [], nutrition: [] };
 }
 
 export function openHealthSettings(): void {}

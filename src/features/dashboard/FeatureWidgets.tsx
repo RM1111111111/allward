@@ -20,13 +20,13 @@ import { gymStreakWeeks, weekWorkoutDays, workoutsBetween } from '@/features/gym
 import { logFor, nightsSeries, sleepDuration } from '@/features/sleep/logic';
 import { checkInFor, readinessFor, readinessLabel, readinessSeries } from '@/features/recovery/logic';
 import { loadBetween, upcomingFixtures, weekLoadSeries } from '@/features/sports/logic';
-import { caloriesSeries, dayTotals } from '@/features/nutrition/logic';
 import { challengeStatus, dayNumber, isDayComplete } from '@/features/challenges/logic';
 import { dayValue } from '@/features/trackers/logic';
 import { addDays, endOfMonth, formatDayShort, formatDuration, formatMonthShort, startOfMonth, startOfWeek, WEEKDAY_LETTER, weekday, type DateKey } from '@/utilities/dates';
 import { formatMoney, formatNumber } from '@/utilities/format';
 import type { WidgetSize } from './widgets';
 import { useSleepLogs } from '@/hooks/useSleepLogs';
+import { useNutritionDays } from '@/hooks/useNutritionDays';
 
 export type FeatureWidgetId = 'study' | 'focus' | 'journal' | 'gym' | 'sleep' | 'recovery' | 'sports' | 'nutrition' | 'finances' | 'business' | 'challenges' | 'trackers';
 
@@ -125,10 +125,10 @@ function SportsW({ size }: { size: WidgetSize }) {
 
 function NutritionW({ size }: { size: WidgetSize }) {
   const { today } = useNow();
-  const logs = useNutrition((s) => s.logs);
   const target = useNutrition((s) => s.targets.calories);
-  const t = dayTotals(logs, today);
-  return <Shell feature="nutrition" size={size} data={{ value: `${formatNumber(t.calories, 0)} kcal`, caption: target ? `of ${target} · protein ${formatNumber(t.protein, 0)} g` : `today · protein ${formatNumber(t.protein, 0)} g`, series: caloriesSeries(logs, today, 7).map((d) => ({ date: d.date, v: d.calories })) }} />;
+  const n = useNutritionDays();
+  const t = n.day(today);
+  return <Shell feature="nutrition" size={size} data={{ value: `${formatNumber(t.calories, 0)} kcal`, caption: target ? `of ${target} · protein ${formatNumber(t.protein, 0)} g` : `today · protein ${formatNumber(t.protein, 0)} g`, series: n.series(today, 7).map((d) => ({ date: d.date, v: d.calories })) }} />;
 }
 
 function FinancesW({ size }: { size: WidgetSize }) {

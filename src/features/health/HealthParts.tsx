@@ -23,7 +23,7 @@ export function PhoneHealthCard({ today, color }: { today: DateKey; color: strin
     if (!HEALTH_PLATFORM) return null;
     return (
       <ListGroup>
-        <ListRow icon="heart" iconColor={color} title={`Connect ${PLATFORM_NAME[HEALTH_PLATFORM]}`} subtitle="Add resting heart rate, HRV, steps and workouts from your phone or watch" onPress={() => router.push('/settings/health')} />
+        <ListRow icon="heart" iconColor={color} title={`Connect ${PLATFORM_NAME[HEALTH_PLATFORM]}`} subtitle="Add resting heart rate, HRV, steps, workouts and food from your phone or watch" onPress={() => router.push('/settings/health')} />
       </ListGroup>
     );
   }
