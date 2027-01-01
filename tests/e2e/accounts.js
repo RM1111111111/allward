@@ -27,7 +27,7 @@ const server = { backups: new Map(), log: [] }; // backups: store -> { data, upd
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (u) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, email: u.email, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
 const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: '2026-12-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: {}, identities: [{ id: u.id, provider: 'email' }], created_at: '2026-12-01T00:00:00Z' });
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'access-control-expose-headers': '*' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'access-control-expose-headers': '*' };
 const json = (route, status, body) => route.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: body === undefined ? '' : JSON.stringify(body) });
 const authedUser = (req) => {
   const token = (req.headers()['authorization'] || '').replace('Bearer ', '');
@@ -53,6 +53,19 @@ async function fakeSupabase(ctx) {
       return json(route, 200, { ...userJson({ id: 'new-user-id', email: body.email }), email_confirmed_at: null, user_metadata: body.data || {} });
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: CORS });
+    // Password reset: send the email, check the code from it, read and update the signed-in user.
+    if (url.pathname === '/auth/v1/recover') return json(route, 200, {});
+    if (url.pathname === '/auth/v1/verify') {
+      if (body.type === 'recovery' && body.email === USER.email && body.token === '123456') {
+        return json(route, 200, { access_token: jwt(USER), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'refresh-r', user: userJson(USER) });
+      }
+      return json(route, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+    }
+    if (url.pathname === '/auth/v1/user') {
+      if (!authedUser(req)) return json(route, 401, { code: 401, error_code: 'session_not_found', msg: 'Session not found' });
+      if (method === 'PUT' && body.password) USER.password = body.password;
+      return json(route, 200, userJson(USER));
+    }
     if (url.pathname === '/rest/v1/backups') {
       if (!authedUser(req)) return json(route, 401, { code: 'PGRST301', message: 'JWT required' });
       if (method === 'GET') {
@@ -218,6 +231,59 @@ const onboardedDevice = (habitName) => ({
     const backedUp = JSON.stringify(server.backups.get('allward.habits'));
     check('keep this phone: backup now matches this phone', backedUp.includes('Stretch') && !backedUp.includes('Read 20 pages'));
     check('keep this phone: lands on account', await c.has('Automatic backup'));
+  });
+
+  // ── Phone D: forgot the password ──
+  const D = await newDevice();
+  const d = helpers(D.page);
+  await step('forgot password', async () => {
+    await d.go('/sign-in');
+    await d.field('Email').fill(USER.email);
+    await d.btn('Forgot password?').click(); await d.wait(700);
+    check('reset: email carried over', (await d.field('Email').inputValue()) === USER.email);
+    await d.btn('Send reset email').click(); await d.wait(1000);
+    const recover = server.log.find((r) => r.path === '/auth/v1/recover');
+    check('reset: email requested with a link back to the app', recover && recover.body.email === USER.email && /redirect_to=.*reset-password/.test(decodeURIComponent(recover.search)));
+    check('reset: doesn’t say whether the account exists', await d.has('If there’s an ALLWARD account for'));
+    await d.shot('reset-sent');
+    await d.field('Code from the email').fill('123');
+    await d.field('New password').fill('newpass99');
+    await d.field('Type it again').fill('newpass99');
+    await d.btn('Save new password').click(); await d.wait(500);
+    check('reset: short code refused on the phone', await d.has('at least 6 digits') && !server.log.some((r) => r.path === '/auth/v1/verify'));
+    await d.field('Code from the email').fill('654321');
+    await d.btn('Save new password').click(); await d.wait(1000);
+    check('reset: wrong code explained', await d.has('expired or was already used') && USER.password === 'correct1horse');
+    await d.field('Code from the email').fill('123456');
+    await d.field('Type it again').fill('newpass98');
+    await d.btn('Save new password').click(); await d.wait(400);
+    check('reset: passwords must match', await d.has('don’t match'));
+    await d.field('Type it again').fill('newpass99');
+    await d.btn('Save new password').click(); await d.wait(2500);
+    const put = server.log.find((r) => r.path === '/auth/v1/user' && r.method === 'PUT');
+    check('reset: new password saved for the account', put && put.authed && USER.password === 'newpass99');
+    check('reset: signed in and backup restored', (await d.local('allward.habits') || '').includes('Stretch'));
+  });
+  await step('reset links', async () => {
+    const E = await newDevice();
+    const e = helpers(E.page);
+    await e.go('/reset-password#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+    check('reset link: expired link explained', await e.has('expired or was already used') && await e.has('Send a new reset email'));
+    await e.go('/reset-password');
+    check('reset link: opened without a link explains what to do', await e.has('Open the link from your email'));
+    await e.go('/settings'); // a fresh page load, as when the email's link opens the app
+    await e.go(`/reset-password#access_token=${jwt(USER)}&expires_in=3600&refresh_token=refresh-l&token_type=bearer&type=recovery`);
+    await e.wait(1200);
+    check('reset link: opens the new-password form for the account', await e.has(`For ${USER.email}`) && await e.has('Save new password'));
+    await e.shot('reset-link');
+  });
+  await step('journal lock in the browser', async () => {
+    const F = await newDevice(onboardedDevice('Journal'));
+    const f = helpers(F.page);
+    await f.go('/settings/privacy');
+    check('journal lock: explains it needs the phone app, with no switch that can’t work', await f.has('works in the ALLWARD phone app') && (await F.page.getByRole('switch', { name: 'Lock journal' }).count()) === 0);
+    await f.go('/journal');
+    check('journal lock: off by default, journal opens', await f.has('Today’s prompt') && !(await f.has('Your journal is locked')));
   });
 
   await step('delete account', async () => {

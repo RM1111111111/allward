@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import {
   AppText, Button, Card, Chip, ChipRow, ConfirmDialog, IconButton, ListGroup, ListRow, Notice, Screen, ScreenHeader, SectionHeader, Toggle,
@@ -28,7 +28,7 @@ async function materialSource(m: StudyMaterial): Promise<{ text?: string; file?:
 
 export default function MaterialScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors, spacing } = useTheme();
+  const { colors } = useTheme();
   const material = useEducation((s) => s.materials.find((m) => m.id === id));
   const allGenerated = useEducation((s) => s.generated);
   const attempts = useEducation((s) => s.attempts);

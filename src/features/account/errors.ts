@@ -23,6 +23,9 @@ const BY_CODE: Record<string, string> = {
   user_banned: 'This account can’t sign in. Contact ALLWARD support.',
   session_not_found: 'You’ve been signed out. Please sign in again.',
   refresh_token_not_found: 'You’ve been signed out. Please sign in again.',
+  same_password: 'That’s your current password. Choose a new one.',
+  otp_expired: 'That code or link has expired or was already used. Ask for a new one.',
+  reauthentication_needed: 'For your security, ask for a new reset email and try again.',
 };
 
 export const NETWORK_MESSAGE = 'Couldn’t reach ALLWARD. Check your internet connection and try again.';
@@ -39,6 +42,8 @@ export function friendlyError(err: unknown): string {
   if (msg.includes('invalid login credentials')) return BY_CODE.invalid_credentials;
   if (msg.includes('email not confirmed')) return BY_CODE.email_not_confirmed;
   if (msg.includes('already registered')) return BY_CODE.user_already_exists;
+  if (msg.includes('token has expired') || msg.includes('otp has expired') || msg.includes('invalid otp')) return BY_CODE.otp_expired;
+  if (msg.includes('should be different from the old password')) return BY_CODE.same_password;
   if (e.status === 429) return BY_CODE.over_request_rate_limit;
   if (e.status === 401 || e.code === 'PGRST301' || e.code === '42501') return BY_CODE.session_not_found;
   return GENERIC_MESSAGE;

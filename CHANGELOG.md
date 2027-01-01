@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Added — Launch prep (Jan 2027)
+- **Forgot password?** on the sign-in screen. ALLWARD emails a reset link that opens the app to choose a new password; if the email was opened on a computer, the code from it works too. It doesn't reveal whether an email has an account. Expired or used links are explained, with a button to send a new one. Needs two Supabase settings before it works for real (Redirect URLs and the email template; see `docs/LAUNCH_CHECKLIST.md`).
+- **Journal lock** (Settings → Data & privacy): Face ID, Touch ID, a fingerprint or the phone's passcode before journal entries show. It locks again whenever you leave ALLWARD, and Export asks too. If the phone's screen lock is removed, the journal offers to turn the lock off rather than locking you out. Phone app only; the browser preview says so.
+- **Lint:** ESLint with Expo's config (`npm run lint`), 0 errors. Cleared unused code and duplicate imports. React Compiler rules are warnings, since the compiler is off.
+- **`docs/LAUNCH_CHECKLIST.md`:** everything left before release, in order, with each founder action.
+- Tests: `tests/reset-password.test.ts` (8), `tests/journal-lock.test.ts` (5), and 13 new browser checks in `tests/e2e/accounts.js` (reset by code, wrong and short codes, mismatched passwords, reset links, journal lock notice).
+
 ### Added — Groups (Jan 2027)
 - **Private groups** (school, university, study, sport, fitness, business, friends, tutoring, custom), up to 50 members. Groups can't be searched: you join only with an **invite code** (8 characters, expires after 1/7/30 days, 1–50 uses, can be turned off). Roles: owner, admin, member; the owner can hand over ownership, and it passes on automatically if the owner leaves.
 - **You choose what to share**, per group and per item, all off by default: study time, focus time, workouts, sport sessions, habit check-ins. Your phone sends only weekly totals. Finances, journal, nutrition, sleep, recovery, body data, photos, health data and documents can't be shared at all.

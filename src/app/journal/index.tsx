@@ -1,3 +1,4 @@
+import { JournalLock } from '@/features/journal/JournalLock';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,7 +14,11 @@ import { formatNumber } from '@/utilities/format';
 
 const COLOR = FEATURE_MAP.journal.color;
 
-export default function Journal() {
+export default function JournalLocked() {
+  return <JournalLock><Journal /></JournalLock>;
+}
+
+function Journal() {
   const { colors, spacing, radius } = useTheme();
   const { today } = useNow();
   const entries = useJournal((s) => s.entries);

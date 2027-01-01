@@ -14,7 +14,6 @@ import {
 } from 'three';
 import { FLOOR_Y, type Demo, type Tone } from '../demoRig';
 import { CAMERA_PIVOT, demoBody, demoCamera, demoView, kitPrims, type DemoMuscles, type Prim, type Skel } from '../demoArt';
-import type { Muscle } from '../guides';
 import type { HumanModel, V3 } from './humanData';
 import { poseHuman, toW } from './humanPose';
 import { bodyMaterial, maskOf } from '../anim/bodyMaterial';

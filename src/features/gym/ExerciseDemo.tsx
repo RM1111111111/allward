@@ -160,6 +160,7 @@ function VerifiedDemo({ exercise, clip }: { exercise: Exercise; clip: Clip }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // `t` is read only when (re)starting, so playback resumes where it paused.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, speed, loop, clip]);
 
   const seek = (x: number) => { clock.current.t = x; setT(x); };

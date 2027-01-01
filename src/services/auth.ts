@@ -7,6 +7,7 @@
  */
 import { CLOUD_UNAVAILABLE_REASON } from '@/config/cloud';
 import { friendlyError } from '@/features/account/errors';
+import { EXPIRED_LINK_MESSAGE, normaliseResetCode, type AuthLink } from '@/features/account/resetLink';
 import { usePreferences, useSession } from '@/state';
 import { useCloud } from '@/state/cloud';
 import { getSupabase } from './supabase';
@@ -85,6 +86,54 @@ export async function signUpWithEmail(email: string, password: string, displayNa
     return { needsConfirmation: false };
   }
   return { needsConfirmation: true };
+}
+
+// ───────────── password reset ─────────────
+
+/**
+ * Sends a password-reset email. Supabase doesn't say whether the address has
+ * an account, so the screen always answers the same way.
+ * `redirectTo` is where the email's link opens: the app's reset screen.
+ */
+export async function sendPasswordReset(email: string, redirectTo: string): Promise<void> {
+  ensureAvailable();
+  const { error } = await getSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  if (error) throw new FriendlyError(friendlyError(error));
+}
+
+/**
+ * Opens the reset link from the email: it signs this phone in to that account
+ * for the reset. Returns the account's email.
+ */
+export async function openRecoveryLink(link: Exclude<AuthLink, { kind: 'none' } | { kind: 'error' }>): Promise<string | null> {
+  ensureAvailable();
+  const auth = getSupabase().auth;
+  const { data, error } =
+    link.kind === 'tokens' ? await auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken })
+    : link.kind === 'code' ? await auth.exchangeCodeForSession(link.code)
+    : await auth.verifyOtp({ token_hash: link.tokenHash, type: 'recovery' });
+  if (error || !data.user) throw new FriendlyError(error ? friendlyError(error) : EXPIRED_LINK_MESSAGE);
+  return data.user.email ?? null;
+}
+
+/** The code in the reset email, for when the link was opened somewhere else. */
+export async function verifyRecoveryCode(email: string, code: string): Promise<void> {
+  ensureAvailable();
+  const { data, error } = await getSupabase().auth.verifyOtp({ email: email.trim(), token: normaliseResetCode(code), type: 'recovery' });
+  if (error || !data.user) throw new FriendlyError(friendlyError(error ?? { code: 'otp_expired' }));
+}
+
+/**
+ * Saves the new password for the account this phone is signed in to (after a
+ * reset link or code), then treats it like a normal sign-in.
+ */
+export async function setNewPassword(password: string): Promise<void> {
+  ensureAvailable();
+  const { data, error } = await getSupabase().auth.updateUser({ password });
+  if (error || !data.user) throw new FriendlyError(friendlyError(error));
+  const mail = data.user.email ?? null;
+  useSession.getState().setSignedIn(data.user.id, mail);
+  if (mail) syncProfile(mail);
 }
 
 /** Signs out on this device. Data on the device stays; backup stops. */

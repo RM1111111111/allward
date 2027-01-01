@@ -80,6 +80,10 @@ Optional, and only with an account. **Joining:** groups can't be searched; you j
 
 **Age:** we ask for your birth year (the year only) when you create an account, to apply the age rules in section 7. It isn't shown to anyone.
 
+## 5d. Journal lock
+
+Optional. If you turn it on, your phone's own Face ID, Touch ID, fingerprint or passcode check is used before your journal is shown. The check happens entirely on your phone: ALLWARD never receives or stores your face, fingerprint or passcode, only whether the check passed.
+
 ## 6. Sharing
 
 We do not sell your information. Other group members see only what section 5c describes. Our cloud provider stores it on our behalf only to run the service. If you use **Export my data**, you choose where the exported copy goes.
@@ -101,4 +105,4 @@ We will update this policy when the app changes how it handles information, and 
 
 ## 10. Future versions (not active yet)
 
-This policy will be rewritten and re-reviewed before bank connections or payments are released. The Apple Health / Health Connect section (5a), the phone lock section (5b), the Groups section (5c), the children section (7) and the AI suggestions and tools parts of section 5 are new and need review before release.
+This policy will be rewritten and re-reviewed before bank connections or payments are released. The Apple Health / Health Connect section (5a), the phone lock section (5b), the Groups section (5c), the journal lock (5d), the children section (7) and the AI suggestions and tools parts of section 5 are new and need review before release.

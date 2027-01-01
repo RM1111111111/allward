@@ -18,6 +18,8 @@ export default function SaveTemplate() {
   const budgets = useFinances((s) => s.budgets);
   const custom = useFinances((s) => s.customCategories);
   const trackers = useTrackers((s) => s.trackers);
+  // captureSources reads the stores directly; the subscriptions above make it re-run when they change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const sources = useMemo(() => captureSources(kind), [kind, habits, routines, challenges, budgets, trackers]);
   const single = kind === 'challenge';
   const toggle = (id: string) => setSelected(single ? [id] : selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);

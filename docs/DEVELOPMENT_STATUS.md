@@ -40,7 +40,8 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 ## Prototype-only / partial (clearly labelled in the app)
 - **Apple Health / Health Connect need a development build** (not Expo Go) and haven't been tried on a phone yet. In the browser preview, Settings explains it works in the phone app. Apple doesn't tell apps which data types were allowed, so the screen explains where to check if nothing appears. Readiness doesn't use heart rate or HRV yet (labelled "Coming later"). Health data isn't sent to ALLWARD AI (founder decision before that changes). Background sync (while the app is closed) isn't on.
 - **Sign-in in the browser preview link:** the preview can't reach the server, so it says so and offers "Continue on this device". Sign-in works in the phone app.
-- **Password reset, Apple and Google sign-in:** not built yet (next account follow-ups).
+- **Password reset (Jan 2027):** built and tested with a stand-in server: "Forgot password?" on sign-in sends an email; its link opens ALLWARD to choose a new password, or the person types the code from the email. **Before it works for real:** add `allward://**` to Supabase → Authentication → Redirect URLs, and add the code (`{{ .Token }}`) to the reset email template (see `LAUNCH_CHECKLIST.md`). Apple and Google sign-in: not built yet.
+- **Journal lock (Jan 2027):** Settings → Data & privacy → Lock journal. Face ID, Touch ID, a fingerprint or the phone's passcode before journal entries show; it locks again whenever you leave ALLWARD; Export asks too. Phone app only (the browser preview says so); not yet tried on a phone. The journal streak still shows on Home.
 - **Sign-up emails:** Supabase's built-in email sender only delivers to the project team's own addresses. Custom email sending (e.g. Resend) is needed before beta testers can sign up. The confirmation link opens Supabase's default page; the account is still confirmed.
 - **Reminders in the browser preview:** browsers can't schedule notifications, so the preview shows what the phone app would send (Settings → Notifications → Coming up) and says so.
 - **Reminder timing:** the app schedules the next 14 days (at most 60, the nearest first — iPhones hold 64) and refreshes whenever data changes or the app opens. If the app isn't opened for two weeks, reminders pause until it is. Android may deliver a few minutes late to save battery (exact alarms need an extra permission we haven't asked for).
@@ -59,7 +60,7 @@ There are four levels of done, kept separate: **Designed** (in the docs) → **I
 - **Exercise demonstrations:** real-time 3D clips from our own rigged figure (no video library needed). All 55 verified. A female figure isn't built yet. None has been checked on a real phone.
 - **Not yet run on a physical iPhone/Android.** It was verified in the web build at phone size. Apple Health and Health Connect are native code, so the phone app now needs a **development build** (EAS) rather than Expo Go.
 - Time inputs are typed HH:MM (native wheel pickers come later).
-- `npx expo lint` hasn't been run: the project has no ESLint config yet, and the automatic setup needs Expo's servers, which this build environment can't reach. Typecheck, 1,179 unit tests (plus 47 shared clip checks skipped where they don't apply), 332 browser checks (145 feature + 23 journey + 29 accounts + 25 reminders + 46 AI + 17 health + 47 groups) and the SQL privacy and Groups tests are the current gates (all passing, 1 Jan 2027).
+- `npm run lint` (ESLint with `eslint-config-expo`, Jan 2027): 0 errors. 17 warnings remain, all React Compiler rules (the compiler isn't switched on), listed to clear before it is. Typecheck, 1,192 unit tests (plus 47 shared clip checks skipped where they don't apply), 345 browser checks (145 feature + 23 journey + 42 accounts, including password reset and the journal lock notice, + 25 reminders + 46 AI + 17 health + 47 groups) and the SQL privacy and Groups tests are the current gates (all passing, 1 Jan 2027).
 - Editing a recurring event changes the whole series (single-occurrence edits come in Phase 2).
 - Widget reordering uses up/down arrows; drag-and-drop comes later.
 - `expo-doctor` couldn't run in the build environment (no access to Expo's servers). Dependency versions were taken from SDK 58's bundled compatibility list.
@@ -74,7 +75,9 @@ Reminder follow-ups: tracker reminders, "Done" / "Snooze" buttons on the notific
 
 AI follow-ups: ✅ `ANTHROPIC_API_KEY` added and checked live on 19 Dec; ✅ suggestions you approve, study tools from notes/PDF/photo, weekly review and food photo estimates (Jan 2027; `ai-chat` v7 and `ai-tools` v1 deployed); **first live try of each tool on a real account** (chat suggestion, quiz from a PDF, marking, weekly review, food photo), then check the function logs; founder sets a monthly spend limit in the Anthropic Console; a real-phone test; founder decisions on the daily allowances.
 
-Account follow-ups: password reset, Apple and Google sign-in, custom sign-up email (SMTP), Site URL / confirmation page.
+Account follow-ups: ~~password reset~~ ✅ (needs the Supabase Redirect URL and email template), Apple and Google sign-in, custom sign-up email (SMTP), Site URL / confirmation page.
+
+**Launch:** the full ordered list of what's left, with every founder action, is in `docs/LAUNCH_CHECKLIST.md`.
 
 ## App store preparation (Dec 2026)
 - ✅ App icon set (first version, `scripts/make-icons.js`), `eas.json` build profiles, iOS export-compliance flag, iPhone-only first release.

@@ -331,7 +331,7 @@ function outlinePoints(c: Cam, p: Part, from?: number): { pts: Pt[]; closed: boo
 function outlineOf(c: Cam, p: Part, from?: number): { pts: Pt[]; closed: boolean; sides: Pt[][] } {
   const { along, across } = screenAxes(c, p);
   const ts = p.prof.t;
-  const t0 = from ?? ts[0], t1 = ts[ts.length - 1];
+  const t0 = from ?? ts[0];
   const steps = ts.filter((t) => t > t0 + 0.02);
   const list = [t0, ...steps];
   const e = list.map((t) => edges(c, p, t, across));

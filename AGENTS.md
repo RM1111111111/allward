@@ -48,5 +48,5 @@ Docs: https://docs.expo.dev/eas/index.md
 - Use semantic theme tokens (`useTheme().colors`) and `src/components/*`. No hard-coded colours in screens.
 - No placeholder data or dead buttons. Unbuilt things are labelled honestly with their roadmap phase.
 - Schema changes only via `supabase/migrations/`, with RLS on every table and tests in `supabase/tests/`.
-- Before saying work is done: `npm run typecheck && npm test && npm run test:e2e`. Report the real results.
+- Before saying work is done: `npm run typecheck && npm run lint && npm test && npm run test:e2e` (lint must show 0 errors). Report the real results. The browser tests take about 15 minutes.
 - After meaningful changes, update `docs/DEVELOPMENT_STATUS.md`, `docs/SCREEN_REGISTRY.md` (via `docs/screen_registry_source.py`) and `CHANGELOG.md`.

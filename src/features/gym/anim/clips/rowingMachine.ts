@@ -47,7 +47,6 @@ export const HOUSING = { r: 0.26, y: 0.47, gap: 0.12 };
 const SINK = 0.004;
 
 const X = new Vector3(1, 0, 0);
-const Y = new Vector3(0, 1, 0);
 
 /** Timing, 3.6 s a stroke (a demonstration pace): a 1.2 s drive and a 2.4 s recovery. */
 export const PHASES = { drive: 1 / 3, arms: 0.52, body: 0.63, back: 1 };

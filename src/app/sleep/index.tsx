@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { AppText, BarChart, Button, Card, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, StatsCard, Stepper } from '@/components';
-import { usePreferences, useSleep } from '@/state';
+import { useHealth, usePreferences, useSleep } from '@/state';
 import { useNow } from '@/hooks/useToday';
 import { useTheme } from '@/theme/ThemeProvider';
 import { averageBedtime, averageDuration, averageWake, bedtimeVariation, logFor, nightsSeries, sleepDebt, sleepDuration } from '@/features/sleep/logic';
@@ -11,7 +11,6 @@ import { byDateDesc } from '@/state/helpers';
 import { FEATURE_MAP } from '@/features/registry/features';
 import { useSleepLogs } from '@/hooks/useSleepLogs';
 import { HEALTH_PLATFORM } from '@/services/health';
-import { useHealth } from '@/state';
 import { PLATFORM_NAME, syncedLabel } from '@/features/health/logic';
 import type { SleepLog } from '@/features/sleep/types';
 

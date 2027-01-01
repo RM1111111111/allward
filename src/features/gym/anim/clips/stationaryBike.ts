@@ -124,7 +124,6 @@ export function fitBike(any: HumanModel): Fit {
   const hit = fitCache.get(model);
   if (hit) return hit;
   const R = rigOf(model);
-  const hipY = R.lm('hip.L').y;
   // The ball of the foot from the ankle, for a tilt: measured from the rig with the foot held in the air.
   const ballFrom = (pitch: number, i: 0 | 1) => {
     const g = goalFor({ pelvis: new Vector3(0, 1, 0), crankZ: 0.5, ballFrom: () => new Vector3(0, -0.06, 0.12), grips: [new Vector3(0.2, 1.2, 0.5), new Vector3(-0.2, 1.2, 0.5)] }, 0);

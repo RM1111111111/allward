@@ -1,5 +1,4 @@
 import React from 'react';
-import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppText, BarChart, Button, Card, EmptyState, IconButton, ListGroup, ListRow, Screen, ScreenHeader, SectionHeader, StatsCard } from '@/components';
 import { useFinances, useTrackers } from '@/state';

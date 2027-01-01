@@ -21,7 +21,7 @@ import type { HumanModel } from '../../human/humanData';
 import { axisAngle, type BodyGoal, rigOf, skinVertices, solveBody, type Solved, verticesOf } from '../rig';
 import type { Occluder } from '../camera';
 import type { Clip, ClipFrame, KitLayout, PreparedClip } from '../types';
-import { progressAt, regionOf, smoothTable } from './common';
+import { progressAt, regionOf } from './common';
 
 const D2R = Math.PI / 180;
 /** The sled's rails rise at 45° towards the front. */

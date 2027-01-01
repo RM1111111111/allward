@@ -112,6 +112,8 @@ function Chat() {
     let live = true;
     void fetchAiQuota().then((q) => { if (live && q) setQuota(q); });
     return () => { live = false; };
+    // `status` is a deliberate trigger: the allowance is fetched again after each reply.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setQuota, status]));
 
   useEffect(() => {

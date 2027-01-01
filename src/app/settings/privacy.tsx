@@ -1,16 +1,43 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Platform, Share } from 'react-native';
-import { router } from 'expo-router';
-import { AppText, Button, ConfirmDialog, ListGroup, ListRow, Notice, Screen, ScreenHeader, SectionHeader } from '@/components';
-import { eraseAllData, exportAllData, useSession } from '@/state';
+import { router, useFocusEffect } from 'expo-router';
+import { AppText, Button, ConfirmDialog, ListGroup, ListRow, Notice, Screen, ScreenHeader, SectionHeader, Toggle } from '@/components';
+import { eraseAllData, exportAllData, useAppLock, useSession } from '@/state';
+import { confirmIdentity, lockInfo } from '@/services/deviceAuth';
+import { lockMethod, unlockErrorMessage, type LockMethod } from '@/features/journal/lock';
 import { signOut } from '@/services/auth';
 
 export default function Privacy() {
   const [confirm, setConfirm] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const signedIn = useSession((s) => s.status === 'signedIn');
+  const journalLocked = useAppLock((s) => s.journalLocked);
+  const [method, setMethod] = useState<LockMethod | null>(null);
+  const [lockMessage, setLockMessage] = useState<string | null>(null);
+
+  // What this phone can unlock with (checked again on return, in case the screen lock changed).
+  useFocusEffect(useCallback(() => {
+    let live = true;
+    void lockInfo().then((info) => { if (live) setMethod(lockMethod(Platform.OS, info)); });
+    return () => { live = false; };
+  }, []));
+
+  /** Turning the lock on or off, and exporting a locked journal, need Face ID / the passcode first. */
+  const confirmIt = async (prompt: string): Promise<boolean> => {
+    const r = await confirmIdentity(prompt);
+    if (!r.success) setLockMessage(unlockErrorMessage(r.error, method?.name ?? 'Face ID'));
+    return r.success;
+  };
+
+  const setJournalLock = async (on: boolean) => {
+    setLockMessage(null);
+    if (on && !method?.canLock) { setLockMessage(method?.reason ?? 'This phone can’t lock the journal.'); return; }
+    if (!(await confirmIt(on ? 'Lock your journal' : 'Turn off the journal lock'))) return;
+    useAppLock.getState().setJournalLocked(on);
+  };
 
   const doExport = async () => {
+    if (journalLocked && !(await confirmIt('Export your data, including your journal'))) return;
     const json = JSON.stringify(exportAllData(), null, 2);
     try {
       if (Platform.OS === 'web') {
@@ -37,6 +64,13 @@ export default function Privacy() {
       <Notice icon="lock" message={signedIn
         ? 'Your data is stored on this phone and backed up to your private ALLWARD account, which only you can read. Progress photos, the AI chat and data read from Apple Health / Health Connect stay only on this phone. Nothing is shared with groups. ALLWARD AI only sees what you allow in AI data permissions, and only if you turn it on.'
         : 'Everything is stored only on this phone. Nothing is uploaded or shared with groups. ALLWARD AI only sees what you allow in AI data permissions, and only if you turn it on. If you sign in, your data is backed up to your private account.'} />
+      <SectionHeader title="Journal lock" />
+      <ListGroup>
+        <ListRow icon="lock" title="Lock journal" subtitle={method?.canLock ? `Open your journal with ${method.name}. It locks again whenever you leave ALLWARD.` : method?.reason ?? 'Checking this phone…'}
+          right={method?.canLock || journalLocked ? <Toggle value={journalLocked} onChange={(v) => void setJournalLock(v)} label="Lock journal" /> : undefined} />
+      </ListGroup>
+      {lockMessage ? <AppText variant="caption" tone="danger" accessibilityRole="alert">{lockMessage}</AppText> : null}
+      <AppText variant="caption" tone="tertiary">Your journal streak still shows on Home. Entries, moods and search need unlocking. Export asks too.</AppText>
       <SectionHeader title="Your data" />
       <ListGroup>
         <ListRow icon="download" title="Export my data" subtitle="All your entries in JSON format. Progress photo images are not included; save those from the Photos app." onPress={doExport} />

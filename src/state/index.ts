@@ -23,6 +23,7 @@ import { useAi } from './ai';
 import { useHealth } from './health';
 import { useFocusLock } from './focusLock';
 import { useEducation } from './education';
+import { useAppLock } from './appLock';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -60,7 +61,7 @@ type AnyStore = {
 /** Every store whose data the user created (each persists under its own key). */
 const DATA_STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
 /** Device-only stores: loaded and erased with the rest, but never backed up. */
-const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi, useHealth, useFocusLock, useEducation];
+const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi, useHealth, useFocusLock, useEducation, useAppLock];
 
 /** The data store saved under a storage key (e.g. 'allward.gym'), for backup and restore. */
 export function storeForKey(key: string): AnyStore | undefined {
@@ -128,6 +129,7 @@ export function exportAllData() {
     })(),
     // Phone-lock settings for focus and study (kept on this phone only).
     phoneLock: useFocusLock.getState().settings,
+    journalLock: useAppLock.getState().journalLocked,
     // AI Study Tools (kept on this phone only). Document files themselves aren't in the export; their details are.
     studyTools: (() => {
       const e = useEducation.getState();
@@ -148,7 +150,8 @@ export async function eraseAllData() {
   useHealth.getState().resetAll();
   useFocusLock.getState().resetAll();
   useEducation.getState().resetAll();
+  useAppLock.getState().resetAll();
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { useAi, useHealth, useFocusLock, useEducation, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
+export { useAi, useHealth, useFocusLock, useEducation, useAppLock, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };

@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**155 screens and detailed views** · **127 implemented** · **28 planned**
+**156 screens and detailed views** · **129 implemented** · **27 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -15,7 +15,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 |---|---|---|---|---|---|---|---|
 | AUTH-01 | Welcome | /welcome | Wordmark, AccentGlow, Button | — | — | Implemented | E2E |
 | AUTH-02 | Sign in / create account | /sign-in | TextField, SegmentedControl, Notice | email, password, display name | Supabase Auth (email + password) | Implemented | E2E |
-| AUTH-03 | Forgot password | /sign-in/reset | TextField, Button | email | Supabase Auth | Planned (P1b) | — |
+| AUTH-03 | Forgot password (email link or code) | /forgot-password, /reset-password | TextField, Notice, NewPasswordForm | email, new password | Supabase Auth (resetPasswordForEmail, verifyOtp, updateUser) | Implemented (reset link needs allward://** in Supabase Redirect URLs) | E2E + Unit |
 | AUTH-04 | Email verification | /sign-in (notice) | Notice | — | Supabase Auth confirmation email | Implemented (link opens in browser; branded email + custom SMTP before launch) | E2E |
 | AUTH-05 | Sign in with Apple / Google | /sign-in | Button | — | Apple, Google OAuth | Planned (P1b; needs Apple Developer + Google setup) | — |
 | AUTH-06 | Keep phone data or use backup | /account-sync | Card, Button, ConfirmDialog | all backed-up stores | Supabase (backups table) | Implemented | E2E |
@@ -122,6 +122,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | FOC-02 | Focus session editor / history item | /focus/session?id= | Stepper, TextField | session | — | Implemented | Manual |
 | FOC-03 | Apps to block (iPhone, Screen Time picker) | /focus/block-apps | Apple's FamilyActivityPicker | blocked app count | iOS Screen Time (needs Apple's Family Controls approval; Android pins the screen instead) | Implemented | Unit |
 | JRN-01 | Journal home (prompt of the day, search, streak) | /journal | Card, ListGroup, TextField | entries | — | Implemented | E2E + Unit |
+| JRN-03 | Journal lock (Face ID / Touch ID / fingerprint / passcode) | /journal (locked), /settings/privacy | JournalLock, Toggle | journalLocked (this phone only) | expo-local-authentication | Implemented (phone app only; not yet tried on a phone) | Unit + E2E (browser notice) |
 | JRN-02 | Write / edit entry (mood, gratitude, prompt) | /journal/entry?id= | Multiline editor, RatingPicker | entry | — | Implemented | E2E |
 | JRN-03 | Journal lock (passcode / Face ID) | /journal (gate) | — | — | expo-local-authentication | Planned (later) | — |
 

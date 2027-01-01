@@ -108,6 +108,9 @@ export default function SignIn() {
       ) : null}
       {errors.form ? <AppText variant="caption" tone="danger" accessibilityRole="alert">{errors.form}</AppText> : null}
       <Button label={mode === 'signin' ? 'Sign in' : 'Create account'} onPress={submit} loading={!!busy} />
+      {mode === 'signin' ? (
+        <Button label="Forgot password?" variant="ghost" size="sm" onPress={() => router.push({ pathname: '/forgot-password', params: email.trim() ? { email: email.trim() } : {} })} />
+      ) : null}
       {busy ? <AppText variant="caption" tone="secondary" style={{ textAlign: 'center' }}>{busy}</AppText> : null}
       <AppText variant="caption" tone="tertiary">
         Signed in, ALLWARD backs up your data to your private account so you can restore it on a new phone. Progress photos stay only on this phone. You can turn backup off at any time in Settings.

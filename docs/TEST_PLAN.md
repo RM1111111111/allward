@@ -3,6 +3,7 @@
 ## How to run
 ```bash
 npm run typecheck   # TypeScript, app + tests
+npm run lint        # ESLint (eslint-config-expo): must show 0 errors
 npm test            # Jest unit tests (calculations)
 npm run test:e2e    # builds the web app and drives a full user journey in Chromium
 npm run test:db     # applies SQL migrations to a throwaway PostgreSQL and runs RLS tests

@@ -124,9 +124,8 @@ const CHANNELS = ['py', 'pz', 'lean', 'chest', 'neck', 'head', 'retract', 'depre
  * and how far (`polar`, 0–1) the direction follows them rather than its components: through the
  * catch, where it swings round from out to the side to the front.
  */
-const POLAR = ['az', 'el', 'polar'] as const;
-type Channel = (typeof CHANNELS)[number] | (typeof POLAR)[number];
-type Keyed = Pose & Record<(typeof POLAR)[number], number>;
+type Channel = (typeof CHANNELS)[number] | 'az' | 'el' | 'polar';
+type Keyed = Pose & Record<'az' | 'el' | 'polar', number>;
 
 const SPINE = { pull: [0, 0, 0, 0.03, 0.05], rack: [0, 0.02, 0.04, 0.08, 0.08] };
 
@@ -369,7 +368,6 @@ export function fitPowerClean(model: HumanModel): Fit {
     return u.sub(d).normalize().applyQuaternion(axisAngle(X, lean));
   };
   const withElbow = (q: Pose, e: Vector3) => { q.ex = e.x; q.ey = e.y; q.ez = e.z; return q; };
-  const pullElbow = new Vector3(0.3, 0, -1).normalize();
   const highElbow = new Vector3(0.6, 0.6, -0.5).normalize();
   const rackNeck = (lean: number) => 0.1 - 0.5 * lean;
   const base = (over: Partial<Pose>): Pose => ({ ...lock, ...over });

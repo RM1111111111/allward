@@ -1,3 +1,4 @@
+import { JournalLock } from '@/features/journal/JournalLock';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -9,7 +10,11 @@ import { isEntryEmpty, nextPrompt, promptFor, wordCount } from '@/features/journ
 import { MOOD_LABELS } from '@/features/journal/types';
 import { FEATURE_MAP } from '@/features/registry/features';
 
-export default function JournalEntryEdit() {
+export default function JournalEntryEditLocked() {
+  return <JournalLock><JournalEntryEdit /></JournalLock>;
+}
+
+function JournalEntryEdit() {
   const { id, prompt: withPrompt } = useLocalSearchParams<{ id?: string; prompt?: string }>();
   const { spacing } = useTheme();
   const { today } = useNow();
