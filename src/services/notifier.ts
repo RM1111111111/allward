@@ -24,6 +24,12 @@ export async function replaceScheduled(_list: PlannedReminder[]): Promise<number
 
 export async function cancelAll(): Promise<void> {}
 
+export async function scheduleNudge(_title: string, _body: string, _url: string, _seconds: number): Promise<boolean> {
+  return false;
+}
+
+export async function cancelNudge(): Promise<void> {}
+
 export async function sendTestNotification(): Promise<boolean> {
   return false;
 }

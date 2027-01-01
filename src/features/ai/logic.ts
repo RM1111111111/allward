@@ -3,6 +3,7 @@
  * live in supabase/functions/_shared/ai-core.ts (a test keeps them in step).
  */
 import type { DateKey } from '@/utilities/dates';
+import type { StoredProposal } from './proposals';
 
 /** Same limits the server enforces. */
 export const AI_MAX_MESSAGE_CHARS = 2000;
@@ -21,6 +22,8 @@ export interface AiMessage {
   failed?: boolean;
   /** The reply hit its length limit. */
   truncated?: boolean;
+  /** Things ALLWARD AI suggested adding. Only added if the person taps Add. */
+  proposals?: StoredProposal[];
 }
 
 export interface AiQuota {
@@ -40,6 +43,11 @@ export type AiErrorCode =
   | 'refused'
   | 'message_too_long'
   | 'empty_message'
+  | 'no_material'
+  | 'material_too_long'
+  | 'material_unreadable'
+  | 'file_too_large'
+  | 'file_type'
   | 'failed';
 
 /** What the person is told for each problem. Never blames them for a server fault. */
@@ -63,6 +71,16 @@ export function aiErrorMessage(code: AiErrorCode, resetLabel?: string): string {
       return `That message is too long. Keep it under ${AI_MAX_MESSAGE_CHARS} characters.`;
     case 'empty_message':
       return 'Type a message first.';
+    case 'no_material':
+      return 'Add some notes, a PDF or a photo first.';
+    case 'material_too_long':
+      return 'That’s too much for one go. Try a shorter document or split it into chapters. No message was used.';
+    case 'material_unreadable':
+      return 'ALLWARD AI couldn’t open that file. If it’s password-protected or scanned badly, try a photo or paste the text. No message was used.';
+    case 'file_too_large':
+      return 'That file is over 4 MB. Try a smaller one or split it. No message was used.';
+    case 'file_type':
+      return 'That file type isn’t supported. Use a PDF, a photo (JPEG or PNG) or paste the text.';
     default:
       return 'Something went wrong. Try again. No message was used.';
   }
@@ -70,10 +88,14 @@ export function aiErrorMessage(code: AiErrorCode, resetLabel?: string): string {
 
 /** Maps a server error string to a code the screen understands. */
 export function toAiErrorCode(serverError: unknown, status?: number): AiErrorCode {
-  const known: AiErrorCode[] = ['not_signed_in', 'daily_limit', 'ai_not_configured', 'ai_busy', 'refused', 'message_too_long', 'empty_message'];
+  const known: AiErrorCode[] = [
+    'not_signed_in', 'daily_limit', 'ai_not_configured', 'ai_busy', 'refused', 'message_too_long', 'empty_message',
+    'no_material', 'material_too_long', 'material_unreadable', 'file_too_large', 'file_type',
+  ];
   if (typeof serverError === 'string' && (known as string[]).includes(serverError)) return serverError as AiErrorCode;
   if (status === 401) return 'not_signed_in';
   if (status === 429) return 'daily_limit';
+  if (status === 413) return 'material_too_long';
   return 'failed';
 }
 
@@ -123,4 +145,6 @@ export const QUICK_PROMPTS: { label: string; prompt: string }[] = [
   { label: 'Study plan', prompt: 'Help me make a study plan for my upcoming assessments.' },
   { label: 'Weekly check-in', prompt: 'How did my week go? What went well and what should I adjust?' },
   { label: 'Training advice', prompt: 'Based on my recent training and recovery, what should I do today?' },
+  { label: 'Find free time', prompt: 'When am I free this week? Suggest a good time for a 1-hour study block each day.' },
+  { label: 'Build a habit', prompt: 'Suggest one small daily habit that would help my goals, and how to make it stick.' },
 ];

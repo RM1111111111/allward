@@ -71,8 +71,8 @@ describe('ai-chat server rules', () => {
   });
 
   it('reads replies by block type and reports refusals instead of showing them', () => {
-    expect(readReply([{ type: 'thinking' }, { type: 'text', text: '**Hi** there' }], 'end_turn')).toEqual({ ok: true, text: 'Hi there', truncated: false });
-    expect(readReply([{ type: 'text', text: 'Partial' }], 'max_tokens')).toEqual({ ok: true, text: 'Partial', truncated: true });
+    expect(readReply([{ type: 'thinking' }, { type: 'text', text: '**Hi** there' }], 'end_turn')).toEqual({ ok: true, text: 'Hi there', truncated: false, proposals: [] });
+    expect(readReply([{ type: 'text', text: 'Partial' }], 'max_tokens')).toEqual({ ok: true, text: 'Partial', truncated: true, proposals: [] });
     expect(readReply([{ type: 'text', text: 'anything' }], 'refusal')).toEqual({ ok: false, error: 'refused' });
     expect(readReply([{ type: 'thinking' }], 'max_tokens')).toEqual({ ok: false, error: 'empty_reply' });
   });
@@ -202,7 +202,7 @@ describe('askAllwardAi', () => {
   it('sends the conversation with a summary of allowed features only', async () => {
     mockInvoke.mockResolvedValue({ data: { reply: 'Sure!', truncated: false, used: 3, limit: 10 }, error: null });
     const res = await askAllwardAi([], 'Plan my day', now);
-    expect(res).toEqual({ ok: true, reply: 'Sure!', truncated: false, quota: { used: 3, limit: 10, day: '2026-12-17' } });
+    expect(res).toEqual({ ok: true, reply: 'Sure!', truncated: false, proposals: [], quota: { used: 3, limit: 10, day: '2026-12-17' } });
     const [name, opts] = mockInvoke.mock.calls[0];
     expect(name).toBe('ai-chat');
     expect(opts.body.messages).toEqual([{ role: 'user', content: 'Plan my day' }]);

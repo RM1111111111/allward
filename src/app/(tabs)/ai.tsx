@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import {
-  AppText, Button, ComingLater, ConfirmDialog, Icon, IconButton, ListGroup, ListRow, Notice, Screen, ScreenHeader, SectionHeader,
+  AppText, Button, ConfirmDialog, Icon, IconButton, ListGroup, ListRow, Notice, Screen, ScreenHeader, SectionHeader,
   TAB_BAR_SPACE, type IconName,
 } from '@/components';
-import { ChatBubble, ThinkingBubble } from '@/features/ai/ChatParts';
+import { ChatBubble, ProposalCard, ThinkingBubble } from '@/features/ai/ChatParts';
+import { addProposal, dismissProposal } from '@/services/aiProposals';
 import { AI_MAX_MESSAGE_CHARS, aiErrorMessage, QUICK_PROMPTS, remaining, resetLabel } from '@/features/ai/logic';
 import { FEATURE_MAP } from '@/features/registry/features';
 import { AI_AVAILABLE, askAllwardAi, fetchAiQuota } from '@/services/ai';
@@ -18,7 +19,7 @@ const HOW_IT_WORKS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'shield', title: 'You choose what it sees', text: 'Only a short summary from features you allow in AI permissions. Journal entries, notes and photos are never shared.' },
   { icon: 'cloud', title: 'Sent to answer, not kept', text: 'Your message and that summary go to Anthropic, the AI company behind Claude, to write the reply. ALLWARD doesn’t store your chats on its servers.' },
   { icon: 'lock', title: 'Your chat stays on this phone', text: 'Delete it any time. It isn’t part of cloud backup.' },
-  { icon: 'check', title: 'You stay in charge', text: 'It suggests. It can’t add, change or delete anything in your app.' },
+  { icon: 'check', title: 'You stay in charge', text: 'It suggests plans, tasks, habits and goals. Nothing is added unless you tap Add, and it can’t change or delete anything.' },
   { icon: 'info', title: 'Helpful, not a professional', text: 'AI can make mistakes. It isn’t medical, dietary or financial advice.' },
 ];
 
@@ -67,8 +68,26 @@ function Intro() {
       <AllowedSummary />
       <Button label="Turn on ALLWARD AI" icon="sparkles" onPress={giveConsent} />
       <AppText variant="caption" tone="tertiary" align="center">Needs an ALLWARD account. Free accounts get a few messages a day.</AppText>
-      <ComingLater items={['Quizzes and flashcards from your notes', 'Practice exams with marking', 'Plans you can add to your calendar in one tap', 'Weekly review report']} />
+      <AiTools />
     </Screen>
+  );
+}
+
+const TOOLS: { icon: IconName; title: string; subtitle: string; route: string }[] = [
+  { icon: 'graduation', title: 'Study tools', subtitle: 'Summaries, quizzes, flashcards and practice exams from your notes', route: '/education' },
+  { icon: 'chart', title: 'Weekly review', subtitle: 'What went well, what to watch, and next week', route: '/weekly-review' },
+  { icon: 'camera', title: 'Food photo estimate', subtitle: 'Snap a meal, check the estimate, add it to your log', route: '/nutrition/photo' },
+];
+
+function AiTools() {
+  const { colors } = useTheme();
+  return (
+    <>
+      <SectionHeader title="Tools" />
+      <ListGroup>
+        {TOOLS.map((t) => <ListRow key={t.route} icon={t.icon} iconColor={colors.accentText} title={t.title} subtitle={t.subtitle} onPress={() => router.push(t.route as never)} />)}
+      </ListGroup>
+    </>
   );
 }
 
@@ -114,7 +133,7 @@ function Chat() {
     const res = await askAllwardAi(history, text);
     if (res.quota) setQuota(res.quota);
     if (res.ok) {
-      add({ id: uuid(), role: 'assistant', text: res.reply, at: new Date().toISOString(), truncated: res.truncated || undefined });
+      add({ id: uuid(), role: 'assistant', text: res.reply, at: new Date().toISOString(), truncated: res.truncated || undefined, proposals: res.proposals.length ? res.proposals : undefined });
     } else {
       patch(mine.id, { failed: true });
       setError(aiErrorMessage(res.code, resetLabel(new Date())));
@@ -183,9 +202,26 @@ function Chat() {
                   </Pressable>
                 ))}
               </View>
+              <AiTools />
             </View>
           ) : (
-            messages.map((m) => <ChatBubble key={m.id} message={m} onRetry={canSend ? () => retry(m.id, m.text) : undefined} />)
+            messages.map((m) => (
+              <View key={m.id} style={{ gap: spacing.sm }}>
+                <ChatBubble message={m} onRetry={canSend ? () => retry(m.id, m.text) : undefined} />
+                {m.proposals?.map((p) => (
+                  <ProposalCard
+                    key={p.id}
+                    proposal={p}
+                    onDismiss={() => dismissProposal(m.id, p.id)}
+                    onAdd={() => {
+                      const r = addProposal(m.id, p.id);
+                      if (!r.ok) setError(r.reason === 'in_past' ? 'That time has already passed. Ask for a new time.' : r.reason === 'feature_off' ? 'Turn that feature on in Settings first.' : null);
+                      else setError(null);
+                    }}
+                  />
+                ))}
+              </View>
+            ))
           )}
           {sending ? <ThinkingBubble /> : null}
           {error ? <Notice icon="warning" tone="warning" message={error} /> : null}

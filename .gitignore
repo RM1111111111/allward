@@ -42,3 +42,6 @@ yarn-error.*
 tests/e2e/screenshots/
 *.zip
 preview/
+
+# Copied in by react-native-device-activity on every prebuild (iPhone Screen Time extensions)
+/targets/

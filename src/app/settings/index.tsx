@@ -44,6 +44,7 @@ export default function Settings() {
       <SectionHeader title="Privacy" />
       <ListGroup>
         <ListRow icon="sparkles" title="AI data permissions" onPress={() => router.push('/settings/ai')} />
+        <ListRow icon="block" title="Blocked people" subtitle="People whose group messages you don’t see" onPress={() => router.push('/settings/blocked')} />
         <ListRow icon="shield" title="Data & privacy" subtitle="Export or erase your data" onPress={() => router.push('/settings/privacy')} />
       </ListGroup>
       <SectionHeader title="Account" />

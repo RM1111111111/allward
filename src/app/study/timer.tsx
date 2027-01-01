@@ -8,6 +8,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { SubjectPicker } from '@/features/study/parts';
 import { elapsedMs, formatClock } from '@/utilities/timer';
 import { todayKey } from '@/utilities/dates';
+import { PhoneLockSettings, PhoneLockStatus } from '@/features/focus/PhoneLockParts';
+import { awayForSession } from '@/services/focusGuard';
 
 export default function StudyTimer() {
   const { spacing, typography, colors } = useTheme();
@@ -26,7 +28,7 @@ export default function StudyTimer() {
     if (!active) return;
     const minutes = Math.round(elapsedMs(active.timer, Date.now()) / 60_000);
     if (minutes < 1) return setMsg('Less than a minute so far — keep going, or discard.');
-    addSession({ subjectId: active.subjectId, date: todayKey(new Date(active.timer.sessionStart)), minutes, note: note.trim() || undefined, source: 'timer' });
+    addSession({ subjectId: active.subjectId, date: todayKey(new Date(active.timer.sessionStart)), minutes, note: note.trim() || undefined, source: 'timer', ...awayForSession(Date.now()) });
     clearTimer();
     router.replace('/study');
   };
@@ -47,7 +49,10 @@ export default function StudyTimer() {
         </ProgressRing>
       </View>
       {active ? (
-        <Button label={active.timer.pausedAt ? 'Resume' : 'Pause'} icon={active.timer.pausedAt ? 'play' : 'pause'} variant="secondary" onPress={() => (active.timer.pausedAt ? resumeTimer() : pauseTimer())} />
+        <>
+          <Button label={active.timer.pausedAt ? 'Resume' : 'Pause'} icon={active.timer.pausedAt ? 'play' : 'pause'} variant="secondary" onPress={() => (active.timer.pausedAt ? resumeTimer() : pauseTimer())} />
+          <PhoneLockStatus now={now} paused={active.timer.pausedAt !== null} />
+        </>
       ) : null}
       <SectionHeader title="Subject" />
       {subjects.length ? (
@@ -55,6 +60,7 @@ export default function StudyTimer() {
       ) : (
         <AppText variant="caption" tone="secondary" onPress={() => router.push('/study/subject-edit')}>No subjects yet. <AppText variant="caption" tone="accent">Add one</AppText> to see time per subject.</AppText>
       )}
+      {!active ? <PhoneLockSettings color={subject?.color} /> : null}
       {active ? <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder="What did you work on?" maxLength={120} /> : null}
       <AppText variant="caption" tone="tertiary" style={{ color: colors.textTertiary }}>The timer keeps running if you leave this screen or close the app.</AppText>
       <ConfirmDialog visible={confirmDiscard} title="Discard this session?" message="The time won’t be saved." confirmLabel="Discard" destructive

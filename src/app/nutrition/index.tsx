@@ -70,6 +70,7 @@ export default function NutritionOverview() {
         </View>
       </Card>
 
+      <Button label="Estimate from a photo" icon="camera" variant="secondary" size="md" onPress={() => router.push(`/nutrition/photo?date=${date}`)} />
       {canCopy ? <Button label="Copy the previous day’s food" icon="copy" variant="ghost" size="sm" onPress={() => copyDay(yesterday, date)} /> : null}
 
       {MEAL_TYPES.map((m) => {
@@ -98,7 +99,7 @@ export default function NutritionOverview() {
       ) : null}
       <Button label="My saved foods" icon="star" variant="ghost" size="sm" onPress={() => router.push('/nutrition/foods')} />
       <AppText variant="caption" tone="tertiary">Numbers are what you enter, or what other apps wrote to your phone’s health app. ALLWARD doesn’t give dietary advice — for specific needs, talk to a dietitian or doctor.</AppText>
-      <ComingLater items={['Food photo recognition (estimates)', 'Barcode scanning', 'Searchable food database', 'Saving your food log to Apple Health / Health Connect']} />
+      <ComingLater items={['Barcode scanning', 'Searchable food database', 'Saving your food log to Apple Health / Health Connect']} />
     </Screen>
   );
 }

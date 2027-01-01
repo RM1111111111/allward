@@ -2,7 +2,7 @@
 
 Generated from `docs/screen_registry_source.py`. Edit that file and re-run it to update this page.
 
-**153 screens and detailed views** · **101 implemented** · **52 planned**
+**155 screens and detailed views** · **127 implemented** · **28 planned**
 
 Status meanings: **Implemented** = a real, reachable screen backed by stored data. **Planned (Pn)** = designed and scheduled for roadmap phase *n*; not built. Tested: **E2E** = covered by `npm run test:e2e`, **Unit** = calculations covered by `npm test`, **Manual** = checked by hand only, **—** = not tested.
 
@@ -102,25 +102,25 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| EDU-01 | Document library | /ai/documents | List, upload button | documents | Supabase Storage | Planned (P5) | — |
-| EDU-02 | Upload document | /ai/documents/upload | File picker, progress | file | expo-document-picker, Storage | Planned (P5) | — |
-| EDU-03 | Document summary | /ai/documents/[id] | Markdown viewer | summary | AI service | Planned (P5) | — |
-| EDU-04 | Quiz generator setup | /ai/quiz/new | Chip, Stepper | document | AI service | Planned (P5) | — |
-| EDU-05 | Take quiz | /ai/quiz/[id] | Question card, options | quiz | — | Planned (P5) | — |
-| EDU-06 | Quiz results & explanations | /ai/quiz/[id]/results | Stat, answer list | attempt | — | Planned (P5) | — |
-| EDU-07 | Practice exam | /ai/exam/[id] | Timer, long answers | exam | AI marking | Planned (P5) | — |
-| EDU-08 | Exam marking feedback | /ai/exam/[id]/feedback | Rubric list | feedback | AI service | Planned (P5) | — |
-| EDU-09 | Flashcard decks | /ai/flashcards | Deck list | decks | — | Planned (P5) | — |
-| EDU-10 | Flashcard review (spaced repetition) | /ai/flashcards/[id]/review | Flip card | cards, review log | — | Planned (P5) | — |
-| EDU-11 | Weak topics | /ai/weak-topics | List, ProgressBar | attempts | — | Planned (P5) | — |
+| EDU-01 | AI Study Tools: materials | /education | ListGroup, Badge (weak topics), AiGate | study materials (on this phone only) | — | Implemented | E2E + Unit |
+| EDU-02 | Add notes, PDF or photo | /education/add | SegmentedControl, TextField, Chip | material, PDF/photo file on the phone | expo-document-picker, expo-image-picker | Implemented | Unit |
+| EDU-03 | Study summary | /education/result?id= (summary) | Card, ListGroup | generated summary | Supabase Edge Function ai-tools → Claude Haiku 5.5 | Implemented | Unit |
+| EDU-04 | Make a summary, quiz, flashcards or exam | /education/material?id= | Tool rows, Chip (count), Toggle (weak topics) | material, generated | Supabase Edge Function ai-tools → Claude Haiku 5.5 | Implemented | Unit |
+| EDU-05 | Take quiz | /education/result?id= (quiz) | Question card, options | quiz, attempts | — | Implemented | Unit |
+| EDU-06 | Quiz results & explanations | /education/result?id= (after Check) | Stat, answer list | attempt | — | Implemented | Unit |
+| EDU-07 | Practice exam | /education/result?id= (exam) | Long answers, marking guide | exam, answers | — | Implemented | Unit |
+| EDU-08 | Exam marking feedback (AI feedback, not an official mark) | /education/result?id= (Mark my answer) | Card, Badge | marking | Supabase Edge Function ai-tools → Claude Haiku 5.5 | Implemented | Unit |
+| EDU-09 | AI flashcards saved to a Study deck | /education/result?id= (flashcards) → /study/deck?id= | Card list, Button | decks, cards | — | Implemented | Unit |
+| EDU-10 | Flashcard review (spaced repetition) | /study/review?deck= (same as STU-11) | Flip card | cards, review log | — | Implemented | E2E + Unit |
+| EDU-11 | Weak topics | /education (badges) and /education/material (extra weight) | Badge, Toggle | quiz attempts, marked answers | — | Implemented | Unit |
 
 ## Focus & journal
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| FOC-01 | Focus timer (presets, pause, breaks) | /focus | Ring timer, Chip, StatsCard | active session, sessions | — | Implemented | E2E + Unit |
+| FOC-01 | Focus timer (presets, pause, breaks, phone lock) | /focus | Ring timer, Chip, StatsCard, PhoneLockSettings/Status | active session, sessions, phone lock | — | Implemented | E2E + Unit |
 | FOC-02 | Focus session editor / history item | /focus/session?id= | Stepper, TextField | session | — | Implemented | Manual |
-| FOC-03 | App blocking / screen time | /focus/blocking | ListRow | — | iOS Screen Time API, Android | Planned (P7, platform permitting) | — |
+| FOC-03 | Apps to block (iPhone, Screen Time picker) | /focus/block-apps | Apple's FamilyActivityPicker | blocked app count | iOS Screen Time (needs Apple's Family Controls approval; Android pins the screen instead) | Implemented | Unit |
 | JRN-01 | Journal home (prompt of the day, search, streak) | /journal | Card, ListGroup, TextField | entries | — | Implemented | E2E + Unit |
 | JRN-02 | Write / edit entry (mood, gratitude, prompt) | /journal/entry?id= | Multiline editor, RatingPicker | entry | — | Implemented | E2E |
 | JRN-03 | Journal lock (passcode / Face ID) | /journal (gate) | — | — | expo-local-authentication | Planned (later) | — |
@@ -150,7 +150,7 @@ A feature counts as complete only when all of its screens are Implemented and te
 | NUT-04 | Nutrition targets | /nutrition/targets | NumberField | targets | — | Implemented | Manual |
 | NUT-05 | Food database search | /nutrition/search | Search list | foods | Food database API | Planned (later) 🔒 | — |
 | NUT-06 | Barcode scanner | /nutrition/scan | Camera view | — | expo-camera, barcode DB | Planned (later) 🔒 | — |
-| NUT-07 | Photo food recognition (estimate) | /nutrition/photo | Camera, editable estimate | photo | AI vision | Planned (P5) | — |
+| NUT-07 | Photo food estimate (editable, estimates only) | /nutrition/photo | Camera, editable estimate, Chip | photo (not kept), food logs | Supabase Edge Function ai-tools → Claude Haiku 5.5 | Implemented | Unit |
 
 ## Sports, recovery & sleep
 
@@ -194,15 +194,17 @@ A feature counts as complete only when all of its screens are Implemented and te
 
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
-| GRP-01 | My groups | /groups | Group list | memberships | Supabase | Planned (P6) | — |
-| GRP-02 | Create group | /groups/new | Form, type chips | group | Supabase | Planned (P6) | — |
-| GRP-03 | Group home (activity, shared goals) | /groups/[id] | Feed, cards | group data | Supabase Realtime | Planned (P6) | — |
-| GRP-04 | Members & roles | /groups/[id]/members | ListGroup | memberships | — | Planned (P6) | — |
-| GRP-05 | Invite / join by code | /groups/join | TextField, share sheet | invitations | Deep links | Planned (P6) | — |
-| GRP-06 | What I share with this group | /groups/[id]/sharing | Toggles per metric | share grants | — | Planned (P6) | — |
-| GRP-07 | Group chat | /groups/[id]/chat | Message list | messages | Realtime, moderation | Planned (P6) | — |
-| GRP-08 | Shared resources | /groups/[id]/resources | File list | resources | Storage | Planned (P6) | — |
-| GRP-09 | Report / block | /groups/report | Form | reports | Moderation queue | Planned (P6) | — |
+| GRP-01 | My groups (sign-in and birth-year gates) | /groups | ListGroup, Notice (extra safety), BirthYear card | memberships, age band | Supabase RPC my_group_status | Implemented | E2E + Unit + SQL |
+| GRP-02 | Create group | /groups/new | TextField, kind chips | group | Supabase RPC create_group | Implemented | E2E + SQL |
+| GRP-03 | Group home: progress, goals, leaderboard | /groups/group?id= | SegmentedControl, Cards, ProgressRow | shared weekly totals, goals | Supabase RPC group_board, group_goal_progress | Implemented | E2E + Unit + SQL |
+| GRP-04 | Members & roles (make admin/owner, mute, remove, ban) | /groups/group?id= (Members tab) | ListGroup, Sheet, ConfirmDialog | memberships | Supabase RPC group_member_list, set_member_role, mute_member, remove_member | Implemented | E2E + SQL |
+| GRP-05 | Invite codes / join by code | /groups/invite?id=, /groups/join | Chips, Share sheet, TextField | invites | Supabase RPC create_invite, preview_invite, join_group | Implemented | E2E + Unit + SQL |
+| GRP-06 | What I share with this group | /groups/sharing?id= | Toggle per metric | share grants, weekly totals | Supabase RPC set_share, publish_metrics | Implemented | E2E + Unit + SQL |
+| GRP-07 | Group chat (word filter, contact-detail block for under-18s) | /groups/group?id= (Chat tab) | Message list, polling every 5 s | messages | Supabase RPC group_chat, send_message, delete_message | Implemented | E2E + SQL |
+| GRP-08 | Shared resources | /groups/resources | File list | resources | Storage | Planned (P6b) | — |
+| GRP-09 | Report / block | /groups/report, /settings/blocked | ListGroup, TextField | reports, blocks | Supabase RPC report_content; founder's moderation_queue | Implemented | E2E + SQL |
+| GRP-10 | Group goal editor | /groups/goal?id= | Chips, NumberField | group goals | Supabase RPC create_group_goal | Implemented | E2E + Unit |
+| GRP-11 | Group settings (chat, leaderboard, delete) | /groups/settings?id= | Toggle, ConfirmDialog | group | Supabase RPC update_group, delete_group | Implemented | SQL |
 | CHL-01 | Challenges overview + preset gallery | /challenges | Card, ProgressBar, Badge | challenges | — | Implemented | E2E |
 | CHL-02 | Create / edit challenge (rules, length, strict mode) | /challenges/edit?id=&preset= | TextField, Stepper, Toggle | challenge | — | Implemented | E2E + Unit |
 | CHL-03 | Challenge detail (daily checklist, day grid, restart) | /challenges/challenge?id= | RuleCheck, ProgressRing, Heatmap | challenge | Templates | Implemented | E2E + Unit |
@@ -213,9 +215,9 @@ A feature counts as complete only when all of its screens are Implemented and te
 | ID | Screen | Route | Components | Data | Integrations | Status | Tested |
 |---|---|---|---|---|---|---|---|
 | AI-01 | Assistant chat | /ai (in the AI tab) | Message list, composer, quick prompts | chat kept on the phone; allowed-feature summary | Supabase Edge Function ai-chat → Claude Haiku 5.5 | Implemented | E2E + unit |
-| AI-02 | Proposed action review | /ai/proposals/[id] | Diff, approve/edit/reject | ai_proposals | — | Planned (P5) | — |
-| AI-03 | Plan my day / week | /ai/plan | Timeline proposal | availability | AI + availability engine | Planned (P5) | — |
-| AI-04 | Weekly life report | /ai/report | Stats + narrative | analytics | AI service | Planned (P5) | — |
+| AI-02 | Suggestions to add (review, add or dismiss) | /ai (cards under a reply) | ProposalCard, Badge | suggestions on the reply; events, tasks, habits, goals | — | Implemented | Unit |
+| AI-03 | Plan my day / week | /ai (Plan my day, Find free time) | Chat + suggestion cards | calendar, tasks, free time (if allowed) | Supabase Edge Function ai-chat → Claude Haiku 5.5 | Implemented | Unit |
+| AI-04 | Weekly review | /weekly-review | Card, ListGroup | allowed features; saved reviews on the phone | Supabase Edge Function ai-tools → Claude Haiku 5.5 | Implemented | E2E + Unit |
 | AI-05 | AI usage & limits | /ai (allowance line under the composer) | Caption | ai_usage, ai_plan_limits (ai_quota) | Supabase | Implemented (daily count and reset time; a full usage page comes later) | E2E + SQL |
 
 ## Custom trackers, templates & analytics

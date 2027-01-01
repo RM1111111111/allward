@@ -97,8 +97,8 @@ export const FEATURES: FeatureDefinition[] = [
   {
     id: 'education', name: 'AI Study Tools', tagline: 'Quizzes, flashcards and practice exams',
     description: 'Upload notes to generate quizzes, flashcards, summaries and practice exams with feedback.',
-    icon: 'sparkles', color: '#C084FC', category: 'Learning', status: 'planned', phase: 5, tier: 'premium',
-    route: '/feature/education', aiReadable: true, sensitive: true, related: ['study'],
+    icon: 'sparkles', color: '#C084FC', category: 'Learning', status: 'available', phase: 5, tier: 'premium',
+    route: '/education', aiReadable: true, sensitive: true, related: ['study'],
     scope: ['Document & note upload', 'Quizzes', 'Practice tests', 'Full practice exams', 'Flashcards', 'Revision summaries', 'Model answers', 'Marking feedback', 'Weak-topic identification', 'Spaced repetition'],
   },
   {
@@ -107,7 +107,7 @@ export const FEATURES: FeatureDefinition[] = [
     icon: 'timer', color: '#22D3EE', category: 'Productivity', status: 'available', phase: 2, tier: 'free',
     route: '/focus', aiReadable: true, sensitive: false, related: ['study', 'business'],
     scope: ['Pomodoro timers', 'Focus sessions', 'Break reminders', 'Session history', 'Statistics', 'Screen-time / app blocking (platform permitting)'],
-    later: ['Screen-time / app blocking (platform permitting)'],
+    later: ['Focus sounds'],
   },
   {
     id: 'journal', name: 'Journal', tagline: 'Reflection, gratitude and mood',

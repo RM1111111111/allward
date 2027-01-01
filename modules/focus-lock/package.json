@@ -1,0 +1,7 @@
+{
+  "name": "focus-lock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ALLWARD's own module: pins the app to the screen (Android screen pinning) during a focus or study session.",
+  "main": "index.ts"
+}

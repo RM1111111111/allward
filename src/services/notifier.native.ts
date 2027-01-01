@@ -63,7 +63,7 @@ export async function requestPermission(): Promise<PermissionState> {
 /** Cancels everything ALLWARD scheduled and schedules `list` instead. Returns how many were scheduled. */
 export async function replaceScheduled(list: PlannedReminder[]): Promise<number> {
   await ensureChannels();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await cancelReminders();
   if (!list.length || (await getPermission()) !== 'granted') return 0;
   let n = 0;
   for (const r of list) {
@@ -79,6 +79,40 @@ export async function replaceScheduled(list: PlannedReminder[]): Promise<number>
     }
   }
   return n;
+}
+
+/** The "come back to your session" nudge has its own id, so refreshing reminders never cancels it. */
+const NUDGE_ID = 'allward-focus-nudge';
+
+/** Cancels scheduled reminders, leaving a pending focus nudge alone. */
+async function cancelReminders(): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(scheduled.filter((n) => n.identifier !== NUDGE_ID).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+}
+
+/** Schedules the focus nudge `seconds` from now (replacing any earlier one). */
+export async function scheduleNudge(title: string, body: string, url: string, seconds: number): Promise<boolean> {
+  try {
+    if ((await getPermission()) !== 'granted') return false;
+    await ensureChannels();
+    await Notifications.scheduleNotificationAsync({
+      identifier: NUDGE_ID,
+      content: { title, body, data: { url, category: 'timers' }, sound: 'default' },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.max(1, Math.round(seconds)), channelId: CHANNELS.timers.id },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cancelNudge(): Promise<void> {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(NUDGE_ID);
+    await Notifications.dismissNotificationAsync(NUDGE_ID);
+  } catch {
+    // Not scheduled or already gone.
+  }
 }
 
 export async function cancelAll(): Promise<void> {

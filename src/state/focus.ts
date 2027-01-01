@@ -16,7 +16,7 @@ interface FocusState {
   pause: () => void;
   resume: () => void;
   /** Ends the focus phase now. Logs the minutes done (if ≥ 1) and starts the break when the full time was completed. */
-  finishFocus: (completed: boolean, startBreak: boolean) => void;
+  finishFocus: (completed: boolean, startBreak: boolean, away?: { leftCount: number; awayMin: number }) => void;
   endBreak: () => void;
   updateSession: (id: string, patch: Partial<Pick<FocusSession, 'label' | 'actualMin' | 'date'>>) => void;
   deleteSession: (id: string) => void;
@@ -37,12 +37,12 @@ export const useFocus = create<FocusState>()(
       },
       pause: () => set((s) => (s.active ? { active: { ...s.active, timer: pauseTimer(s.active.timer, Date.now()) } } : {})),
       resume: () => set((s) => (s.active ? { active: { ...s.active, timer: resumeTimer(s.active.timer, Date.now()) } } : {})),
-      finishFocus: (completed, startBreak) => {
+      finishFocus: (completed, startBreak, away) => {
         const a = get().active;
         if (!a || a.phase !== 'focus') return;
         const done = completed ? a.plannedMin : Math.min(a.plannedMin, Math.floor(elapsedMs(a.timer, Date.now()) / 60_000));
         const sessions = done >= 1
-          ? [...get().sessions, entity({ date: todayKey(new Date(a.timer.sessionStart)), startedAt: a.timer.sessionStart, plannedMin: a.plannedMin, actualMin: done, completed, label: a.label })]
+          ? [...get().sessions, entity({ date: todayKey(new Date(a.timer.sessionStart)), startedAt: a.timer.sessionStart, plannedMin: a.plannedMin, actualMin: done, completed, label: a.label, ...(away ? { leftCount: away.leftCount, awayMin: away.awayMin } : {}) })]
           : get().sessions;
         set({
           sessions,

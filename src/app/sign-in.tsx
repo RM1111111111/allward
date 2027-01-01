@@ -4,6 +4,7 @@ import { AppText, Button, Notice, Screen, ScreenHeader, SegmentedControl, TextFi
 import { CLOUD_AUTH_CONFIGURED, FriendlyError, signInWithEmail, signUpWithEmail, validateEmail, validatePassword } from '@/services/auth';
 import { settleAfterSignIn } from '@/services/backup';
 import { friendlyError } from '@/features/account/errors';
+import { parseBirthYear } from '@/features/groups/logic';
 import { usePreferences } from '@/state';
 import { CLOUD_UNAVAILABLE_REASON } from '@/config/cloud';
 
@@ -15,7 +16,8 @@ export default function SignIn() {
   const [name, setName] = useState(profile?.name ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string | null; password?: string | null; form?: string | null }>({});
+  const [birthYear, setBirthYear] = useState('');
+  const [errors, setErrors] = useState<{ email?: string | null; password?: string | null; birthYear?: string | null; form?: string | null }>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   /** Signed in, but deciding what to do with the backup failed (e.g. offline). */
@@ -42,8 +44,10 @@ export default function SignIn() {
   const submit = async () => {
     const e = validateEmail(email);
     const p = mode === 'signup' ? validatePassword(password) : password ? null : 'Enter your password.';
-    setErrors({ email: e, password: p });
-    if (e || p) return;
+    const year = mode === 'signup' ? parseBirthYear(birthYear) : null;
+    const y = year && 'error' in year ? year.error : null;
+    setErrors({ email: e, password: p, birthYear: y });
+    if (e || p || y) return;
     setBusy(mode === 'signin' ? 'Signing in…' : 'Creating your account…');
     try {
       if (mode === 'signin') {
@@ -52,7 +56,7 @@ export default function SignIn() {
         await settle();
         return;
       }
-      const { needsConfirmation } = await signUpWithEmail(email, password, name || profile?.name);
+      const { needsConfirmation } = await signUpWithEmail(email, password, name || profile?.name, year && 'year' in year ? year.year : 0);
       if (needsConfirmation) {
         setSentTo(email.trim());
         setMode('signin');
@@ -98,6 +102,10 @@ export default function SignIn() {
       ) : null}
       <TextField label="Email" icon="mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@example.com" error={errors.email} />
       <TextField label="Password" icon="lock" value={password} onChangeText={setPassword} secureTextEntry autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} placeholder="••••••••" error={errors.password} hint={mode === 'signup' ? 'At least 8 characters with letters and numbers.' : undefined} />
+      {mode === 'signup' ? (
+        <TextField label="Birth year" icon="calendar" value={birthYear} onChangeText={(t) => setBirthYear(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} placeholder="e.g. 2004" error={errors.birthYear}
+          hint="ALLWARD accounts are for people 13 and over. Groups add extra safety for anyone under 18. Only the year is kept, and it can’t be changed later." />
+      ) : null}
       {errors.form ? <AppText variant="caption" tone="danger" accessibilityRole="alert">{errors.form}</AppText> : null}
       <Button label={mode === 'signin' ? 'Sign in' : 'Create account'} onPress={submit} loading={!!busy} />
       {busy ? <AppText variant="caption" tone="secondary" style={{ textAlign: 'center' }}>{busy}</AppText> : null}

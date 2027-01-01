@@ -21,6 +21,8 @@ import { useCloud } from './cloud';
 import { useSession } from './session';
 import { useAi } from './ai';
 import { useHealth } from './health';
+import { useFocusLock } from './focusLock';
+import { useEducation } from './education';
 
 /**
  * Feature stores added after Phase 1. Each persists under its own key and has
@@ -58,7 +60,7 @@ type AnyStore = {
 /** Every store whose data the user created (each persists under its own key). */
 const DATA_STORES: AnyStore[] = [usePreferences, useHabits, useGoals, usePlanner, ...Object.values(FEATURE_STORES)];
 /** Device-only stores: loaded and erased with the rest, but never backed up. */
-const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi, useHealth];
+const STORES: AnyStore[] = [...DATA_STORES, useCloud, useAi, useHealth, useFocusLock, useEducation];
 
 /** The data store saved under a storage key (e.g. 'allward.gym'), for backup and restore. */
 export function storeForKey(key: string): AnyStore | undefined {
@@ -117,11 +119,19 @@ export function exportAllData() {
     // Images themselves are not put in the export file (size and privacy); only their details are.
     progressPhotos: usePhotos.getState().photos.map(({ file: _file, ...meta }) => meta),
     // ALLWARD AI chat (kept on this phone only).
-    aiChat: useAi.getState().messages.map(({ role, text, at }) => ({ role, text, at })),
+    aiChat: useAi.getState().messages.map(({ role, text, at, proposals }) => ({ role, text, at, ...(proposals ? { suggestions: proposals } : {}) })),
+    aiWeeklyReviews: useAi.getState().reviews,
     // Read from Apple Health / Health Connect (kept on this phone only).
     phoneHealth: (() => {
       const h = useHealth.getState();
       return { source: h.platform, lastSyncAt: h.lastSyncAt, nights: h.nights, days: h.days, workouts: h.workouts, nutrition: h.nutrition };
+    })(),
+    // Phone-lock settings for focus and study (kept on this phone only).
+    phoneLock: useFocusLock.getState().settings,
+    // AI Study Tools (kept on this phone only). Document files themselves aren't in the export; their details are.
+    studyTools: (() => {
+      const e = useEducation.getState();
+      return { materials: e.materials.map(({ file: _file, ...m }) => m), generated: e.generated, quizAttempts: e.attempts, examAnswers: e.examAnswers };
     })(),
   };
 }
@@ -136,7 +146,9 @@ export async function eraseAllData() {
   useCloud.getState().resetAll();
   useAi.getState().resetAll();
   useHealth.getState().resetAll();
+  useFocusLock.getState().resetAll();
+  useEducation.getState().resetAll();
   await Promise.all(STORES.map((s) => s.persist.clearStorage()));
 }
 
-export { useAi, useHealth, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };
+export { useAi, useHealth, useFocusLock, useEducation, useCloud, useSession, usePreferences, useHabits, useGoals, usePlanner, useStudy, useFocus, useJournal, useGym, useSleep, useRecovery, useSports, useNutrition, useFinances, useBusiness, useTrackers, useChallenges, useTemplates, usePhotos };

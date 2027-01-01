@@ -19,6 +19,10 @@ export interface StudySession {
   minutes: number;
   note?: string;
   source: 'timer' | 'manual';
+  /** Timer sessions: times the person left ALLWARD (only when "Stay in ALLWARD" was on). */
+  leftCount?: number;
+  /** Timer sessions: whole minutes away from ALLWARD. */
+  awayMin?: number;
 }
 
 export type AssessmentKind = 'assignment' | 'test' | 'exam' | 'quiz' | 'project';

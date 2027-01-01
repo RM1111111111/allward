@@ -137,10 +137,17 @@ const onboardedDevice = (habitName) => ({
     await A.page.getByRole('button', { name: 'Create account' }).last().click(); await a.wait(300);
     check('sign-up: weak password caught before sending', await a.has('Use at least 8 characters'));
     await a.field('Password').fill('longer1password');
+    await A.page.getByRole('button', { name: 'Create account' }).last().click(); await a.wait(300);
+    check('sign-up: birth year required', await a.has('Enter the year you were born') && !server.log.some((r) => r.path === '/auth/v1/signup'));
+    await a.field('Birth year').fill(String(new Date().getFullYear() - 11));
+    await A.page.getByRole('button', { name: 'Create account' }).last().click(); await a.wait(300);
+    check('sign-up: under 13 refused on the phone', await a.has('13 or older') && !server.log.some((r) => r.path === '/auth/v1/signup'));
+    await a.field('Birth year').fill('1998');
     await A.page.getByRole('button', { name: 'Create account' }).last().click(); await a.wait(800);
     check('sign-up: asks to confirm email', await a.has('Check your email') && await a.has('new.person@example.com'));
     const signup = server.log.find((r) => r.path === '/auth/v1/signup');
     check('sign-up: sends the profile name', signup && signup.body.data && signup.body.data.display_name === 'Alex');
+    check('sign-up: sends the birth year only', signup && signup.body.data && signup.body.data.birth_year === 1998 && Object.keys(signup.body.data).sort().join(',') === 'birth_year,display_name');
   });
 
   await step('first sign-in', async () => {

@@ -1,8 +1,57 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, View } from 'react-native';
-import { AppText, Icon } from '@/components';
+import { AppText, Badge, Button, Icon, type IconName } from '@/components';
+import { FEATURE_MAP } from '@/features/registry/features';
+import { usePlanner, usePreferences } from '@/state';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { AiMessage } from './logic';
+import { PROPOSAL_FEATURE, PROPOSAL_LABEL, proposalClash, proposalDetail, proposalTitle, type StoredProposal } from './proposals';
+
+const KIND_ICON: Record<StoredProposal['kind'], IconName> = { event: 'calendar', task: 'tasks', habit: 'repeat', goal: 'target' };
+
+/** One suggestion: what it is, any clash with the calendar, and Add / Dismiss. */
+export function ProposalCard({ proposal, onAdd, onDismiss }: { proposal: StoredProposal; onAdd: () => void; onDismiss: () => void }) {
+  const { colors, radius, spacing } = useTheme();
+  const events = usePlanner((s) => s.events);
+  const enabled = usePreferences((s) => s.enabledFeatures);
+  const feature = PROPOSAL_FEATURE[proposal.kind];
+  const featureOn = enabled.includes(feature);
+  const clash = proposalClash(proposal, events);
+  const done = proposal.status !== 'new';
+  return (
+    <View
+      accessibilityLabel={`Suggestion: ${PROPOSAL_LABEL[proposal.kind]}, ${proposalTitle(proposal)}, ${proposalDetail(proposal)}`}
+      style={{ gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, opacity: proposal.status === 'dismissed' ? 0.55 : 1 }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Icon name={KIND_ICON[proposal.kind]} size={18} color={colors.accentText} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText variant="bodyStrong" numberOfLines={2}>{proposalTitle(proposal)}</AppText>
+          <AppText variant="caption" tone="secondary">{proposalDetail(proposal)}</AppText>
+        </View>
+        <Badge label={PROPOSAL_LABEL[proposal.kind]} />
+      </View>
+      {proposal.kind === 'goal' && proposal.milestones.length ? (
+        <AppText variant="caption" tone="secondary">{proposal.milestones.map((m, i) => `${i + 1}. ${m}`).join('\n')}</AppText>
+      ) : null}
+      {clash && !done ? <AppText variant="caption" tone="warning">Overlaps “{clash}” in your calendar</AppText> : null}
+      {!featureOn && !done ? <AppText variant="caption" tone="tertiary">Turn on {FEATURE_MAP[feature].name} in Settings to add this.</AppText> : null}
+      {proposal.status === 'added' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="circleCheck" size={16} color={colors.accentText} />
+          <AppText variant="caption" tone="accent">Added</AppText>
+        </View>
+      ) : proposal.status === 'dismissed' ? (
+        <AppText variant="caption" tone="tertiary">Dismissed</AppText>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <Button label="Add" icon="plus" size="sm" full={false} disabled={!featureOn} onPress={onAdd} />
+          <Button label="Dismiss" variant="ghost" size="sm" full={false} onPress={onDismiss} />
+        </View>
+      )}
+    </View>
+  );
+}
 
 /** One chat message. The person's own on the right, ALLWARD AI's on the left. */
 export function ChatBubble({ message, onRetry }: { message: AiMessage; onRetry?: () => void }) {

@@ -6,6 +6,8 @@
  * holds the AI key, applies the daily allowance and returns the reply.
  */
 import { buildAiContext, type AiContextInputs } from '@/features/ai/context';
+import { storeProposals, type StoredProposal } from '@/features/ai/proposals';
+import { uuid } from '@/utilities/id';
 import { historyToSend, localTimeLabel, toAiErrorCode, utcDay, type AiErrorCode, type AiMessage, type AiQuota } from '@/features/ai/logic';
 import { FEATURE_MAP } from '@/features/registry/features';
 import { DEFAULT_CATEGORIES } from '@/features/finances/types';
@@ -83,7 +85,7 @@ export function currentAiContextInputs(now: Date = new Date()): AiContextInputs 
 }
 
 export type AiResult =
-  | { ok: true; reply: string; truncated: boolean; quota: AiQuota | null }
+  | { ok: true; reply: string; truncated: boolean; proposals: StoredProposal[]; quota: AiQuota | null }
   | { ok: false; code: AiErrorCode; quota: AiQuota | null };
 
 function quotaFrom(body: unknown, now: Date): AiQuota | null {
@@ -106,9 +108,10 @@ export async function askAllwardAi(history: AiMessage[], text: string, now: Date
   try {
     const { data, error } = await getSupabase().functions.invoke('ai-chat', { method: 'POST', body });
     if (!error) {
-      const d = data as { reply?: unknown; truncated?: unknown };
+      const d = data as { reply?: unknown; truncated?: unknown; proposals?: unknown };
       if (typeof d?.reply !== 'string') return { ok: false, code: 'failed', quota: quotaFrom(data, now) };
-      return { ok: true, reply: d.reply, truncated: d.truncated === true, quota: quotaFrom(data, now) };
+      // The phone checks the suggestions again rather than trusting the server's shape.
+      return { ok: true, reply: d.reply, truncated: d.truncated === true, proposals: storeProposals(d.proposals, uuid), quota: quotaFrom(data, now) };
     }
     // A non-2xx answer carries the server's reason in its JSON body.
     const res = (error as { context?: unknown }).context;

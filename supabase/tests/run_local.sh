@@ -12,3 +12,4 @@ PSQL=(psql -h "$DIR" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d allward_test -f "$HERE/local_auth_stub.sql"
 for f in "$HERE"/../migrations/*.sql; do "${PSQL[@]}" -d allward_test -f "$f"; done
 "${PSQL[@]}" -d allward_test -f "$HERE/rls_test.sql"
+"${PSQL[@]}" -d allward_test -f "$HERE/groups_test.sql"

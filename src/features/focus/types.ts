@@ -12,6 +12,10 @@ export interface FocusSession {
   /** True when the full planned time was completed. */
   completed: boolean;
   label?: string;
+  /** Times the person left ALLWARD during the session (only when "Stay in ALLWARD" was on). */
+  leftCount?: number;
+  /** Whole minutes away from ALLWARD during the session. */
+  awayMin?: number;
 }
 
 export interface ActiveFocus {

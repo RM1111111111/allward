@@ -80,6 +80,7 @@ const check = (name, cond, detail = '') => results.push(`${cond ? 'PASS' : 'FAIL
     await go('/focus');
     await v(page.getByRole('checkbox', { name: '50 / 10' })).click();
     check('focus: preset applied', await has('50:00'));
+    check('focus: phone lock explained honestly on the web', await has('In the ALLWARD phone app you can lock your phone'));
     await field('What are you working on? (optional)').fill('Essay');
     await btn('Start focus').click(); await page.waitForTimeout(1200);
     check('focus: countdown running', await has('49:5') && await has('Essay'));

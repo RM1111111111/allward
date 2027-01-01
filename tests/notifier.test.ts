@@ -13,6 +13,9 @@ jest.mock('expo-notifications', () => ({
   })),
   requestPermissionsAsync: jest.fn(async () => { mockState.status = 'granted'; return { granted: true, canAskAgain: true, ios: { status: 2 } }; }),
   cancelAllScheduledNotificationsAsync: jest.fn(async () => { mockState.scheduled = []; }),
+  getAllScheduledNotificationsAsync: jest.fn(async () => mockState.scheduled.map((n) => ({ ...n, identifier: n.identifier ?? 'x' }))),
+  cancelScheduledNotificationAsync: jest.fn(async (id: string) => { mockState.scheduled = mockState.scheduled.filter((n) => (n.identifier ?? 'x') !== id); }),
+  dismissNotificationAsync: jest.fn(async () => undefined),
   scheduleNotificationAsync: jest.fn(async (req) => { mockState.scheduled.push(req); return req.identifier ?? 'x'; }),
   getLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
@@ -21,7 +24,7 @@ jest.mock('expo-notifications', () => ({
 }));
 
 import * as Notifications from 'expo-notifications';
-import { NOTIFICATIONS_SUPPORTED, replaceScheduled, requestPermission } from '@/services/notifier';
+import { cancelNudge, NOTIFICATIONS_SUPPORTED, replaceScheduled, requestPermission, scheduleNudge } from '@/services/notifier';
 import { ensureNotificationPermission, syncReminders } from '@/services/reminders';
 import { useHabits, usePreferences } from '@/state';
 
@@ -49,8 +52,24 @@ it('replaces everything scheduled with the new plan, as one-off date notificatio
     { id: 'timer:rest', at: at + 1, title: 'Rest over', body: 'b', category: 'timers', url: '/gym' },
   ]);
   expect(n).toBe(2);
-  expect(Notifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalled();
   expect(mockState.scheduled[0]).toMatchObject({ identifier: 'habit:h1:2026-12-14', content: { title: 'Read', data: { url: '/habits/h1' } }, trigger: { type: 'date', date: at } });
+});
+
+it('refreshing reminders replaces old reminders but keeps a pending focus nudge', async () => {
+  const at = Date.now() + 3_600_000;
+  await replaceScheduled([{ id: 'old', at, title: 'Old', body: 'b', category: 'habits', url: '/' }]);
+  expect(await scheduleNudge('Your focus session is still running', 'Come back', '/focus', 20)).toBe(true);
+  await replaceScheduled([{ id: 'new', at, title: 'New', body: 'b', category: 'habits', url: '/' }]);
+  expect(mockState.scheduled.map((n) => n.identifier)).toEqual(['allward-focus-nudge', 'new']);
+  expect(mockState.scheduled[0]).toMatchObject({ content: { data: { url: '/focus' } }, trigger: { type: 'timeInterval', seconds: 20 } });
+  await cancelNudge();
+  expect(mockState.scheduled.map((n) => n.identifier)).toEqual(['new']);
+});
+
+it('sends no nudge when notifications are blocked', async () => {
+  mockState.status = 'denied';
+  expect(await scheduleNudge('t', 'b', '/focus', 20)).toBe(false);
+  expect(mockState.scheduled).toHaveLength(0);
 });
 
 it('schedules nothing (and clears old reminders) when the phone blocks notifications', async () => {

@@ -84,5 +84,11 @@ After the first setup, new builds can be started from the expo.dev website by co
 - ⏳ Apple Health: the App Store listing and review notes must explain the health features; HealthKit data can't be used for advertising (already the case). App Review checks that the app clearly uses the data.
 - ⏳ Health Connect: complete the health apps declaration in the Play Console, listing every type read (sleep, steps, resting heart rate, HRV, exercise, nutrition, hydration) (about a week to approve, then a few days to take effect), and show the privacy policy when Health Connect's "privacy policy" link opens ALLWARD.
 - ℹ️ The app now contains native health code, so testing needs a **development build** made with EAS, not Expo Go.
+- ⏳ **Screen Time (iPhone app blocking during focus/study).** Built, but switched off in every build until Apple approves it:
+  1. With your Apple Developer account, fill in Apple's **Family Controls (Distribution)** request form (developer.apple.com/contact/request/family-controls-distribution) **four times**, once for each bundle id: `app.allward.mobile`, `app.allward.mobile.ActivityMonitorExtension`, `app.allward.mobile.ShieldAction`, `app.allward.mobile.ShieldConfiguration`. Reason to give: "ALLWARD is a self-improvement app for students. During a focus or study session the person chooses, it blocks the apps they picked, and lifts the block when the session ends." Approval can take weeks, so do this early.
+  2. When approved, add "Family Controls (Distribution)" to each of the four identifiers under Certificates, Identifiers & Profiles → Identifiers.
+  3. Build with `ALLWARD_SCREEN_TIME=1 APPLE_TEAM_ID=<your team id>` (in `eas.json` env for the production profile, or on the command line). `app.config.js` then adds the three Screen Time extensions and the entitlement. Without it, nothing Screen Time-related is signed in, so builds work before approval.
+  4. Until then, iPhones get "Stay in ALLWARD" (noticing leaving, with a nudge). The Focus screen says app blocking is waiting for Apple.
+- ℹ️ Android's "Lock phone to ALLWARD" uses screen pinning, which needs no special permission or Play declaration. It's ALLWARD's own native module (`modules/focus-lock`), so it works in EAS builds, not in Expo Go.
 
 ALLWARD is **not** claimed to be legally compliant with any store or privacy law until reviewed.

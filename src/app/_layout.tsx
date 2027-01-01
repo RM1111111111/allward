@@ -17,10 +17,11 @@ import { initSession } from '@/services/auth';
 import { startAutoBackup } from '@/services/backup';
 import { startReminders } from '@/services/reminders';
 import { startHealthAutoSync } from '@/services/health';
+import { startFocusGuard } from '@/services/focusGuard';
 import { onNotificationTap, setupNotificationDisplay } from '@/services/notifier';
 
 /** Screens that already show a running timer, so its "time's up" banner isn't needed there. */
-const TIMER_SCREENS = ['/focus', '/gym/workout'];
+const TIMER_SCREENS = ['/focus', '/gym/workout', '/study/timer'];
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -45,7 +46,9 @@ function ReminderBridge() {
     const stopTaps = onNotificationTap((url) => router.push(url as never));
     const stopReminders = startReminders();
     const stopHealth = startHealthAutoSync();
+    const stopFocusGuard = startFocusGuard();
     return () => {
+      stopFocusGuard();
       stopTaps();
       stopReminders();
       stopHealth();

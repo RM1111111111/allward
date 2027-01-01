@@ -46,7 +46,11 @@ ALLWARD AI is optional and off until you turn it on in the AI tab. It needs an a
 
 **What we keep:** ALLWARD does not store your chats on its servers. We keep a daily count of AI messages and the amount of text processed, so we can apply daily limits and understand costs. Your chat is kept on your phone until you delete it (AI tab → New chat, or Settings → AI permissions → Delete this chat) and is not included in cloud backup. Turning ALLWARD AI off deletes the chat on your phone and stops all AI requests.
 
-**Limits:** AI answers can be wrong. They are general information, not medical, dietary or financial advice.
+**Suggestions:** ALLWARD AI can suggest calendar events, tasks, habits and goals. Nothing is added to your data unless you tap Add, and it cannot change or delete anything.
+
+**AI tools:** when you use a study tool, the notes, PDF or photo you chose (and, for marking, the question, marking guide and your answer) are sent to our server and to Anthropic for that one request, and are not kept on our servers. Your study material and what AI made from it are stored only on your phone, are not included in cloud backup, are included in Export my data, and are removed when you delete them or erase the app's data. A food photo is sent the same way for one estimate and is not kept anywhere; only the food entries you choose to add are saved in your food log. The weekly review uses the same summary as chat (only features you allowed) and is saved only on your phone. Each use counts as one AI message.
+
+**Limits:** AI answers can be wrong. They are general information, not medical, dietary or financial advice. Marking feedback is practice feedback, not an official mark, and food estimates are estimates.
 
 ## 5a. Apple Health and Health Connect
 
@@ -60,13 +64,29 @@ This connection is optional and off until you choose **Connect** in Settings →
 
 **Your choices:** Sync now, Disconnect (stops reading; you can keep or delete what was read), Delete data from Apple Health / Health Connect, and Erase all data. On iPhone you can also remove access in Settings → Health → Data Access & Devices → ALLWARD; on Android, in Health Connect. [Founder and lawyer to confirm before release: wording against Apple's HealthKit rules (App Store Review Guideline 5.1.3) and Google Play's Health Connect policy, and how health information is treated under the Australian Privacy Principles.]
 
+## 5b. Phone lock during focus and study
+
+Optional, and off unless you turn it on. **Stay in ALLWARD** notes when you leave the app during a session (the time and how long), only on your phone, and can send you a notification to come back. On Android, **Lock phone to ALLWARD** uses Android's screen pinning. On iPhone, **Block distracting apps** uses Apple's Screen Time: you choose the apps in Apple's own picker, and Apple keeps that choice private; ALLWARD only learns how many apps you chose, never which. None of this leaves your phone or is sent to ALLWARD AI.
+
+## 5c. Groups
+
+Optional, and only with an account. **Joining:** groups can't be searched; you join only with a code someone in the group gives you. Other members see your display name and your role.
+
+**What members see:** nothing from your records unless you turn it on, one item and one group at a time. Only these weekly totals can be shared: study time, focus time, number of workouts, number of sport sessions and number of habit check-ins. Your phone works them out and sends just the totals for this week and last week. Finances, journal, nutrition, sleep, recovery, body measurements, progress photos, health data, study documents and notes can never be shared with a group. Turning sharing off, leaving a group or being removed deletes what you shared from that group; totals you no longer share with any group are deleted.
+
+**Chat:** messages you send are stored on our servers and seen by the group's members until you or an admin delete them, the group is deleted, or you delete your account. Messages are checked automatically for harmful words. In groups where a member may be under 18, links, email addresses, phone numbers and social media handles are blocked.
+
+**Safety and moderation:** you can report a message or a person. A report, with a copy of the reported message, goes to the ALLWARD team, who may review the group's recent activity, remove content or people, and keep a record of moderation actions (for example who removed a message and its text) to handle complaints and keep people safe. The person reported isn't told who reported them. Blocking someone hides their messages from you; they aren't told.
+
+**Age:** we ask for your birth year (the year only) when you create an account, to apply the age rules in section 7. It isn't shown to anyone.
+
 ## 6. Sharing
 
-We do not sell or share your information. Our cloud provider stores it on our behalf only to run the service. If you use **Export my data**, you choose where the exported copy goes.
+We do not sell your information. Other group members see only what section 5c describes. Our cloud provider stores it on our behalf only to run the service. If you use **Export my data**, you choose where the exported copy goes.
 
 ## 7. Children
 
-[Founder decision needed: minimum age.] ALLWARD is not directed at children under [13/16]. [Add parental-consent wording if a younger age is allowed.]
+ALLWARD accounts are for people 13 and over, and ALLWARD is not directed at children under 13. People who might be under 18 (by birth year) get extra protection in Groups: they can only join with an invite code, and contact details are blocked in their groups' chats. If you believe a child under 13 has an account, report it in the app ("Someone under 13") or contact [privacy email] and we will delete the account. [Lawyer to confirm: the minimum age, parental-consent wording for 13–17, and whether Australia's social media minimum-age rules for under-16s apply to Groups chat.]
 
 ## 8. Your choices and rights
 
@@ -81,4 +101,4 @@ We will update this policy when the app changes how it handles information, and 
 
 ## 10. Future versions (not active yet)
 
-This policy will be rewritten and re-reviewed before Groups, bank connections or payments are released. The Apple Health / Health Connect section (5a) is new and needs review before release.
+This policy will be rewritten and re-reviewed before bank connections or payments are released. The Apple Health / Health Connect section (5a), the phone lock section (5b), the Groups section (5c), the children section (7) and the AI suggestions and tools parts of section 5 are new and need review before release.

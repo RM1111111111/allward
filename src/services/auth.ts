@@ -20,6 +20,8 @@ export class AuthNotConfiguredError extends Error {
   }
 }
 
+export const TOO_YOUNG_MESSAGE = 'You need to be 13 or older to create an ALLWARD account. You can still use ALLWARD on this phone without one.';
+
 /** An error whose message is ready to show to the person. */
 export class FriendlyError extends Error {}
 
@@ -62,13 +64,15 @@ export async function signInWithEmail(email: string, password: string): Promise<
  * Creates an account. New accounts must confirm their email before they can
  * sign in, so this usually returns `needsConfirmation: true`.
  */
-export async function signUpWithEmail(email: string, password: string, displayName?: string): Promise<{ needsConfirmation: boolean }> {
+export async function signUpWithEmail(email: string, password: string, displayName: string | undefined, birthYear: number): Promise<{ needsConfirmation: boolean }> {
   ensureAvailable();
-  const { data, error } = await getSupabase().auth.signUp({
-    email: email.trim(),
-    password,
-    options: { data: displayName?.trim() ? { display_name: displayName.trim().slice(0, 40) } : {} },
-  });
+  const meta: Record<string, string | number> = { birth_year: birthYear };
+  if (displayName?.trim()) meta.display_name = displayName.trim().slice(0, 40);
+  const { data, error } = await getSupabase().auth.signUp({ email: email.trim(), password, options: { data: meta } });
+  // The server refuses anyone under the minimum age (see the groups migration).
+  // Supabase Auth reports any sign-up the database refuses as "Database error
+  // saving new user"; the only rule there that refuses one is the age check.
+  if (error && /too_young|database error saving new user/i.test(error.message ?? '')) throw new FriendlyError(TOO_YOUNG_MESSAGE);
   if (error) throw new FriendlyError(friendlyError(error));
   // Supabase hides whether an email is taken: an existing address comes back
   // as a user with no identities.
