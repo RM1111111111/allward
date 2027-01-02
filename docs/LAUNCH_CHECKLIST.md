@@ -40,6 +40,7 @@ Nothing here claims ALLWARD is legally compliant. That needs the lawyer's review
 ## 5. Apple and Google approvals (start early, they take time)
 - 🟡 **Screen Time (iPhone app blocking):** fill in Apple's Family Controls request **four times** (steps in `APP_STORE_RELEASE.md`). This can take weeks. Until it's approved, iPhones use "Stay in ALLWARD".
 - 🟡 **Health Connect declaration** in the Play Console (about a week).
+- 🟡 **Foreground service declaration** in the Play Console for Android app blocking ("special use", with a short screen recording). Details in `APP_STORE_RELEASE.md`.
 - 🔧 Claude drafts Apple's **App Privacy** answers and Google's **Data safety** form from the code; you check and submit them.
 - 🔧 Claude drafts the **age rating** answers. The questionnaires ask about chat and user-generated content, which Groups has.
 
@@ -60,7 +61,7 @@ Try each of these on an iPhone and an Android phone:
 - 🟡 Sign up (with birth year), confirm the email, sign in, **forgot password** (link on the phone, and the code).
 - 🟡 Reminders arrive with the phone locked; the "Send a test notification" button.
 - 🟡 Apple Health / Health Connect: sleep, steps, workouts and nutrition appear.
-- 🟡 Focus: leaving during a session brings the nudge. Android: "Lock phone to ALLWARD" pins the screen.
+- 🟡 Focus: leaving during a session brings the nudge. **Android app blocking:** turn on Block distracting apps, allow Usage access and Display over other apps, pick Instagram/TikTok, start a session, open a blocked app (the ALLWARD screen should cover it), check calls and Settings still open, and check apps unblock when the session ends (also after closing ALLWARD).
 - 🟡 **Journal lock:** turn it on in Settings → Data & privacy, leave the app, come back, and check Face ID is asked.
 - 🟡 Groups with **two accounts on two phones:** create, invite with a code, join, share study time, chat, report, block.
 - 🟡 ALLWARD AI (step 4).

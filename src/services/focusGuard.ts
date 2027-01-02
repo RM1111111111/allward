@@ -3,7 +3,7 @@
  *
  * Runs for the whole time the app is open (started from the root layout), because a session's
  * timer keeps going when its screen is closed. It:
- * - locks the phone (Android screen pinning / iPhone Screen Time block) when a session starts,
+ * - blocks the chosen apps (Android: ALLWARD's own blocker; iPhone: Screen Time) when a session starts,
  *   and unlocks it when the session ends, pauses for a break, or is discarded;
  * - notices leaving ALLWARD during a session ("Stay in ALLWARD"), records it, and schedules a
  *   nudge to come back, cancelled as soon as the person returns.
@@ -13,7 +13,7 @@ import { useFocus, useFocusLock, useStudy } from '@/state';
 import { effectiveLock, lockSupport, minutesAway, nudgeText, shouldLock, timesLeft, type LockSettings, type LockSupport, type SessionKind } from '@/features/focus/lock';
 import { remainingMs } from '@/features/focus/logic';
 import { elapsedMs } from '@/utilities/timer';
-import { hasPinModule, hasScreenTimeModule, isPinned, isScreenOn, lockPhone, LOCK_PLATFORM, screenTimeBuild, unlockPhone } from './phoneLock';
+import { hasBlockModule, hasScreenTimeModule, isScreenOn, lockPhone, LOCK_PLATFORM, screenTimeBuild, unlockPhone } from './phoneLock';
 import { cancelNudge, scheduleNudge } from './notifier';
 
 /** Seconds after leaving before the "come back" nudge appears. */
@@ -32,7 +32,7 @@ export interface CurrentSession {
 }
 
 export function phoneLockSupport(): LockSupport {
-  return lockSupport(LOCK_PLATFORM, hasPinModule(), screenTimeBuild(), hasScreenTimeModule());
+  return lockSupport(LOCK_PLATFORM, hasBlockModule(), screenTimeBuild(), hasScreenTimeModule());
 }
 
 export function activeLock(): LockSettings {
@@ -69,6 +69,11 @@ export function awayForSession(now: number): { leftCount: number; awayMin: numbe
 let locked = false;
 let lockedKey: string | null = null;
 
+/** The apps to block on Android (iPhone keeps its own choice in Screen Time). */
+function chosenApps(): string[] {
+  return useFocusLock.getState().blockedPackages;
+}
+
 async function syncLock(now: number) {
   const s = currentSession(now);
   const settings = activeLock();
@@ -82,14 +87,16 @@ async function syncLock(now: number) {
   if (want && s && (!locked || lockedKey !== s.key)) {
     locked = true;
     lockedKey = s.key;
-    const ok = await lockPhone(s.kind, s.endsAt, { pin: settings.pinPhone, block: settings.blockApps });
-    if (settings.pinPhone) {
-      // Android shows its own "pin this app?" prompt; if it didn't pin, say so on screen.
-      setTimeout(() => {
-        if (currentSession(Date.now())?.key === s.key && !isPinned()) useFocusLock.getState().setPinRefused(Date.now());
-      }, 2500);
-    } else if (!ok) {
+    const ok = await lockPhone(s.kind, s.endsAt, chosenApps());
+    if (!ok) {
+      // A permission is off or nothing is chosen: say so on the session screen, and try again
+      // when the person comes back to ALLWARD (they may have just fixed it in Settings).
       locked = false;
+      lockedKey = null;
+      await unlockPhone(); // nothing left half-blocked from before (e.g. every app was unchosen)
+      useFocusLock.getState().setBlockFailed(Date.now());
+    } else if (useFocusLock.getState().blockFailedAt) {
+      useFocusLock.getState().setBlockFailed(null);
     }
   } else if (!want && locked) {
     locked = false;
@@ -98,18 +105,11 @@ async function syncLock(now: number) {
   }
 }
 
-/** Ask Android to pin ALLWARD again (after the person unpinned it, or said no). */
-export async function lockAgain(): Promise<void> {
-  const s = currentSession(Date.now());
-  const settings = activeLock();
-  if (!s || !shouldLock(settings, s.phase)) return;
-  useFocusLock.getState().setPinRefused(null);
-  locked = true;
-  lockedKey = s.key;
-  await lockPhone(s.kind, s.endsAt, { pin: settings.pinPhone, block: settings.blockApps });
-  setTimeout(() => {
-    if (currentSession(Date.now())?.key === s.key && !isPinned()) useFocusLock.getState().setPinRefused(Date.now());
-  }, 2500);
+/** Try blocking again now (after fixing a permission or choosing apps). */
+export async function blockAgain(): Promise<void> {
+  locked = false;
+  lockedKey = null;
+  await syncLock(Date.now());
 }
 
 function onAppState(next: AppStateStatus) {
@@ -126,7 +126,8 @@ function onAppState(next: AppStateStatus) {
   } else if (next === 'active') {
     void cancelNudge();
     useFocusLock.getState().back(now);
-    if (s && activeLock().pinPhone && shouldLock(activeLock(), s.phase) && !isPinned()) useFocusLock.getState().setPinRefused(now);
+    // Back from Settings with a permission now on, or the block couldn't start before: try again.
+    if (s && shouldLock(activeLock(), s.phase) && !locked) void syncLock(now);
   }
 }
 
@@ -138,7 +139,10 @@ export function startFocusGuard(): () => void {
   const unsubs = [
     useFocus.subscribe(() => void syncLock(Date.now())),
     useStudy.subscribe((st, prev) => { if (st.active !== prev.active) void syncLock(Date.now()); }),
-    useFocusLock.subscribe((st, prev) => { if (st.settings !== prev.settings) void syncLock(Date.now()); }),
+    useFocusLock.subscribe((st, prev) => {
+      if (st.settings !== prev.settings) void syncLock(Date.now());
+      else if (st.blockedPackages !== prev.blockedPackages && currentSession(Date.now())) void blockAgain();
+    }),
   ];
   const sub = AppState.addEventListener('change', onAppState);
   return () => {

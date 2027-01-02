@@ -13,12 +13,13 @@ import * as ScreenTime from 'react-native-device-activity';
 import { BRAND } from '@/theme/tokens';
 import { hexToRgb } from '@/theme/color';
 import { clockParts, safetyUnblockAt, type LockPlatform, type SessionKind } from '@/features/focus/lock';
+import type { PickableApp } from '@/features/focus/appBlock';
 
 export const LOCK_PLATFORM: LockPlatform = 'ios';
 export const BLOCK_SELECTION_ID = 'allward-focus';
 const SAFETY_ACTIVITY = 'allward-focus-safety';
 
-export function hasPinModule(): boolean {
+export function hasBlockModule(): boolean {
   return false;
 }
 export function screenTimeBuild(): boolean {
@@ -36,9 +37,6 @@ const ready = () => screenTimeBuild() && hasScreenTimeModule();
 /** iPhones don't tell apps when the screen is locked, so leaving can't be told apart from locking. */
 export function isScreenOn(): boolean | null {
   return null;
-}
-export function isPinned(): boolean {
-  return false;
 }
 
 export function blockPermission(): 'approved' | 'denied' | 'notDetermined' | 'unavailable' {
@@ -83,8 +81,9 @@ function ensureShield() {
   shieldSet = true;
 }
 
-export async function lockPhone(_kind: SessionKind, endsAt: number | null, mode: { pin: boolean; block: boolean }): Promise<boolean> {
-  if (!mode.block || blockPermission() !== 'approved') return false;
+/** `_apps` is Android's list; on iPhone, Screen Time keeps the person's choice itself. */
+export async function lockPhone(_kind: SessionKind, endsAt: number | null, _apps: string[]): Promise<boolean> {
+  if (blockPermission() !== 'approved') return false;
   try {
     ensureShield();
     ScreenTime.blockSelection({ activitySelectionId: BLOCK_SELECTION_ID }, 'allward-session');
@@ -116,4 +115,18 @@ export async function unlockPhone(): Promise<void> {
   } catch {
     // Nothing was blocked.
   }
+}
+
+// Android-only (the Android blocker's permissions and app list); iPhone uses Apple's own picker.
+export function blockAccess(): { usage: boolean; overlay: boolean } {
+  return { usage: false, overlay: false };
+}
+export function openUsageAccess(): boolean {
+  return false;
+}
+export function openOverlaySettings(): boolean {
+  return false;
+}
+export async function listBlockableApps(): Promise<PickableApp[]> {
+  return [];
 }

@@ -89,6 +89,7 @@ After the first setup, new builds can be started from the expo.dev website by co
   2. When approved, add "Family Controls (Distribution)" to each of the four identifiers under Certificates, Identifiers & Profiles → Identifiers.
   3. Build with `ALLWARD_SCREEN_TIME=1 APPLE_TEAM_ID=<your team id>` (in `eas.json` env for the production profile, or on the command line). `app.config.js` then adds the three Screen Time extensions and the entitlement. Without it, nothing Screen Time-related is signed in, so builds work before approval.
   4. Until then, iPhones get "Stay in ALLWARD" (noticing leaving, with a nudge). The Focus screen says app blocking is waiting for Apple.
-- ℹ️ Android's "Lock phone to ALLWARD" uses screen pinning, which needs no special permission or Play declaration. It's ALLWARD's own native module (`modules/focus-lock`), so it works in EAS builds, not in Expo Go.
+- ⏳ **Android app blocking (focus and study).** Built in ALLWARD's own module. Before release, in the Play Console: (1) **App content → Foreground service permissions**: declare the "special use" foreground service (it runs only during a session the person started, to block the apps they chose) and add the short screen recording Google asks for; (2) describe Usage access (PACKAGE_USAGE_STATS) and Display over other apps in the Data safety form and the listing. Google reviews these, and can ask for changes. ~~Lock phone to ALLWARD~~ (screen pinning) was replaced by app blocking in Jan 2027.
+- ℹ️ It's ALLWARD's own native module (`modules/focus-lock`), so it works in EAS builds, not in Expo Go.
 
 ALLWARD is **not** claimed to be legally compliant with any store or privacy law until reviewed.

@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Changed — Block the apps you choose (Jan 2027)
+- **Focus and study now block the apps the person picks, on Android too**, at the founder's request. Android shows every app on the phone, with icons, search and suggestions (Instagram, TikTok, Snapchat, YouTube and others); everything not chosen keeps working. Opening a blocked app during a session shows an ALLWARD screen with when it opens again, and "Back to ALLWARD" / "Go to home screen". Calls, Settings, the home screen and ALLWARD are never blocked. It needs Usage access and Display over other apps, which the Apps to block screen walks through. Blocking stops by itself at the end of the session, even if ALLWARD was closed.
+- **Removed:** Android's "Lock phone to ALLWARD" (screen pinning), replaced by app blocking. Old settings are migrated.
+- iPhone is unchanged: Apple's Screen Time picker, switched on once Apple approves Family Controls.
+- Tests: `tests/app-block.test.ts` (9) and updated `tests/focus-lock.test.ts`. The Android code was compiled against Android 15's classes; it hasn't been built into an app or run on a phone yet.
+
 ### Added — Launch prep (Jan 2027)
 - **Forgot password?** on the sign-in screen. ALLWARD emails a reset link that opens the app to choose a new password; if the email was opened on a computer, the code from it works too. It doesn't reveal whether an email has an account. Expired or used links are explained, with a button to send a new one. Needs two Supabase settings before it works for real (Redirect URLs and the email template; see `docs/LAUNCH_CHECKLIST.md`).
 - **Journal lock** (Settings → Data & privacy): Face ID, Touch ID, a fingerprint or the phone's passcode before journal entries show. It locks again whenever you leave ALLWARD, and Export asks too. If the phone's screen lock is removed, the journal offers to turn the lock off rather than locking you out. Phone app only; the browser preview says so.

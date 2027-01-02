@@ -1,14 +1,13 @@
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
-// A fake Android phone: screen pinning is available; nothing real is locked in tests.
+// A fake Android phone with ALLWARD's app blocker; nothing real is blocked in tests.
 jest.mock('@/services/phoneLock', () => ({
   LOCK_PLATFORM: 'android',
   BLOCK_SELECTION_ID: 'allward-focus',
-  hasPinModule: jest.fn(() => true),
+  hasBlockModule: jest.fn(() => true),
   screenTimeBuild: jest.fn(() => false),
   hasScreenTimeModule: jest.fn(() => false),
   isScreenOn: jest.fn(() => true),
-  isPinned: jest.fn(() => true),
   lockPhone: jest.fn(async () => true),
   unlockPhone: jest.fn(async () => undefined),
   requestBlockPermission: jest.fn(async () => 'unavailable'),
@@ -32,26 +31,26 @@ const lock = jest.requireMock('@/services/phoneLock') as Record<string, jest.Moc
 const notifier = jest.requireMock('@/services/notifier') as Record<string, jest.Mock>;
 
 describe('phone lock: what each phone can do', () => {
-  it('every phone can notice leaving; Android can pin; iPhone blocks apps only in a Screen Time build', () => {
-    expect(lockSupport('android', true, false, false)).toMatchObject({ stayInApp: true, pinPhone: true, blockApps: false, pinPhoneNote: null, blockAppsNote: null });
-    expect(lockSupport('ios', false, true, true)).toMatchObject({ stayInApp: true, pinPhone: false, blockApps: true, blockAppsNote: null });
+  it('every phone can notice leaving; Android blocks apps with ALLWARD’s module; iPhone only in a Screen Time build', () => {
+    expect(lockSupport('android', true, false, false)).toMatchObject({ stayInApp: true, blockApps: true, blockAppsNote: null });
+    expect(lockSupport('ios', false, true, true)).toMatchObject({ stayInApp: true, blockApps: true, blockAppsNote: null });
     expect(lockSupport('ios', false, false, true).blockApps).toBe(false);
     expect(lockSupport('ios', false, false, true).blockAppsNote).toMatch(/Apple must approve/);
-    expect(lockSupport('web', false, false, false)).toMatchObject({ stayInApp: false, pinPhone: false, blockApps: false });
+    expect(lockSupport('web', false, false, false)).toMatchObject({ stayInApp: false, blockApps: false, blockAppsNote: null });
   });
 
-  it('says honestly why pinning is missing in Expo Go', () => {
-    expect(lockSupport('android', false, false, false)).toMatchObject({ pinPhone: false, pinPhoneNote: expect.stringMatching(/Expo Go/) });
+  it('says honestly why blocking is missing in Expo Go on Android', () => {
+    expect(lockSupport('android', false, false, false)).toMatchObject({ blockApps: false, blockAppsNote: expect.stringMatching(/Expo Go/) });
   });
 
   it('ignores a choice the phone can’t do, without forgetting it', () => {
-    const settings = { ...DEFAULT_LOCK, pinPhone: true, blockApps: true };
-    expect(effectiveLock(settings, lockSupport('ios', false, false, false))).toEqual({ stayInApp: true, pinPhone: false, blockApps: false, lockBreaks: false });
-    expect(settings.pinPhone).toBe(true);
+    const settings = { ...DEFAULT_LOCK, blockApps: true };
+    expect(effectiveLock(settings, lockSupport('ios', false, false, false))).toEqual({ stayInApp: true, blockApps: false, lockBreaks: false });
+    expect(settings.blockApps).toBe(true);
   });
 
   it('locks during focus and study, and during breaks only if asked', () => {
-    const pin = { ...DEFAULT_LOCK, pinPhone: true };
+    const pin = { ...DEFAULT_LOCK, blockApps: true };
     expect(shouldLock(pin, 'focus')).toBe(true);
     expect(shouldLock(pin, 'study')).toBe(true);
     expect(shouldLock(pin, 'break')).toBe(false);
@@ -114,7 +113,8 @@ describe('phone lock: during sessions', () => {
     Object.values(lock).forEach((f) => typeof f === 'function' && 'mockClear' in f && f.mockClear());
     Object.values(notifier).forEach((f) => f.mockClear());
     lock.isScreenOn.mockReturnValue(true);
-    lock.isPinned.mockReturnValue(true);
+    lock.lockPhone.mockResolvedValue(true);
+    useFocusLock.getState().setBlockedPackages(['com.instagram.android', 'com.zhiliaoapp.musically']);
     jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, h: (s: string) => void) => { appState = h; return { remove: () => {} }; }) as never);
     stop = startFocusGuard();
   });
@@ -132,12 +132,12 @@ describe('phone lock: during sessions', () => {
     expect(lock.unlockPhone).toHaveBeenCalled();
   });
 
-  it('pins the phone for a focus round, unlocks for the break, and again at the end', async () => {
-    useFocusLock.getState().setSettings({ pinPhone: true });
+  it('blocks the chosen apps for a focus round, unblocks for the break, and again at the end', async () => {
+    useFocusLock.getState().setSettings({ blockApps: true });
     useFocus.getState().setDurations(25, 5);
     useFocus.getState().start('Essay');
     await Promise.resolve();
-    expect(lock.lockPhone).toHaveBeenCalledWith('focus', expect.any(Number), { pin: true, block: false });
+    expect(lock.lockPhone).toHaveBeenCalledWith('focus', expect.any(Number), ['com.instagram.android', 'com.zhiliaoapp.musically']);
     lock.unlockPhone.mockClear();
     useFocus.getState().finishFocus(true, true);
     await Promise.resolve();
@@ -149,7 +149,7 @@ describe('phone lock: during sessions', () => {
   });
 
   it('stays locked through the break when asked', async () => {
-    useFocusLock.getState().setSettings({ pinPhone: true, lockBreaks: true });
+    useFocusLock.getState().setSettings({ blockApps: true, lockBreaks: true });
     useFocus.getState().start();
     await Promise.resolve();
     lock.unlockPhone.mockClear();
@@ -161,14 +161,29 @@ describe('phone lock: during sessions', () => {
     expect(lock.unlockPhone).toHaveBeenCalledTimes(1);
   });
 
-  it('says so when Android didn’t pin ALLWARD', async () => {
-    lock.isPinned.mockReturnValue(false);
-    useFocusLock.getState().setSettings({ pinPhone: true });
+  it('says so when blocking couldn’t start, and tries again on coming back to ALLWARD', async () => {
+    lock.lockPhone.mockResolvedValue(false); // e.g. Usage access is off
+    useFocusLock.getState().setSettings({ blockApps: true });
     useFocus.getState().start();
     await Promise.resolve();
-    expect(useFocusLock.getState().pinRefusedAt).toBeNull();
-    await advance(3000);
-    expect(useFocusLock.getState().pinRefusedAt).not.toBeNull();
+    await Promise.resolve();
+    expect(useFocusLock.getState().blockFailedAt).not.toBeNull();
+    expect(lock.unlockPhone).toHaveBeenCalled(); // nothing left half-blocked
+    lock.lockPhone.mockResolvedValue(true); // turned on in Settings
+    appState('active');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(lock.lockPhone).toHaveBeenCalledTimes(2);
+    expect(useFocusLock.getState().blockFailedAt).toBeNull();
+  });
+
+  it('changing the chosen apps during a session updates the block', async () => {
+    useFocusLock.getState().setSettings({ blockApps: true });
+    useFocus.getState().start();
+    await Promise.resolve();
+    useFocusLock.getState().setBlockedPackages(['com.snapchat.android']);
+    await Promise.resolve();
+    expect(lock.lockPhone).toHaveBeenLastCalledWith('focus', expect.any(Number), ['com.snapchat.android']);
   });
 
   it('notices leaving, nudges, cancels the nudge on return, and saves the time away with the session', async () => {
@@ -225,10 +240,10 @@ describe('phone lock: during sessions', () => {
   });
 
   it('works for the study timer too', async () => {
-    useFocusLock.getState().setSettings({ pinPhone: true });
+    useFocusLock.getState().setSettings({ blockApps: true });
     useStudy.getState().startTimer(null);
     await Promise.resolve();
-    expect(lock.lockPhone).toHaveBeenCalledWith('study', null, { pin: true, block: false });
+    expect(lock.lockPhone).toHaveBeenCalledWith('study', null, ['com.instagram.android', 'com.zhiliaoapp.musically']);
     appState('background');
     expect(notifier.scheduleNudge).toHaveBeenCalledWith('Your study session is still running', expect.any(String), '/study/timer', 20);
     await advance(90_000);
@@ -244,9 +259,11 @@ describe('phone lock: during sessions', () => {
 describe('phone lock: privacy', () => {
   it('settings stay on this phone: not backed up, in the export, removed by erase', async () => {
     expect(BACKUP_STORES).not.toContain('allward.focusLock');
-    useFocusLock.getState().setSettings({ pinPhone: true });
-    expect(exportAllData().phoneLock).toMatchObject({ pinPhone: true });
+    useFocusLock.getState().setSettings({ blockApps: true });
+    useFocusLock.getState().setBlockedPackages(['com.instagram.android']);
+    expect(exportAllData().phoneLock).toMatchObject({ blockApps: true });
     await eraseAllData();
     expect(useFocusLock.getState().settings).toEqual(DEFAULT_LOCK);
+    expect(useFocusLock.getState().blockedPackages).toEqual([]);
   });
 });

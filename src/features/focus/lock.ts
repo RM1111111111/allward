@@ -1,13 +1,16 @@
 /**
  * Phone lock for focus and study sessions — the rules, with no phone APIs in them.
  *
- * Three levels, each chosen by the person:
+ * Two choices, each made by the person:
+ * - **Block distracting apps** (iPhone and Android): the apps they pick stay closed until the
+ *   session ends; every other app keeps working. iPhone uses Screen Time (needs Apple's Family
+ *   Controls approval, so it is switched on per build). Android uses ALLWARD's own module
+ *   (modules/focus-lock), which covers a blocked app with an ALLWARD screen.
  * - **Stay in ALLWARD** (every phone): leaving the app during a session is noticed. A nudge asks
  *   them to come back, and the session records how often they left and for how long.
- * - **Lock phone to ALLWARD** (Android): screen pinning keeps ALLWARD on screen until the session
- *   ends. Android always lets the person unpin; that counts as leaving.
- * - **Block distracting apps** (iPhone): Screen Time shields the apps they chose until the
- *   session ends. Needs Apple's Family Controls approval, so it is switched on per build.
+ *
+ * (Android screen pinning, "Lock phone to ALLWARD", was replaced by app blocking in Jan 2027 at
+ * the founder's request: people choose what to block rather than losing the whole phone.)
  */
 
 export type LockPlatform = 'ios' | 'android' | 'web';
@@ -16,15 +19,13 @@ export type SessionKind = 'focus' | 'study';
 export interface LockSettings {
   /** Notice leaving the app and nudge the person back. */
   stayInApp: boolean;
-  /** Android: pin ALLWARD to the screen during sessions. */
-  pinPhone: boolean;
-  /** iPhone: block the chosen apps during sessions. */
+  /** Block the chosen apps during sessions. */
   blockApps: boolean;
   /** Lock during breaks between focus rounds too. Off by default: a break is a break. */
   lockBreaks: boolean;
 }
 
-export const DEFAULT_LOCK: LockSettings = { stayInApp: true, pinPhone: false, blockApps: false, lockBreaks: false };
+export const DEFAULT_LOCK: LockSettings = { stayInApp: true, blockApps: false, lockBreaks: false };
 
 /** Leaving for less than this (a glance at a notification, the app switcher) isn't counted. */
 export const GRACE_MS = 10_000;
@@ -37,29 +38,23 @@ export interface Absence {
 
 export interface LockSupport {
   stayInApp: boolean;
-  pinPhone: boolean;
   blockApps: boolean;
-  /** Why "block apps" isn't offered on an iPhone, if it isn't. */
+  /** Why "block apps" isn't offered on this phone, if it isn't. */
   blockAppsNote: string | null;
-  /** Why "lock phone" isn't offered on Android, if it isn't. */
-  pinPhoneNote: string | null;
 }
 
 /**
- * What this phone can do. `pinModule`: ALLWARD's own screen-pinning code is in this build
+ * What this phone can do. `blockModule`: ALLWARD's own Android blocking code is in this build
  * (not in Expo Go). `screenTimeBuild`: this iPhone build was made with Screen Time switched on.
  */
-export function lockSupport(platform: LockPlatform, pinModule: boolean, screenTimeBuild: boolean, screenTimeModule: boolean): LockSupport {
-  const web = platform === 'web';
+export function lockSupport(platform: LockPlatform, blockModule: boolean, screenTimeBuild: boolean, screenTimeModule: boolean): LockSupport {
+  const ios = platform === 'ios' && screenTimeBuild && screenTimeModule;
+  const android = platform === 'android' && blockModule;
   return {
-    stayInApp: !web,
-    pinPhone: platform === 'android' && pinModule,
-    blockApps: platform === 'ios' && screenTimeBuild && screenTimeModule,
-    blockAppsNote: platform !== 'ios' ? null
-      : !screenTimeBuild || !screenTimeModule ? 'Blocking apps uses Apple’s Screen Time, which Apple must approve for ALLWARD first. It arrives in an update after that.'
-      : null,
-    pinPhoneNote: platform !== 'android' ? null
-      : !pinModule ? 'Locking the phone needs the ALLWARD app from the Play Store (or a test build), not Expo Go.'
+    stayInApp: platform !== 'web',
+    blockApps: ios || android,
+    blockAppsNote: platform === 'ios' && !ios ? 'Blocking apps uses Apple’s Screen Time, which Apple must approve for ALLWARD first. It arrives in an update after that.'
+      : platform === 'android' && !android ? 'Blocking apps needs the ALLWARD app from the Play Store (or a test build), not Expo Go.'
       : null,
   };
 }
@@ -68,7 +63,6 @@ export function lockSupport(platform: LockPlatform, pinModule: boolean, screenTi
 export function effectiveLock(settings: LockSettings, support: LockSupport): LockSettings {
   return {
     stayInApp: settings.stayInApp && support.stayInApp,
-    pinPhone: settings.pinPhone && support.pinPhone,
     blockApps: settings.blockApps && support.blockApps,
     lockBreaks: settings.lockBreaks,
   };
@@ -78,7 +72,7 @@ export function effectiveLock(settings: LockSettings, support: LockSupport): Loc
 export function shouldLock(settings: LockSettings, phase: 'focus' | 'break' | 'study' | null): boolean {
   if (!phase) return false;
   if (phase === 'break' && !settings.lockBreaks) return false;
-  return settings.pinPhone || settings.blockApps;
+  return settings.blockApps;
 }
 
 export function recordLeave(absences: Absence[], now: number): Absence[] {

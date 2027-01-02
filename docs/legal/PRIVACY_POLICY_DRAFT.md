@@ -66,7 +66,7 @@ This connection is optional and off until you choose **Connect** in Settings →
 
 ## 5b. Phone lock during focus and study
 
-Optional, and off unless you turn it on. **Stay in ALLWARD** notes when you leave the app during a session (the time and how long), only on your phone, and can send you a notification to come back. On Android, **Lock phone to ALLWARD** uses Android's screen pinning. On iPhone, **Block distracting apps** uses Apple's Screen Time: you choose the apps in Apple's own picker, and Apple keeps that choice private; ALLWARD only learns how many apps you chose, never which. None of this leaves your phone or is sent to ALLWARD AI.
+**Stay in ALLWARD** is on unless you turn it off: it notes when you leave the app during a focus or study session (the time and how long), only on your phone, and can send you a notification to come back. **Block distracting apps** is off unless you turn it on. On Android, you choose the apps to block from the list of apps on your phone; to block them, ALLWARD needs Android's "Usage access" (to see which app is on screen during a session) and "Display over other apps" (to cover a blocked app). ALLWARD doesn't read, keep or send your usage history, and your list of chosen apps stays on your phone. On iPhone, it uses Apple's Screen Time: you choose the apps in Apple's own picker, and Apple keeps that choice private; ALLWARD only learns how many apps you chose, never which. None of this leaves your phone or is sent to ALLWARD AI.
 
 ## 5c. Groups
 

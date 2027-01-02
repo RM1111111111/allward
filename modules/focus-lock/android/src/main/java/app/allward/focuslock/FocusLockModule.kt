@@ -1,58 +1,76 @@
 package app.allward.focuslock
 
-import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.PowerManager
-import expo.modules.kotlin.functions.Queues
+import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * Screen pinning ("lock task" mode) for focus and study sessions.
+ * Blocking the apps a person chose during focus and study sessions (Android).
  *
- * ALLWARD isn't a device owner, so Android shows its own "Pin this app?" prompt, and the person
- * can always unpin (that's Android's rule, and it keeps the phone usable in an emergency).
- * Nothing here needs a special permission.
+ * Needs two switches the person turns on in Settings: "Usage access" (to see which app is on
+ * screen) and "Display over other apps" (to cover a blocked app). ALLWARD never reads usage
+ * history or what's inside other apps. Calls, Settings, home screens and ALLWARD itself can't be
+ * blocked. The blocking runs in [AppBlockService] so it keeps working while ALLWARD is closed.
  */
 class FocusLockModule : Module() {
-  private fun lockState(): Int {
-    val context = appContext.reactContext ?: return ActivityManager.LOCK_TASK_MODE_NONE
-    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-      ?: return ActivityManager.LOCK_TASK_MODE_NONE
-    return am.lockTaskModeState
+  private val context: Context?
+    get() = appContext.reactContext?.applicationContext
+
+  private fun openSettings(action: String, withPackage: Boolean): Boolean {
+    val ctx = context ?: return false
+    val intents = listOfNotNull(
+      if (withPackage) Intent(action, Uri.parse("package:${ctx.packageName}")) else null,
+      Intent(action),
+    )
+    for (intent in intents) {
+      try {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(intent)
+        return true
+      } catch (e: Exception) {
+        // Some phones don't accept the app-specific page; try the general one.
+      }
+    }
+    return false
   }
 
   override fun definition() = ModuleDefinition {
     Name("FocusLock")
 
-    /** 0 = not pinned, 1 = locked by a device policy, 2 = pinned by the person. */
-    Function("state") { lockState() }
-
     /** False while the screen is off, so turning the screen off isn't counted as leaving ALLWARD. */
     Function("isScreenOn") {
-      val context = appContext.reactContext ?: return@Function true
-      val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return@Function true
+      val ctx = context ?: return@Function true
+      val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return@Function true
       pm.isInteractive
     }
 
-    /** Asks Android to pin ALLWARD. Returns false if there's no screen to pin. */
-    AsyncFunction("start") {
-      val activity = appContext.currentActivity ?: return@AsyncFunction false
-      if (lockState() == ActivityManager.LOCK_TASK_MODE_NONE) activity.startLockTask()
-      true
-    }.runOnQueue(Queues.MAIN)
+    /** The apps on the home screen that can be blocked: id (package), name and a small icon. */
+    AsyncFunction("listApps") {
+      val ctx = context ?: return@AsyncFunction emptyList<Map<String, Any?>>()
+      InstalledApps.list(ctx).map { mapOf("id" to it.id, "name" to it.name, "icon" to it.icon) }
+    }
 
-    /** Unpins ALLWARD if it is pinned. */
-    AsyncFunction("stop") {
-      val activity = appContext.currentActivity ?: return@AsyncFunction false
-      if (lockState() != ActivityManager.LOCK_TASK_MODE_NONE) {
-        try {
-          activity.stopLockTask()
-        } catch (e: SecurityException) {
-          return@AsyncFunction false
-        }
-      }
+    Function("hasUsageAccess") { context?.let { InstalledApps.hasUsageAccess(it) } ?: false }
+    Function("canDrawOverlays") { context?.let { InstalledApps.canDrawOverlays(it) } ?: false }
+    Function("openUsageAccess") { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, true) }
+    Function("openOverlaySettings") { openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true) }
+
+    /** Blocks `apps` until `endsAt` (ms since 1970). `kind` is "focus" or "study", for the wording. */
+    Function("startBlocking") { apps: List<String>, endsAt: Double, kind: String ->
+      val ctx = context ?: return@Function false
+      if (!InstalledApps.hasUsageAccess(ctx) || !InstalledApps.canDrawOverlays(ctx)) return@Function false
+      AppBlockService.start(ctx, apps, endsAt.toLong(), kind)
+    }
+
+    Function("stopBlocking") {
+      context?.let { AppBlockService.stop(it) }
       true
-    }.runOnQueue(Queues.MAIN)
+    }
+
+    Function("isBlocking") { context?.let { AppBlockService.isRunning(it) } ?: false }
   }
 }
